@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Equal control arms extend on opposite sides of the anchor. -->
+  <path d="M64 128h40m48 0h40"/>
+  <circle cx="48" cy="128" r="16"/><circle cx="208" cy="128" r="16"/>
+  <rect x="104" y="104" width="48" height="48" rx="4"/>
+</svg>

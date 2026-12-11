@@ -1,0 +1,273 @@
+// Lists implemented editor tools once for both menus and search.
+import nodeIcon from '@phosphor-icons/core/regular/polygon.svg?raw';
+import selectIcon from '@phosphor-icons/core/regular/cursor.svg?raw';
+import rectangleIcon from '@phosphor-icons/core/regular/rectangle.svg?raw';
+import ellipseIcon from './icons/custom/ellipse.svg?raw';
+import circleIcon from '@phosphor-icons/core/regular/circle.svg?raw';
+import polygonIcon from '@phosphor-icons/core/regular/hexagon.svg?raw';
+import starIcon from '@phosphor-icons/core/regular/star.svg?raw';
+import lineIcon from '@phosphor-icons/core/regular/line-segment.svg?raw';
+import polylineIcon from '@phosphor-icons/core/regular/line-segments.svg?raw';
+import splineIcon from '@phosphor-icons/core/regular/path.svg?raw';
+import freehandIcon from '@phosphor-icons/core/regular/scribble.svg?raw';
+import centreArcIcon from '@phosphor-icons/core/regular/circle-notch.svg?raw';
+import threePointArcIcon from '@phosphor-icons/core/regular/bezier-curve.svg?raw';
+import endpointsArcIcon from './icons/custom/start-end-arc.svg?raw';
+import lineDeleteIcon from './icons/custom/line-delete.svg?raw';
+import scissorsIcon from '@phosphor-icons/core/regular/scissors.svg?raw';
+import gradientIcon from '@phosphor-icons/core/regular/gradient.svg?raw';
+import patternIcon from '@phosphor-icons/core/regular/checkerboard.svg?raw';
+import fillIcon from '@phosphor-icons/core/regular/paint-bucket.svg?raw';
+import deleteFillIcon from '@phosphor-icons/core/regular/drop-slash.svg?raw';
+import textIcon from '@phosphor-icons/core/regular/text-t.svg?raw';
+import imageIcon from '@phosphor-icons/core/regular/image.svg?raw';
+import insertImageIcon from '@phosphor-icons/core/regular/image-square.svg?raw';
+import type { ToolMode } from '../app/tool-state';
+
+import type { Family } from '../geometry/generators/catalog';
+import boxGeneratorIcon from './icons/custom/box-joint.svg?raw';
+/** Menu and Search commands share the same generator family and initial profile. */
+export const GENERATOR_TOOLS = {
+  'generator-box': {
+    id: 'generator-box',
+    label: 'Box Joint',
+    group: 'generators',
+    family: 'box',
+    profile: 'finger-box',
+    icon: boxGeneratorIcon,
+    keywords: 'enclosure finger joint panels open top',
+    hint: 'Creates interlocking joints for assembling boxes.',
+  },
+} as const satisfies Record<
+  string,
+  {
+    id: string;
+    label: string;
+    group: 'generators';
+    family: Family;
+    profile?: string;
+    icon: string;
+    keywords: string;
+    hint: string;
+  }
+>;
+/** Generator commands open a modal without becoming a drawing mode. */
+export function isGenerator(id: string): id is keyof typeof GENERATOR_TOOLS {
+  return Object.hasOwn(GENERATOR_TOOLS, id);
+}
+
+/** A searchable, implemented tool and its location in the editor controls. */
+export interface ToolDefinition {
+  readonly id: ToolId;
+  readonly label: string;
+  readonly icon: string;
+  readonly group:
+    | 'select'
+    | 'shapes'
+    | 'lines'
+    | 'arcs'
+    | 'delete'
+    | 'text'
+    | 'image'
+    | 'fill'
+    | 'generators';
+  readonly keywords: string;
+  readonly hint: string;
+}
+
+type ToolId =
+  | keyof typeof GENERATOR_TOOLS
+  | Exclude<ToolMode, null>
+  | 'raster-to-vector'
+  | 'insert-image';
+
+// The mapped type requires every implemented tool mode to be searchable.
+export const TOOL_CATALOG: {
+  readonly [Id in ToolId]: ToolDefinition & { readonly id: Id };
+} = {
+  ...GENERATOR_TOOLS,
+  'fill-pattern': {
+    id: 'fill-pattern',
+    label: 'Fill Pattern',
+    icon: patternIcon,
+    group: 'fill',
+    keywords: 'hatch crosshatch pattern engrave dashed brick zigzag basket honeycomb diamonds crosses',
+    hint: 'Click inside a closed shape to fill it with a repeating line pattern',
+  },
+  'fill-colour': {
+    id: 'fill-colour',
+    label: 'Fill colour',
+    icon: fillIcon,
+    group: 'fill',
+    keywords: 'paint bucket color colour solid',
+    hint: 'Click inside a closed shape to fill it',
+  },
+  'insert-image': {
+    id: 'insert-image',
+    label: 'Insert image',
+    icon: insertImageIcon,
+    group: 'image',
+    keywords: 'upload picture photo raster bitmap',
+    hint: 'Insert an image from your device',
+  },
+  'raster-to-vector': {
+    id: 'raster-to-vector',
+    label: 'Raster to Vector',
+    icon: imageIcon,
+    group: 'image',
+    keywords: 'image trace bitmap png jpg outline centre center line',
+    hint: 'Trace an image into editable paths',
+  },
+  text: {
+    id: 'text',
+    label: 'Text',
+    icon: textIcon,
+    group: 'text',
+    keywords: 'type letters words font',
+    hint: 'Click to type · Enter to finish · Shift Enter for a new line',
+  },
+  select: {
+    id: 'select',
+    label: 'Select',
+    icon: selectIcon,
+    group: 'select',
+    keywords: 'selection pointer',
+    hint: 'Click an outline',
+  },
+  'node-edit': {
+    id: 'node-edit',
+    label: 'Node Editing',
+    icon: nodeIcon,
+    group: 'select',
+    keywords: 'edit nodes points bezier path',
+    hint: 'Click an outline · Shift-click or drag to select nodes',
+  },
+  rectangle: {
+    id: 'rectangle',
+    label: 'Rectangle',
+    icon: rectangleIcon,
+    group: 'shapes',
+    keywords: 'square box',
+    hint: 'Drag to draw · Shift for square',
+  },
+  ellipse: {
+    id: 'ellipse',
+    label: 'Ellipse',
+    icon: ellipseIcon,
+    group: 'shapes',
+    keywords: 'oval',
+    hint: 'Drag to draw · Shift for circle',
+  },
+  circle: {
+    id: 'circle',
+    label: 'Circle',
+    icon: circleIcon,
+    group: 'shapes',
+    keywords: 'round',
+    hint: 'Drag from centre',
+  },
+  polygon: {
+    id: 'polygon',
+    label: 'Polygon',
+    icon: polygonIcon,
+    group: 'shapes',
+    keywords: 'sides hexagon',
+    hint: 'Drag from centre · ↑/↓ sides',
+  },
+  star: {
+    id: 'star',
+    label: 'Star',
+    icon: starIcon,
+    group: 'shapes',
+    keywords: 'points',
+    hint: 'Drag from centre · ↑/↓ points',
+  },
+  line: {
+    id: 'line',
+    label: 'Line',
+    icon: lineIcon,
+    group: 'lines',
+    keywords: 'straight segment',
+    hint: 'Drag to draw',
+  },
+  polyline: {
+    id: 'polyline',
+    label: 'Polyline',
+    icon: polylineIcon,
+    group: 'lines',
+    keywords: 'connected line path',
+    hint: 'Click points · Enter to finish',
+  },
+  spline: {
+    id: 'spline',
+    label: 'Spline',
+    icon: splineIcon,
+    group: 'lines',
+    keywords: 'smooth interpolating curve bezier fit points',
+    hint: 'Click points · Enter or double-click to finish',
+  },
+  freehand: {
+    id: 'freehand',
+    label: 'Free hand',
+    icon: freehandIcon,
+    group: 'lines',
+    keywords: 'freehand drawing sketch',
+    hint: 'Drag to draw',
+  },
+  dissect: {
+    id: 'dissect',
+    label: 'Dissect Delete',
+    icon: scissorsIcon,
+    group: 'delete',
+    keywords: 'split cut crossing intersect intersection',
+    hint: 'Click a section between intersections or nodes',
+  },
+  'arc-centre': {
+    id: 'arc-centre',
+    label: 'Centre arc',
+    icon: centreArcIcon,
+    group: 'arcs',
+    keywords: 'circle semicircle radius',
+    hint: 'Drag from centre',
+  },
+  'arc-three-point': {
+    id: 'arc-three-point',
+    label: 'Three-point arc',
+    icon: threePointArcIcon,
+    group: 'arcs',
+    keywords: 'curve through three points',
+    hint: 'Click three points',
+  },
+  'arc-endpoints': {
+    id: 'arc-endpoints',
+    label: 'Start–end arc',
+    icon: endpointsArcIcon,
+    group: 'arcs',
+    keywords: 'curve endpoints curvature',
+    hint: 'Click ends, then curve',
+  },
+  'line-delete': {
+    id: 'line-delete',
+    label: 'Line Delete',
+    icon: lineDeleteIcon,
+    group: 'delete',
+    keywords: 'rubber erase remove segment edge',
+    hint: 'Click an outline segment',
+  },
+  'delete-fill': {
+    id: 'delete-fill',
+    label: 'Delete Fill',
+    icon: deleteFillIcon,
+    group: 'delete',
+    keywords: 'remove erase fill color colour',
+    hint: 'Click a filled shape to remove its fill',
+  },
+  'fill-gradient': {
+    id: 'fill-gradient',
+    label: 'Fill Gradient',
+    icon: gradientIcon,
+    group: 'fill',
+    keywords: 'gradient linear radial blend colour fade',
+    hint: 'Click inside a closed shape to fill it with a colour gradient',
+  },
+};

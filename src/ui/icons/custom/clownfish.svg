@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A striped clownfish drawn on the Phosphor Regular coordinate grid. -->
+  <path d="M76 91 32 68v120l44-23"/>
+  <path d="M76 91c40-27 110-24 148 37-38 61-108 64-148 37-12-9-20-22-20-37s8-28 20-37Z"/>
+  <path d="M111 81c-12 30-12 64 0 94m48-85c-10 24-10 52 0 76M99 79l13-20h27l15 23"/>
+  <circle cx="190" cy="116" r="7" fill="currentColor" stroke="none"/>
+</svg>

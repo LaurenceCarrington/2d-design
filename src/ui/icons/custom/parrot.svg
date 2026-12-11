@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A parrot profile drawn on the Phosphor Regular coordinate grid. -->
+  <path d="M80 119c-2-9-3-17-3-25 0-35 24-59 58-59 32 0 56 21 60 50"/>
+  <path d="M195 85c22 0 37 14 37 32 0 19-14 29-32 25l-18-8c16-6 23-18 20-31"/>
+  <path d="M80 119c-16 8-27 23-27 41 0 26 20 42 52 42h25c35 0 57-23 57-57v-14"/>
+  <path d="M84 151c7 16 21 25 39 25 11 0 21-3 29-10M96 202v18m32-18v18m-47 0h62"/>
+  <circle cx="160" cy="82" r="7" fill="currentColor" stroke="none"/>
+</svg>

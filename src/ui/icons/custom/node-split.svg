@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Separate endpoints show the break between two path sections. -->
+  <path d="M32 128h48m96 0h48M128 64v16m0 96v16"/>
+  <rect x="80" y="112" width="32" height="32" rx="4"/>
+  <rect x="144" y="112" width="32" height="32" rx="4"/>
+</svg>

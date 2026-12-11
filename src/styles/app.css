@@ -1,0 +1,4793 @@
+/* Shared shadcn-inspired neutral light palette and interface tokens. */
+:root {
+  /* Keep the workspace distinct from white elevated controls. */
+  --canvas-background: #fafafa;
+  --ui-surface: #fff;
+  --ui-button: #fff;
+  --ui-hover: #f5f5f5;
+  --ui-input-hover: #f5f5f5;
+  --ui-field-border: #e5e5e5;
+  --ui-primary: var(--ui-selected);
+  --ui-primary-hover: var(--ui-selected-hover);
+  --ui-primary-foreground: var(--ui-selected-text);
+  --ui-tooltip-background: var(--ui-primary);
+  --ui-tooltip-text: #fafafa;
+  --ui-sidebar: #fafafa;
+  --ui-settings-row: #f5f5f5;
+  --ui-control-surface: #ededed;
+  --ui-pressed: #e5e5e5;
+  --ui-selected: color-mix(in srgb, #333 75%, #000);
+  --ui-selected-text: #fff;
+  --ui-selected-hover: #404040;
+  --ui-selected-muted: #d4d4d4;
+  --ui-selected-danger: #ff8b8b;
+  --ui-text: #171717;
+  /* Darker than the reference muted foreground for small-text contrast. */
+  --ui-muted: #666;
+  --ui-focus: #525252;
+  --ui-danger: #c81e1e;
+  --ui-danger-hover: #a31818;
+  --ui-danger-button: #c81e1e;
+  --ui-danger-button-hover: #a31818;
+  --ui-swatch-ring: #000;
+  --grid-line-minor: #eceef0;
+  --grid-line-major: #d0d5da;
+  --grid-dot-minor: #dfe2e5;
+  --grid-dot-major: #bfc5cc;
+  --ui-modal-backdrop: rgba(0, 0, 0, 0.16);
+  --selection-color: #3b82f6;
+  /* Tailwind's default sans and mono stacks from the reference interface. */
+  --ui-font-family:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --ui-mono-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+  --ui-font-weight: 300;
+  --ui-label-weight: 400;
+  --ui-title-weight: 500;
+  /* Relative type sizes follow the browser's text-size setting. */
+  --type-hint: 0.6875rem;
+  --type-layer-detail: 0.6875rem;
+  --type-compact: 0.75rem;
+  --leading-compact: 1rem;
+  --type-detail: 0.75rem;
+  --type-body: 0.8125rem;
+  --leading-body: 1.125rem;
+  --type-heading: 1rem;
+  --leading-heading: 1.5rem;
+  --type-dialog: 0.9375rem;
+  --leading-dialog: 1.25rem;
+  --type-popout-title: 0.8125rem;
+  --font-hint: var(--ui-font-weight) var(--type-hint) / 1.5
+    var(--ui-mono-family);
+  --font-detail: var(--ui-font-weight) var(--type-detail) / 1.5
+    var(--ui-font-family);
+  --font-value: var(--ui-font-weight) var(--type-detail) / 1.5
+    var(--ui-mono-family);
+  --font-compact: var(--ui-font-weight) var(--type-compact) /
+    var(--leading-compact) var(--ui-font-family);
+  --font-body: var(--ui-font-weight) var(--type-body) / var(--leading-body)
+    var(--ui-font-family);
+  --font-label: var(--ui-label-weight) var(--type-body) / var(--leading-body)
+    var(--ui-font-family);
+  --font-heading: var(--ui-title-weight) var(--type-heading) /
+    var(--leading-heading) var(--ui-font-family);
+  --font-dialog: var(--ui-title-weight) var(--type-dialog) /
+    var(--leading-dialog) var(--ui-font-family);
+  --font-menu: var(--ui-label-weight) var(--type-body) / var(--leading-body)
+    var(--ui-font-family);
+  --font-panel-title: var(--ui-title-weight) var(--type-popout-title) /
+    var(--leading-body) var(--ui-font-family);
+  /* Spacing uses a two-pixel grid; sizes remain in screen pixels. */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-22: 22px;
+  --space-24: 24px;
+  --space-26: 26px;
+  --space-28: 28px;
+  --space-30: 30px;
+  --space-32: 32px;
+  --space-34: 34px;
+  --space-36: 36px;
+  --space-40: 40px;
+  --icon-size: var(--space-18);
+  --tool-button-size: var(--space-40);
+  --control-radius: 12px;
+  --menu-row-height: var(--space-36);
+  --menu-row-gap: var(--space-2);
+  --menu-padding: var(--space-8);
+  /* Field values share the same inset as options inside a dropdown menu. */
+  --field-text-inset: calc(var(--menu-padding) + var(--space-12));
+  --menu-highlight-height: var(--space-32);
+  --menu-highlight-inset: calc(
+    (var(--menu-row-height) - var(--menu-highlight-height)) / 2
+  );
+  /* Leave breathing room below the last row's highlight. */
+  --menu-bottom-padding: calc(
+    var(--menu-padding) + var(--space-4) - var(--menu-highlight-inset)
+  );
+  --menu-highlight-radius: 6px;
+  --row-action-icon-size: var(--space-16);
+  --row-action-highlight-size: var(--space-24);
+  --row-action-width: var(--space-26);
+  --layer-object-font-size: 0.625rem;
+  --layer-object-row-height: max(
+    var(--space-26),
+    calc(var(--layer-object-font-size) * 1.5 + var(--space-8))
+  );
+  --button-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  --surface-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  --menu-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --z-canvas: 0;
+  --z-interface: 10;
+  --z-popout: 20;
+  --z-modal-backdrop: 30;
+  --z-settings-dialog: 40;
+  --z-modal-popout: 50;
+}
+
+/* The dark palette affects workspace presentation, never stored or exported colours. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas-background: #171717;
+  --ui-surface: #262626;
+  --ui-button: #292929;
+  --ui-hover: #363636;
+  --ui-input-hover: #363636;
+  --ui-field-border: #555;
+  --ui-primary: var(--ui-selected);
+  --ui-primary-hover: var(--ui-selected-hover);
+  --ui-primary-foreground: var(--ui-selected-text);
+  --ui-tooltip-background: #383838;
+  --ui-tooltip-text: #fafafa;
+  --ui-sidebar: #202020;
+  --ui-settings-row: #303030;
+  --ui-control-surface: #404040;
+  --ui-pressed: #494949;
+  --ui-selected: color-mix(in srgb, #505050 75%, #000);
+  --ui-selected-text: #fff;
+  --ui-selected-hover: #606060;
+  --ui-selected-muted: #d4d4d4;
+  --ui-selected-danger: #ffb0b0;
+  --ui-text: #fafafa;
+  --ui-muted: #bfbfbf;
+  --ui-focus: #aaa;
+  --ui-danger: #ff8b8b;
+  --ui-danger-hover: #ffabab;
+  --ui-danger-button: #b42318;
+  --ui-danger-button-hover: #941c13;
+  --ui-swatch-ring: #fff;
+  --grid-line-minor: #303030;
+  --grid-line-major: #555;
+  --grid-dot-minor: #444;
+  --grid-dot-major: #777;
+  --ui-modal-backdrop: rgba(0, 0, 0, 0.55);
+  --button-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  --surface-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  --menu-shadow: 0 4px 12px rgba(0, 0, 0, 0.36), 0 1px 3px rgba(0, 0, 0, 0.24);
+}
+
+/* Rubber-duck yellow and beak orange; artwork retains its own stored colours. */
+:root[data-theme='duck'] {
+  color-scheme: light;
+  --canvas-background: #fff9dc;
+  --ui-surface: #fff6cd;
+  --ui-button: #ffda50;
+  --ui-hover: #ffe589;
+  --ui-input-hover: #ffefb0;
+  --ui-field-border: #e8be54;
+  --ui-primary: var(--ui-selected);
+  --ui-primary-hover: var(--ui-selected-hover);
+  --ui-primary-foreground: var(--ui-selected-text);
+  --ui-tooltip-background: #51300b;
+  --ui-tooltip-text: #fff9e4;
+  --ui-sidebar: #ffdf70;
+  --ui-settings-row: #ffedab;
+  --ui-control-surface: #ffe28a;
+  --ui-pressed: #f9ca48;
+  --ui-selected: color-mix(in srgb, #a34200 75%, #000);
+  --ui-selected-text: #fff;
+  --ui-selected-hover: #803400;
+  --ui-selected-muted: #ffddad;
+  --ui-selected-danger: #fff0b9;
+  --ui-text: #382500;
+  --ui-muted: #6b470a;
+  --ui-focus: #713600;
+  --ui-danger: #9e2415;
+  --ui-danger-hover: #7d1a0e;
+  --ui-danger-button: #a32314;
+  --ui-danger-button-hover: #7d1a0e;
+  --ui-swatch-ring: #713600;
+  --grid-line-minor: #f0e3ac;
+  --grid-line-major: #d4bd77;
+  --grid-dot-minor: #e5d69d;
+  --grid-dot-major: #c9ae65;
+  --ui-modal-backdrop: rgba(84, 48, 0, 0.22);
+  --selection-color: #a34200;
+  --button-shadow: 0 1px 4px rgba(93, 55, 0, 0.12);
+  --surface-shadow: 0 2px 8px rgba(93, 55, 0, 0.14);
+  --menu-shadow:
+    0 4px 12px rgba(93, 55, 0, 0.16), 0 1px 3px rgba(93, 55, 0, 0.08);
+}
+
+/* Frog greens theme the workspace and controls without changing stored artwork. */
+:root[data-theme='frog'] {
+  color-scheme: light;
+  --canvas-background: #f3f9e4;
+  --ui-surface: #eaf5d1;
+  --ui-button: #aadf76;
+  --ui-hover: #cdeba9;
+  --ui-input-hover: #e0f2c0;
+  --ui-field-border: #9ac979;
+  --ui-primary: var(--ui-selected);
+  --ui-primary-hover: var(--ui-selected-hover);
+  --ui-primary-foreground: var(--ui-selected-text);
+  --ui-tooltip-background: #193d25;
+  --ui-tooltip-text: #f3fae8;
+  --ui-sidebar: #b9e28d;
+  --ui-settings-row: #dbedb9;
+  --ui-control-surface: #c2e597;
+  --ui-pressed: #98cf65;
+  --ui-selected: color-mix(in srgb, #205a32 75%, #000);
+  --ui-selected-text: #fff;
+  --ui-selected-hover: #174626;
+  --ui-selected-muted: #c9e6bb;
+  --ui-selected-danger: #ffe2c4;
+  --ui-text: #173620;
+  --ui-muted: #456643;
+  --ui-focus: #225d32;
+  --ui-danger: #9e2415;
+  --ui-danger-hover: #7d1a0e;
+  --ui-danger-button: #a32314;
+  --ui-danger-button-hover: #7d1a0e;
+  --ui-swatch-ring: #225d32;
+  --grid-line-minor: #dceac9;
+  --grid-line-major: #afc79e;
+  --grid-dot-minor: #cde0b9;
+  --grid-dot-major: #9ab58a;
+  --ui-modal-backdrop: rgba(20, 58, 30, 0.22);
+  --selection-color: #205a32;
+  --button-shadow: 0 1px 4px rgba(25, 66, 32, 0.12);
+  --surface-shadow: 0 2px 8px rgba(25, 66, 32, 0.14);
+  --menu-shadow:
+    0 4px 12px rgba(25, 66, 32, 0.16), 0 1px 3px rgba(25, 66, 32, 0.08);
+}
+
+/* Fox russet and cream are view-only; document colours remain unchanged. */
+:root[data-theme='fox'] {
+  color-scheme: light;
+  --canvas-background: #fff7ef;
+  --ui-surface: #ffeddb;
+  --ui-button: #f1ad76;
+  --ui-hover: #f8d0ad;
+  --ui-input-hover: #ffe0c5;
+  --ui-field-border: #d59b77;
+  --ui-primary: var(--ui-selected);
+  --ui-primary-hover: var(--ui-selected-hover);
+  --ui-primary-foreground: var(--ui-selected-text);
+  --ui-tooltip-background: #4c2515;
+  --ui-tooltip-text: #fff5ec;
+  --ui-sidebar: #f3bd92;
+  --ui-settings-row: #fbd9bb;
+  --ui-control-surface: #f4c19b;
+  --ui-pressed: #e99b61;
+  --ui-selected: color-mix(in srgb, #8a381a 75%, #000);
+  --ui-selected-text: #fff;
+  --ui-selected-hover: #6c2a13;
+  --ui-selected-muted: #ffddc0;
+  --ui-selected-danger: #ffe6a8;
+  --ui-text: #402114;
+  --ui-muted: #6e4834;
+  --ui-focus: #793115;
+  --ui-danger: #9e2415;
+  --ui-danger-hover: #7d1a0e;
+  --ui-danger-button: #a32314;
+  --ui-danger-button-hover: #7d1a0e;
+  --ui-swatch-ring: #793115;
+  --grid-line-minor: #f3e2d5;
+  --grid-line-major: #d9bdab;
+  --grid-dot-minor: #e9d3c2;
+  --grid-dot-major: #caa792;
+  --ui-modal-backdrop: rgba(76, 37, 21, 0.22);
+  --selection-color: #8a381a;
+  --button-shadow: 0 1px 4px rgba(84, 39, 18, 0.12);
+  --surface-shadow: 0 2px 8px rgba(84, 39, 18, 0.14);
+  --menu-shadow:
+    0 4px 12px rgba(84, 39, 18, 0.16), 0 1px 3px rgba(84, 39, 18, 0.08);
+}
+
+/* Octopus lavender and deep violet theme the interface, not artwork data. */
+:root[data-theme='octopus'] {
+  color-scheme: light;
+  --canvas-background: #faf5fd;
+  --ui-surface: #f3e9fa;
+  --ui-button: #d2afe9;
+  --ui-hover: #e6d0f2;
+  --ui-input-hover: #ecddf7;
+  --ui-field-border: #c4a4d8;
+  --ui-primary: var(--ui-selected);
+  --ui-primary-hover: var(--ui-selected-hover);
+  --ui-primary-foreground: var(--ui-selected-text);
+  --ui-tooltip-background: #392149;
+  --ui-tooltip-text: #fbf6ff;
+  --ui-sidebar: #debfef;
+  --ui-settings-row: #ead8f4;
+  --ui-control-surface: #e0c6ef;
+  --ui-pressed: #c29add;
+  --ui-selected: color-mix(in srgb, #5c347b 75%, #000);
+  --ui-selected-text: #fff;
+  --ui-selected-hover: #482860;
+  --ui-selected-muted: #e7d4f1;
+  --ui-selected-danger: #ffe0d5;
+  --ui-text: #30203e;
+  --ui-muted: #654c70;
+  --ui-focus: #563269;
+  --ui-danger: #9e2415;
+  --ui-danger-hover: #7d1a0e;
+  --ui-danger-button: #a32314;
+  --ui-danger-button-hover: #7d1a0e;
+  --ui-swatch-ring: #563269;
+  --grid-line-minor: #ebdfef;
+  --grid-line-major: #cbb7d2;
+  --grid-dot-minor: #dfcee8;
+  --grid-dot-major: #bca1c8;
+  --ui-modal-backdrop: rgba(57, 33, 73, 0.22);
+  --selection-color: #5c347b;
+  --button-shadow: 0 1px 4px rgba(57, 33, 73, 0.12);
+  --surface-shadow: 0 2px 8px rgba(57, 33, 73, 0.14);
+  --menu-shadow:
+    0 4px 12px rgba(57, 33, 73, 0.16), 0 1px 3px rgba(57, 33, 73, 0.08);
+}
+
+/* Ladybug red and charcoal are display colours, independent of artwork. */
+:root[data-theme='ladybug'] {
+  color-scheme: light;
+  --canvas-background: #fff6f4;
+  --ui-surface: #ffebe8;
+  --ui-button: #ef9690;
+  --ui-hover: #f8c5c0;
+  --ui-input-hover: #fbdcd8;
+  --ui-field-border: #d79e99;
+  --ui-primary: var(--ui-selected);
+  --ui-primary-hover: var(--ui-selected-hover);
+  --ui-primary-foreground: var(--ui-selected-text);
+  --ui-tooltip-background: #302020;
+  --ui-tooltip-text: #fff7f6;
+  --ui-sidebar: #f2b1ab;
+  --ui-settings-row: #f9d2cd;
+  --ui-control-surface: #f2bbb5;
+  --ui-pressed: #e6837d;
+  --ui-selected: color-mix(in srgb, #2d2222 75%, #000);
+  --ui-selected-text: #fff;
+  --ui-selected-hover: #4a3030;
+  --ui-selected-muted: #eecfca;
+  --ui-selected-danger: #ffb3a8;
+  --ui-text: #302121;
+  --ui-muted: #6b4846;
+  --ui-focus: #772d2b;
+  --ui-danger: #9e2415;
+  --ui-danger-hover: #7d1a0e;
+  --ui-danger-button: #a32314;
+  --ui-danger-button-hover: #7d1a0e;
+  --ui-swatch-ring: #302121;
+  --grid-line-minor: #f1dfdc;
+  --grid-line-major: #d6b9b5;
+  --grid-dot-minor: #e6cfcb;
+  --grid-dot-major: #cba7a3;
+  --ui-modal-backdrop: rgba(48, 32, 32, 0.22);
+  --selection-color: #9e2415;
+  --button-shadow: 0 1px 4px rgba(75, 32, 32, 0.12);
+  --surface-shadow: 0 2px 8px rgba(75, 32, 32, 0.14);
+  --menu-shadow:
+    0 4px 12px rgba(75, 32, 32, 0.16), 0 1px 3px rgba(75, 32, 32, 0.08);
+}
+
+/* Parrot greens and deep tropical teal affect only the editor's presentation. */
+:root[data-theme='parrot'] {
+  color-scheme: light;
+  --canvas-background: #f1faf1;
+  --ui-surface: #dff3e5;
+  --ui-button: #91d8a6;
+  --ui-hover: #b9e9c3;
+  --ui-input-hover: #d2eed8;
+  --ui-field-border: #83bf96;
+  --ui-primary: var(--ui-selected);
+  --ui-primary-hover: var(--ui-selected-hover);
+  --ui-primary-foreground: var(--ui-selected-text);
+  --ui-tooltip-background: #123e35;
+  --ui-tooltip-text: #f3fff5;
+  --ui-sidebar: #a7dfb6;
+  --ui-settings-row: #caebd1;
+  --ui-control-surface: #b4e5be;
+  --ui-pressed: #7bc992;
+  --ui-selected: color-mix(in srgb, #15574b 75%, #000);
+  --ui-selected-text: #fff;
+  --ui-selected-hover: #104338;
+  --ui-selected-muted: #c5e8cf;
+  --ui-selected-danger: #ffe4a8;
+  --ui-text: #163a2c;
+  --ui-muted: #436c56;
+  --ui-focus: #145749;
+  --ui-danger: #a32314;
+  --ui-danger-hover: #7d1a0e;
+  --ui-danger-button: #a32314;
+  --ui-danger-button-hover: #7d1a0e;
+  --ui-swatch-ring: #145749;
+  --grid-line-minor: #d6e9d9;
+  --grid-line-major: #a5cbb0;
+  --grid-dot-minor: #c5dfca;
+  --grid-dot-major: #91bfa0;
+  --ui-modal-backdrop: rgba(18, 62, 53, 0.22);
+  --selection-color: #15574b;
+  --button-shadow: 0 1px 4px rgba(18, 62, 53, 0.12);
+  --surface-shadow: 0 2px 8px rgba(18, 62, 53, 0.14);
+  --menu-shadow:
+    0 4px 12px rgba(18, 62, 53, 0.16), 0 1px 3px rgba(18, 62, 53, 0.08);
+}
+
+/* Clownfish orange, white and charcoal are display colours only. */
+:root[data-theme='clownfish'] {
+  color-scheme: light;
+  --canvas-background: #fffaf5;
+  --ui-surface: #fff1e5;
+  --ui-button: #ff9e4d;
+  --ui-hover: #ffd3aa;
+  --ui-input-hover: #ffe2c7;
+  --ui-field-border: #dcaa83;
+  --ui-primary: var(--ui-selected);
+  --ui-primary-hover: var(--ui-selected-hover);
+  --ui-primary-foreground: var(--ui-selected-text);
+  --ui-tooltip-background: #302923;
+  --ui-tooltip-text: #fffaf5;
+  --ui-sidebar: #ffbf83;
+  --ui-settings-row: #ffe0c1;
+  --ui-control-surface: #ffcc9c;
+  --ui-pressed: #ef8c39;
+  --ui-selected: color-mix(in srgb, #302923 75%, #000);
+  --ui-selected-text: #fff;
+  --ui-selected-hover: #4b3930;
+  --ui-selected-muted: #f3d6bd;
+  --ui-selected-danger: #ffbdb0;
+  --ui-text: #35241a;
+  --ui-muted: #715040;
+  --ui-focus: #8c3f0a;
+  --ui-danger: #a32314;
+  --ui-danger-hover: #7d1a0e;
+  --ui-danger-button: #a32314;
+  --ui-danger-button-hover: #7d1a0e;
+  --ui-swatch-ring: #302923;
+  --grid-line-minor: #f0e4d9;
+  --grid-line-major: #d6bdab;
+  --grid-dot-minor: #e8d3c1;
+  --grid-dot-major: #c8a48d;
+  --ui-modal-backdrop: rgba(48, 41, 35, 0.22);
+  --selection-color: #a64608;
+  --button-shadow: 0 1px 4px rgba(72, 43, 25, 0.12);
+  --surface-shadow: 0 2px 8px rgba(72, 43, 25, 0.14);
+  --menu-shadow:
+    0 4px 12px rgba(72, 43, 25, 0.16), 0 1px 3px rgba(72, 43, 25, 0.08);
+}
+
+/* Shared view-only palette roles for the additional animal themes. */
+:is(
+  :root[data-theme='bee'],
+  :root[data-theme='butterfly'],
+  :root[data-theme='toucan'],
+  :root[data-theme='sea-turtle'],
+  :root[data-theme='jellyfish'],
+  :root[data-theme='peacock'],
+  :root[data-theme='axolotl'],
+  :root[data-theme='panda']
+) {
+  color-scheme: light;
+  --canvas-background: var(--animal-canvas);
+  --ui-surface: var(--animal-surface);
+  --ui-button: var(--animal-button);
+  --ui-hover: var(--animal-hover);
+  --ui-input-hover: var(--animal-row);
+  --ui-field-border: var(--animal-border);
+  --ui-primary: var(--ui-selected);
+  --ui-primary-hover: var(--ui-selected-hover);
+  --ui-primary-foreground: var(--ui-selected-text);
+  --ui-tooltip-background: var(--animal-accent);
+  --ui-tooltip-text: #fff;
+  --ui-sidebar: var(--animal-sidebar);
+  --ui-settings-row: var(--animal-row);
+  --ui-control-surface: var(--animal-hover);
+  --ui-pressed: var(--animal-border);
+  --ui-selected: color-mix(in srgb, var(--animal-accent) 75%, #000);
+  --ui-selected-text: #fff;
+  --ui-selected-hover: var(--animal-accent-hover);
+  --ui-selected-muted: #f5ede9;
+  --ui-selected-danger: #ffc4ae;
+  --ui-text: var(--animal-text);
+  --ui-muted: var(--animal-muted);
+  --ui-focus: var(--animal-accent);
+  --ui-danger: #9e2415;
+  --ui-danger-hover: #7d1a0e;
+  --ui-danger-button: #a32314;
+  --ui-danger-button-hover: #7d1a0e;
+  --ui-swatch-ring: var(--animal-accent);
+  --grid-line-minor: color-mix(
+    in srgb,
+    var(--animal-text) 10%,
+    var(--animal-canvas)
+  );
+  --grid-line-major: color-mix(
+    in srgb,
+    var(--animal-text) 25%,
+    var(--animal-canvas)
+  );
+  --grid-dot-minor: color-mix(
+    in srgb,
+    var(--animal-text) 16%,
+    var(--animal-canvas)
+  );
+  --grid-dot-major: color-mix(
+    in srgb,
+    var(--animal-text) 32%,
+    var(--animal-canvas)
+  );
+  --ui-modal-backdrop: rgba(24, 28, 27, 0.22);
+  --selection-color: var(--animal-accent);
+  --button-shadow: 0 1px 4px rgba(24, 28, 27, 0.12);
+  --surface-shadow: 0 2px 8px rgba(24, 28, 27, 0.14);
+  --menu-shadow:
+    0 4px 12px rgba(24, 28, 27, 0.16), 0 1px 3px rgba(24, 28, 27, 0.08);
+}
+
+:root[data-theme='bee'] {
+  --animal-canvas: #fffaf0;
+  --animal-surface: #fff2d0;
+  --animal-button: #f4d260;
+  --animal-hover: #f9e4a0;
+  --animal-row: #ffedb8;
+  --animal-border: #dfbf5b;
+  --animal-accent: #554215;
+  --animal-accent-hover: #40300d;
+  --animal-sidebar: #f6dc83;
+  --animal-text: #3c2f11;
+  --animal-muted: #6e5825;
+}
+
+:root[data-theme='butterfly'] {
+  --animal-canvas: #faf8ff;
+  --animal-surface: #f1ebff;
+  --animal-button: #cbbff0;
+  --animal-hover: #e0d9f8;
+  --animal-row: #e8e0fa;
+  --animal-border: #b5a5d8;
+  --animal-accent: #51447f;
+  --animal-accent-hover: #3d3262;
+  --animal-sidebar: #d7cdf5;
+  --animal-text: #302845;
+  --animal-muted: #5d5271;
+}
+
+:root[data-theme='toucan'] {
+  --animal-canvas: #fffaf2;
+  --animal-surface: #fff1df;
+  --animal-button: #f4c67d;
+  --animal-hover: #f9e0b4;
+  --animal-row: #fbe5c5;
+  --animal-border: #d2ac80;
+  --animal-accent: #29313a;
+  --animal-accent-hover: #1e242b;
+  --animal-sidebar: #eadac3;
+  --animal-text: #302b28;
+  --animal-muted: #67554b;
+}
+
+:root[data-theme='sea-turtle'] {
+  --animal-canvas: #f4faf5;
+  --animal-surface: #e5f2e8;
+  --animal-button: #a8cfb6;
+  --animal-hover: #c8e4d1;
+  --animal-row: #d4ead9;
+  --animal-border: #91b9a0;
+  --animal-accent: #245c52;
+  --animal-accent-hover: #19463e;
+  --animal-sidebar: #b5d9c2;
+  --animal-text: #1f3b30;
+  --animal-muted: #486a59;
+}
+
+:root[data-theme='jellyfish'] {
+  --animal-canvas: #f3fbfc;
+  --animal-surface: #e2f5f8;
+  --animal-button: #a9dae5;
+  --animal-hover: #c7eaf0;
+  --animal-row: #d4eef2;
+  --animal-border: #8cbdca;
+  --animal-accent: #275c76;
+  --animal-accent-hover: #1d465b;
+  --animal-sidebar: #b5e2e9;
+  --animal-text: #1b3945;
+  --animal-muted: #476c79;
+}
+
+:root[data-theme='peacock'] {
+  --animal-canvas: #f1f9f7;
+  --animal-surface: #e0f1ed;
+  --animal-button: #8dc8bd;
+  --animal-hover: #b9e0d6;
+  --animal-row: #cae9df;
+  --animal-border: #79aea5;
+  --animal-accent: #1c535c;
+  --animal-accent-hover: #143f47;
+  --animal-sidebar: #a4d6ca;
+  --animal-text: #173739;
+  --animal-muted: #416967;
+}
+
+:root[data-theme='axolotl'] {
+  --animal-canvas: #fff7fa;
+  --animal-surface: #ffebf0;
+  --animal-button: #efb8c7;
+  --animal-hover: #f8d4de;
+  --animal-row: #fbe0e7;
+  --animal-border: #d59aaa;
+  --animal-accent: #813b56;
+  --animal-accent-hover: #652b43;
+  --animal-sidebar: #f3c6d2;
+  --animal-text: #3c242d;
+  --animal-muted: #6e4a59;
+}
+
+:root[data-theme='panda'] {
+  --animal-canvas: #f8faf6;
+  --animal-surface: #edf4ea;
+  --animal-button: #c0d5bc;
+  --animal-hover: #d8e7d3;
+  --animal-row: #e3eee0;
+  --animal-border: #a5bca1;
+  --animal-accent: #2b4432;
+  --animal-accent-hover: #1f3325;
+  --animal-sidebar: #d1e2cc;
+  --animal-text: #26362b;
+  --animal-muted: #506654;
+}
+
+.theme-preview[data-theme='bee'] {
+  display: grid;
+  place-items: center;
+  color: #3c2f11;
+  border-color: #dfbf5b;
+  background: #f4d260;
+}
+.theme-preview[data-theme='butterfly'] {
+  display: grid;
+  place-items: center;
+  color: #302845;
+  border-color: #b5a5d8;
+  background: #cbbff0;
+}
+.theme-preview[data-theme='toucan'] {
+  display: grid;
+  place-items: center;
+  color: #302b28;
+  border-color: #d2ac80;
+  background: #f4c67d;
+}
+.theme-preview[data-theme='sea-turtle'] {
+  display: grid;
+  place-items: center;
+  color: #1f3b30;
+  border-color: #91b9a0;
+  background: #a8cfb6;
+}
+.theme-preview[data-theme='jellyfish'] {
+  display: grid;
+  place-items: center;
+  color: #1b3945;
+  border-color: #8cbdca;
+  background: #a9dae5;
+}
+.theme-preview[data-theme='peacock'] {
+  display: grid;
+  place-items: center;
+  color: #173739;
+  border-color: #79aea5;
+  background: #8dc8bd;
+}
+.theme-preview[data-theme='axolotl'] {
+  display: grid;
+  place-items: center;
+  color: #3c242d;
+  border-color: #d59aaa;
+  background: #efb8c7;
+}
+.theme-preview[data-theme='panda'] {
+  display: grid;
+  place-items: center;
+  color: #26362b;
+  border-color: #a5bca1;
+  background: #c0d5bc;
+}
+
+/* Animal palettes keep their identity while following the resolved dark mode. */
+:root[data-mode='dark']:not([data-theme='dark']):not([data-theme='custom']) {
+  color-scheme: dark;
+  --canvas-background: var(--animal-dark-canvas);
+  --ui-surface: color-mix(in srgb, var(--animal-dark-tint) 9%, #202020);
+  --ui-button: color-mix(in srgb, var(--animal-dark-tint) 17%, #202020);
+  --ui-hover: color-mix(in srgb, var(--animal-dark-tint) 25%, #252525);
+  --ui-input-hover: var(--ui-hover);
+  --ui-field-border: color-mix(in srgb, var(--animal-dark-tint) 34%, #414141);
+  --ui-primary: var(--ui-selected);
+  --ui-primary-hover: var(--ui-selected-hover);
+  --ui-primary-foreground: var(--ui-selected-text);
+  --ui-tooltip-background: color-mix(
+    in srgb,
+    var(--animal-dark-tint) 18%,
+    #292929
+  );
+  --ui-tooltip-text: #fff;
+  --ui-sidebar: color-mix(in srgb, var(--animal-dark-tint) 7%, #191919);
+  --ui-settings-row: color-mix(in srgb, var(--animal-dark-tint) 13%, #222);
+  --ui-control-surface: color-mix(
+    in srgb,
+    var(--animal-dark-tint) 22%,
+    #292929
+  );
+  --ui-pressed: color-mix(in srgb, var(--animal-dark-tint) 34%, #292929);
+  --ui-selected: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--animal-dark-tint) 60%, white) 75%,
+    #000
+  );
+  --ui-selected-text: #1b1718;
+  --ui-selected-hover: color-mix(in srgb, var(--animal-dark-tint) 45%, white);
+  --ui-selected-muted: #554b48;
+  --ui-selected-danger: #a32314;
+  --ui-text: #faf8f7;
+  --ui-muted: #d5d0ce;
+  --ui-focus: color-mix(in srgb, var(--animal-dark-tint) 55%, white);
+  --ui-danger: #ffaaa1;
+  --ui-danger-hover: #ffcbc5;
+  --ui-danger-button: #b42318;
+  --ui-danger-button-hover: #941c13;
+  --ui-swatch-ring: #fff;
+  --grid-line-minor: color-mix(in srgb, var(--animal-dark-tint) 12%, #292929);
+  --grid-line-major: color-mix(in srgb, var(--animal-dark-tint) 22%, #474747);
+  --grid-dot-minor: color-mix(in srgb, var(--animal-dark-tint) 18%, #393939);
+  --grid-dot-major: color-mix(in srgb, var(--animal-dark-tint) 30%, #646464);
+  --ui-modal-backdrop: rgba(0, 0, 0, 0.55);
+  --selection-color: color-mix(in srgb, var(--animal-dark-tint) 65%, white);
+  --button-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  --surface-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  --menu-shadow: 0 4px 12px rgba(0, 0, 0, 0.36), 0 1px 3px rgba(0, 0, 0, 0.24);
+}
+
+:root[data-theme='duck'] {
+  --animal-dark-canvas: #221e12;
+  --animal-dark-tint: #e9bf44;
+}
+:root[data-theme='frog'] {
+  --animal-dark-canvas: #172116;
+  --animal-dark-tint: #98c66d;
+}
+:root[data-theme='fox'] {
+  --animal-dark-canvas: #241a16;
+  --animal-dark-tint: #e6a06e;
+}
+:root[data-theme='octopus'] {
+  --animal-dark-canvas: #20192a;
+  --animal-dark-tint: #c49be0;
+}
+:root[data-theme='ladybug'] {
+  --animal-dark-canvas: #241919;
+  --animal-dark-tint: #e6948e;
+}
+:root[data-theme='parrot'] {
+  --animal-dark-canvas: #15211c;
+  --animal-dark-tint: #82c99c;
+}
+:root[data-theme='clownfish'] {
+  --animal-dark-canvas: #251b15;
+  --animal-dark-tint: #f1a35e;
+}
+:root[data-theme='bee'] {
+  --animal-dark-canvas: #221d10;
+  --animal-dark-tint: #e7c653;
+}
+:root[data-theme='butterfly'] {
+  --animal-dark-canvas: #1e1b2a;
+  --animal-dark-tint: #b8a8e4;
+}
+:root[data-theme='toucan'] {
+  --animal-dark-canvas: #211d19;
+  --animal-dark-tint: #e5b66f;
+}
+:root[data-theme='sea-turtle'] {
+  --animal-dark-canvas: #17211d;
+  --animal-dark-tint: #8bbda2;
+}
+:root[data-theme='jellyfish'] {
+  --animal-dark-canvas: #152024;
+  --animal-dark-tint: #90c9d8;
+}
+:root[data-theme='peacock'] {
+  --animal-dark-canvas: #122022;
+  --animal-dark-tint: #78b8b0;
+}
+:root[data-theme='axolotl'] {
+  --animal-dark-canvas: #241a20;
+  --animal-dark-tint: #e5a7bb;
+}
+:root[data-theme='panda'] {
+  --animal-dark-canvas: #1a211a;
+  --animal-dark-tint: #afc9aa;
+}
+
+/* Coloured tabs use explicit text colours instead of neutral-theme blending. */
+:is(
+    :root[data-theme='duck'],
+    :root[data-theme='frog'],
+    :root[data-theme='fox'],
+    :root[data-theme='octopus'],
+    :root[data-theme='ladybug'],
+    :root[data-theme='parrot'],
+    :root[data-theme='clownfish'],
+    :root[data-theme='bee'],
+    :root[data-theme='butterfly'],
+    :root[data-theme='toucan'],
+    :root[data-theme='sea-turtle'],
+    :root[data-theme='jellyfish'],
+    :root[data-theme='peacock'],
+    :root[data-theme='axolotl'],
+    :root[data-theme='panda']
+  )
+  .preview-material-tabs.has-indicator
+  .preview-material-tab {
+  color: var(--ui-text);
+  mix-blend-mode: normal;
+}
+:is(
+    :root[data-theme='duck'],
+    :root[data-theme='frog'],
+    :root[data-theme='fox'],
+    :root[data-theme='octopus'],
+    :root[data-theme='ladybug'],
+    :root[data-theme='parrot'],
+    :root[data-theme='clownfish'],
+    :root[data-theme='bee'],
+    :root[data-theme='butterfly'],
+    :root[data-theme='toucan'],
+    :root[data-theme='sea-turtle'],
+    :root[data-theme='jellyfish'],
+    :root[data-theme='peacock'],
+    :root[data-theme='axolotl'],
+    :root[data-theme='panda']
+  )
+  .preview-material-tabs.has-indicator
+  .preview-material-tab[aria-selected='true'] {
+  color: var(--ui-selected-text);
+}
+
+/* Shadow each outer surface once, leaving its nested controls unshadowed. */
+.placeholder-button:not(.search-icon-button),
+.search-control,
+.selection-bar {
+  box-shadow: var(--button-shadow);
+}
+
+.floating-menu,
+.settings-dialog,
+.delete-confirmation,
+.file-dialog {
+  box-shadow: var(--surface-shadow);
+}
+
+/* Tooltips use the top layer so they remain visible above menus and dialogs. */
+.editor-tooltip {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-width: min(240px, calc(100vw - 16px));
+  margin: 0;
+  padding: var(--space-6) var(--space-10);
+  overflow: visible;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ui-tooltip-background);
+  box-shadow: var(--menu-shadow);
+  color: var(--ui-tooltip-text);
+  font: var(--font-compact);
+  overflow-wrap: anywhere;
+}
+
+/* The 3D preview owns a single large viewport. */
+.preview-3d-dialog {
+  /* Keep a useful viewport beside the panels as the browser text size grows. */
+  --preview-side-width: min(
+    max(252px, 15.75rem),
+    max(252px, 55%),
+    calc(100% - var(--space-12))
+  );
+  box-sizing: border-box;
+  width: min(1200px, calc(100vw - 32px));
+  height: min(800px, calc(100dvh - 32px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--canvas-background);
+  box-shadow: var(--surface-shadow);
+}
+
+.preview-3d-dialog::backdrop {
+  background: var(--ui-modal-backdrop);
+  /* Blur the editor behind the preview without affecting the 3D viewport. */
+  backdrop-filter: blur(5px);
+}
+
+.preview-3d-viewport,
+.preview-3d-stage,
+.preview-3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.preview-3d-canvas {
+  touch-action: none;
+}
+
+.preview-3d-canvas:focus-visible:not([data-pan-focus]) {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -4px;
+}
+
+/* Space is a pan modifier, not a request to outline the entire viewport. */
+.preview-3d-canvas[data-pan-focus]:focus-visible {
+  outline: none;
+}
+
+/* View presets float independently over the left edge of the preview. */
+.preview-view-controls {
+  position: absolute;
+  top: 50%;
+  left: var(--space-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  transform: translateY(-50%);
+}
+
+.preview-view-controls[hidden] {
+  display: none;
+}
+
+/* Independent preview panels scroll together within small windows. */
+.preview-side-panels {
+  position: absolute;
+  top: var(--space-6);
+  right: var(--space-6);
+  box-sizing: border-box;
+  width: var(--preview-side-width);
+  max-height: calc(100% - var(--space-12));
+  overflow: auto;
+  padding: var(--space-6);
+}
+
+/* Material and property panels float at the right edge without moving the viewport. */
+.preview-materials,
+.preview-material-settings,
+.preview-properties {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  width: 100%;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-12);
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--surface-shadow);
+  color: var(--ui-text);
+  font: var(--font-compact);
+}
+
+.preview-materials[hidden],
+.preview-material-settings[hidden],
+.preview-properties[hidden] {
+  display: none;
+}
+
+.preview-material-settings,
+.preview-properties {
+  margin-top: var(--space-8);
+}
+
+/* Categories use one compact tab row and expose one swatch panel at a time. */
+.preview-material-tabs {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--control-radius);
+  background: var(--ui-hover);
+}
+
+/* A single moving surface preserves the tabs' layout and click targets. */
+.tab-selection-indicator {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  border-radius: calc(var(--control-radius) - var(--space-4));
+  background: var(--ui-selected);
+  box-shadow: var(--button-shadow);
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+.preview-material-tab {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--space-4) var(--space-2);
+  border: 0;
+  /* The inner curve follows the container after its four-pixel inset. */
+  border-radius: calc(var(--control-radius) - var(--space-4));
+  background: transparent;
+  color: var(--ui-muted);
+  font: var(--font-compact);
+  cursor: pointer;
+}
+
+.preview-material-tab:hover {
+  background: var(--ui-hover);
+}
+
+.preview-material-tab[aria-selected='true'] {
+  background: var(--ui-selected);
+  box-shadow: var(--button-shadow);
+  color: var(--ui-selected-text);
+}
+
+/* Difference blending keeps labels legible as the indicator moves beneath them. */
+.preview-material-tabs.has-indicator .preview-material-tab {
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+.preview-material-tab:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+
+.preview-material-tab[aria-selected='true']:focus-visible {
+  outline-color: var(--ui-selected-text);
+}
+
+.preview-material-tabs.has-indicator .preview-material-tab:focus-visible {
+  outline-color: #fff;
+}
+
+.preview-material-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 64px);
+  grid-auto-rows: 64px;
+  justify-content: space-between;
+  box-sizing: border-box;
+  gap: var(--space-8);
+  /* Two rows remain visible while additional materials scroll in place. */
+  max-height: 144px;
+  overflow-y: auto;
+  padding: var(--space-4);
+  scrollbar-color: #bdbdbd transparent;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 300px) {
+  .preview-material-choices {
+    grid-template-columns: repeat(2, 64px);
+  }
+}
+
+.preview-material-choices[hidden] {
+  display: none;
+}
+
+/* Success remains available to screen readers without growing the panel. */
+.preview-material-status[data-announcement] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.preview-material-swatch {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Uploaded swatches expose a separate keyboard-accessible delete action. */
+.preview-custom-material {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+
+.preview-material-delete {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ui-danger);
+  background: var(--ui-surface);
+  box-shadow: var(--button-shadow);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.preview-custom-material:hover .preview-material-delete,
+.preview-custom-material:focus-within .preview-material-delete {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.preview-material-delete:hover {
+  background: var(--ui-hover);
+}
+
+.preview-material-delete:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+/* A checkerboard keeps translucent materials visible against the white panel. */
+.preview-material-swatch[data-transparent] {
+  background-color: #fff;
+  background-image: conic-gradient(
+    #d7d7d7 25%,
+    transparent 0 50%,
+    #d7d7d7 0 75%,
+    transparent 0
+  );
+  background-size: 12px 12px;
+}
+
+/* The canvas is decorative; the button supplies its accessible material name. */
+.preview-material-swatch canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Darken only the rendered sphere, preserving the selection and focus rings. */
+.preview-material-swatch:hover canvas {
+  filter: brightness(0.85);
+}
+
+/* The upload action uses a dashed sphere outline instead of a material preview. */
+.preview-material-add {
+  color: #b5b5b5;
+}
+
+.preview-material-add svg {
+  display: block;
+  pointer-events: none;
+}
+
+.preview-material-add:hover {
+  color: #707070;
+}
+
+.preview-material-swatch[aria-pressed='true'] {
+  outline: 2px solid var(--ui-swatch-ring);
+  outline-offset: 2px;
+}
+
+.preview-material-swatch:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+.preview-material-swatch[aria-pressed='true']:focus-visible {
+  outline-color: var(--ui-swatch-ring);
+}
+
+/* Sliders show percentages while their values remain normalized in the renderer. */
+.preview-material-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+/* Align slider labels and values with the ends of their tracks. */
+.preview-material-slider > span {
+  overflow-wrap: anywhere;
+  font: var(--font-label);
+}
+
+.preview-material-slider > output {
+  font: var(--font-value);
+}
+
+.preview-material-slider input {
+  grid-column: 1 / -1;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: var(--space-16);
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* A custom track avoids the border drawn by native browser slider controls. */
+.preview-material-slider input::-webkit-slider-runnable-track {
+  height: var(--space-4);
+  border: 0;
+  border-radius: var(--space-4);
+  background: linear-gradient(
+    to right,
+    var(--ui-text) 0 var(--slider-progress),
+    var(--ui-control-surface) var(--slider-progress) 100%
+  );
+}
+
+.preview-material-slider input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--space-12);
+  height: var(--space-12);
+  margin-top: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ui-text);
+}
+
+.preview-material-slider input::-moz-range-track {
+  height: var(--space-4);
+  border: 0;
+  border-radius: var(--space-4);
+  background: linear-gradient(
+    to right,
+    var(--ui-text) 0 var(--slider-progress),
+    var(--ui-control-surface) var(--slider-progress) 100%
+  );
+}
+
+.preview-material-slider input::-moz-range-thumb {
+  width: var(--space-12);
+  height: var(--space-12);
+  border: 0;
+  border-radius: 50%;
+  background: var(--ui-text);
+}
+
+/* Hue is a continuous spectrum rather than a filled percentage track. */
+.preview-material-slider .preview-hue-slider::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    #f00,
+    #ff0,
+    #0f0,
+    #0ff,
+    #00f,
+    #f0f,
+    #f00
+  );
+}
+
+.preview-material-slider .preview-hue-slider::-moz-range-track {
+  background: linear-gradient(
+    to right,
+    #f00,
+    #ff0,
+    #0f0,
+    #0ff,
+    #00f,
+    #f0f,
+    #f00
+  );
+}
+
+/* The hue handle follows the selected tint; the edge keeps pale colours visible. */
+.preview-material-slider .preview-hue-slider::-webkit-slider-thumb {
+  background: var(--hue-thumb-color);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.preview-material-slider .preview-hue-slider::-moz-range-thumb {
+  background: var(--hue-thumb-color);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.preview-material-slider input:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+/* Reset affects only the selected material and follows the panel's controls. */
+.preview-material-reset {
+  min-height: var(--menu-highlight-height);
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-hover);
+  color: var(--ui-text);
+  font: var(--font-compact);
+  cursor: pointer;
+}
+
+.preview-material-reset:hover:not(:disabled) {
+  background: var(--ui-control-surface);
+}
+
+.preview-material-reset:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+.preview-material-reset:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.preview-material-status {
+  margin: 0;
+  color: var(--ui-muted);
+  font: var(--font-detail);
+}
+
+.preview-material-status:empty {
+  display: none;
+}
+
+.preview-3d-message {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--space-12) + var(--tool-button-size) + var(--space-8));
+  right: var(--preview-side-width);
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: var(--space-24);
+  color: var(--ui-text);
+  font: var(--font-body);
+  text-align: center;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+
+.preview-3d-message[hidden] {
+  display: none;
+}
+
+/* On narrow previews reserve a bottom strip for the empty-state message. */
+@media (max-width: 600px) {
+  .preview-3d-dialog:has(.preview-3d-message:not([hidden]))
+    .preview-side-panels {
+    max-height: calc(100% - 6rem);
+  }
+  .preview-3d-message {
+    top: auto;
+    right: var(--space-12);
+    bottom: var(--space-12);
+    min-height: 3rem;
+    padding: var(--space-4);
+  }
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--canvas-background);
+  font: var(--font-body);
+}
+
+::selection {
+  background: rgba(59, 130, 246, 0.2);
+  color: var(--ui-text);
+}
+
+/* Native controls do not inherit the page font by default. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  caret-color: var(--ui-text);
+}
+
+/* Retained documents share one viewport; only the active panel is visible. */
+.document-editor {
+  width: 100%;
+  height: 100%;
+}
+
+.workspace {
+  position: relative;
+  z-index: var(--z-canvas);
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--canvas-background);
+}
+
+.workspace.is-drawing {
+  cursor: crosshair;
+}
+
+/* Keep touch input on the canvas while the freehand tool is active. */
+.workspace.is-fill-colour { cursor: var(--fill-cursor); }
+.workspace.is-delete-fill { cursor: var(--delete-fill-cursor); }
+
+.workspace.is-freehand {
+  touch-action: none;
+}
+
+/* Native multiline editing stays above the canvas and outside exported artwork. */
+.canvas-text-editor {
+  position: fixed;
+  z-index: var(--z-interface);
+  transform-origin: top left;
+}
+.canvas-text-input {
+  display: block;
+  box-sizing: border-box;
+  min-width: 120px;
+  max-width: max(120px, calc(100vw - 24px));
+  max-height: max(60px, calc(100vh - 24px));
+  padding: 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--ui-text);
+  caret-color: var(--ui-text);
+  font-family: '2D Design Text', sans-serif;
+  font-weight: 400;
+  /* Match the individual glyph layout used for the committed outlines. */
+  font-variant-ligatures: none;
+  font-kerning: normal;
+  line-height: 1.2;
+  white-space: pre;
+}
+.canvas-text-error {
+  color: var(--ui-danger);
+  font: var(--font-compact);
+}
+
+.workspace.is-pan-ready {
+  cursor: grab;
+}
+
+.workspace.is-panning {
+  cursor: grabbing;
+}
+
+.workspace:focus {
+  outline: none;
+}
+
+/* The selection bar stays in screen space, beneath popouts and dialogs. */
+.selection-bar {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  z-index: var(--z-interface);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: min(32px, max(0px, calc(100vw - 16px)));
+  max-width: max(0px, calc(100vw - 16px));
+  height: min(32px, max(0px, calc(100vh - 16px)));
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-button);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.selection-bar[hidden] {
+  display: none;
+}
+.selection-bar:not(:has(> .selection-bar-action:not([hidden]), > .selection-bar-font:not([hidden]), > .selection-bar-node-options:not([hidden]))) {
+  justify-content: center;
+}
+.selection-bar.is-dragging {
+  cursor: grabbing;
+}
+.selection-bar:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+/* Pointer events pass through the decorative grip to the draggable bar. */
+.selection-bar-grip {
+  display: grid;
+  flex: 0 0 24px;
+  height: 100%;
+  place-items: center;
+  color: var(--ui-muted);
+  pointer-events: none;
+}
+.selection-bar-font {
+  flex: 0 1 160px;
+  width: 160px;
+  min-width: 0;
+}
+.selection-bar-font[hidden] {
+  display: none;
+}
+.selection-bar-font .editor-dropdown-button {
+  display: block;
+  min-height: 24px;
+  height: 24px;
+  padding: 0 28px 0 var(--field-text-inset);
+  border-radius: calc(var(--control-radius) - var(--space-4));
+  overflow: hidden;
+  font: var(--font-compact);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.selection-bar-size {
+  display: flex;
+  flex: 0 0 60px;
+  align-items: center;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 var(--space-4);
+  border-radius: calc(var(--control-radius) - var(--space-4));
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 1px var(--ui-field-border);
+  color: var(--ui-muted);
+  font: var(--font-compact);
+}
+.selection-bar-size[hidden] {
+  display: none;
+}
+.selection-bar-size:focus-within {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+.selection-bar-size input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ui-text);
+  font: inherit;
+  appearance: textfield;
+}
+.selection-bar-size input::-webkit-inner-spin-button,
+.selection-bar-size input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.selection-bar-error {
+  position: absolute;
+  top: calc(100% + var(--space-4));
+  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 16px));
+  padding: var(--space-8);
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--menu-shadow);
+  color: var(--ui-danger);
+  font: var(--font-compact);
+}
+.selection-bar-error[hidden] {
+  display: none;
+}
+/* A short confirmation stays beside the bar even after its action disappears. */
+.selection-bar-feedback {
+  position: absolute;
+  top: calc(100% + var(--space-4));
+  right: 0;
+  max-width: min(240px, calc(100vw - 16px));
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--menu-shadow);
+  color: var(--ui-text);
+  font: var(--font-compact);
+  pointer-events: none;
+}
+.selection-bar-feedback:empty {
+  display: none;
+}
+.selection-bar[data-feedback-placement='above'] .selection-bar-feedback {
+  top: auto;
+  bottom: calc(100% + var(--space-4));
+}
+.selection-bar-action {
+  display: grid;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: calc(var(--control-radius) - var(--space-4));
+  background: transparent;
+  color: var(--ui-text);
+  cursor: pointer;
+}
+.selection-bar-action[hidden] {
+  display: none;
+}
+.selection-bar-action:hover:not(:disabled) {
+  background: var(--ui-hover);
+}
+.selection-bar-action:disabled {
+  color: var(--ui-muted);
+  opacity: 0.5;
+  cursor: default;
+}
+.selection-bar-action:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+
+/* Node actions share the compact selection-bar controls and overflow menu. */
+.selection-bar-node-options {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: max(0px, calc(100vw - 52px));
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.selection-bar-node-options::-webkit-scrollbar { display: none; }
+.selection-bar-node-options[hidden] { display: none; }
+.selection-bar-node-options .selection-bar-action { margin-right: 0; }
+.selection-bar-action[aria-pressed='true'] { background: var(--ui-selected); color: var(--ui-selected-text); }
+.selection-bar-action[aria-pressed='true']:hover:not(:disabled) { background: var(--ui-selected-hover); }
+
+/* SVG strokes remain one screen pixel wide while the viewport zooms. */
+.artwork {
+  pointer-events: none;
+}
+
+.artwork [data-object-id] {
+  fill: none;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke: var(--artwork-stroke, #303030);
+}
+
+.artwork [data-object-id][data-has-fill] {
+  fill: var(--object-fill);
+  fill-opacity: var(--object-fill-opacity);
+  fill-rule: evenodd;
+}
+
+.artwork [data-object-type='fill-region'] { stroke: none; }
+
+/* Lighten display strokes on dark canvas, leaving layer and export colours intact. */
+:root[data-mode='dark'] .artwork [data-object-id]:not(.is-selected):not([data-object-type='fill-region'], [data-object-type='text']) {
+  stroke: color-mix(in srgb, var(--artwork-stroke, #303030) 45%, white);
+}
+
+/* Selection colour is visual feedback; layer colours remain document state. */
+.artwork [data-object-id].is-selected:not([data-object-type='fill-region'], [data-object-type='text']) {
+  stroke: var(--selection-color);
+}
+
+/* Editable text displays as filled glyphs; converted paths use artwork strokes. */
+.artwork [data-object-type='text'] {
+  fill: var(--artwork-stroke, #303030);
+  stroke: none;
+}
+
+:root[data-mode='dark'] .artwork [data-object-type='text']:not(.is-selected) {
+  fill: color-mix(in srgb, var(--artwork-stroke, #303030) 45%, white);
+  stroke: none;
+}
+
+.artwork [data-object-type='text'].is-selected {
+  fill: var(--selection-color);
+  stroke: none;
+}
+
+.artwork [data-object-type='text'][data-has-fill],
+:root[data-mode='dark'] .artwork [data-object-type='text'][data-has-fill] { fill: var(--object-fill); }
+.artwork [data-object-type='text'][data-unfilled-text],
+:root[data-mode='dark'] .artwork [data-object-type='text'][data-unfilled-text] {
+  fill: none;
+  stroke: var(--artwork-stroke, #303030);
+}
+:root[data-mode='dark'] .artwork [data-object-type='text'][data-unfilled-text]:not(.is-selected) {
+  stroke: color-mix(in srgb, var(--artwork-stroke, #303030) 45%, white);
+}
+.artwork [data-object-type='text'][data-unfilled-text].is-selected { stroke: var(--selection-color); }
+.fill-colour-preview { pointer-events: none; fill: var(--selection-color); fill-opacity: 0.18; fill-rule: evenodd; stroke: none; }
+.fill-colour-preview.is-delete-fill { fill: var(--ui-danger); }
+
+/* Keep the full source outlines visible when a fill is clipped to a region. */
+.fill-boundary-outlines { pointer-events: none; fill: none; stroke: var(--artwork-stroke, #303030); stroke-width: 1; }
+.fill-boundary-outlines > * { vector-effect: non-scaling-stroke; }
+:root[data-mode='dark'] .fill-boundary-outlines > :not(.is-selected) { stroke: color-mix(in srgb, var(--artwork-stroke, #303030) 45%, white); }
+.fill-boundary-outlines > .is-selected { stroke: var(--selection-color); }
+
+/* Highlight the exact candidate segment without affecting artwork or exports. */
+.line-delete-preview {
+  pointer-events: none;
+}
+
+.line-delete-preview > * {
+  fill: none;
+  stroke: var(--ui-danger);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Grid snap feedback is a screen-sized workspace overlay. */
+.grid-snap-indicator {
+  fill: #fff;
+  stroke: var(--selection-color);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* Selection decoration is separate from artwork and never intercepts input. */
+.selection-overlay {
+  pointer-events: none;
+}
+
+.selection-outline,
+.selection-stem,
+.selection-handle {
+  stroke: var(--selection-color);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.selection-outline,
+.selection-stem {
+  fill: none;
+}
+
+/* Only the bounding outlines are dashed; the handles and stem remain solid. */
+.selection-outline {
+  stroke-dasharray: 4 3;
+}
+
+/* Subtle individual bounds remain screen-sized and sit behind the group controls. */
+.selection-object-outline {
+  fill: none;
+  stroke: var(--selection-color);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  opacity: 0.35;
+  vector-effect: non-scaling-stroke;
+}
+
+.selection-overlay.is-marquee-preview .selection-object-outline {
+  opacity: 0.7;
+}
+
+.selection-handle {
+  fill: white;
+}
+
+/* The text centreline has a wider invisible hit stroke and a screen-sized grip. */
+.text-guide { cursor: grab; }
+.text-guide:active { cursor: grabbing; }
+.text-guide polyline { fill: none; vector-effect: non-scaling-stroke; }
+.text-guide polyline:first-of-type {
+  stroke: var(--selection-color);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  pointer-events: none;
+}
+.text-guide polyline:last-of-type { stroke: transparent; stroke-width: 10; pointer-events: stroke; }
+.text-guide circle { fill: white; stroke: var(--selection-color); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.text-guide:not([display]) + .selection-overlay .selection-handle { pointer-events: all; }
+.workspace.is-pan-ready .text-guide { pointer-events: none; cursor: inherit; }
+.workspace.is-pan-ready .text-guide polyline { pointer-events: none; }
+
+/* Circular arc guides and controls are independent of the artwork. */
+.arc-guide,
+.arc-control {
+  stroke: var(--selection-color);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.arc-guide {
+  fill: none;
+  opacity: 0.45;
+  stroke-dasharray: 4 4;
+}
+.arc-control {
+  fill: white;
+}
+.arc-control-label {
+  fill: var(--selection-color);
+  font-family: var(--ui-font-family);
+  font-size: calc(var(--type-body) / var(--canvas-view-scale));
+  font-weight: var(--ui-font-weight);
+}
+
+.placeholder-buttons {
+  position: fixed;
+  z-index: var(--z-interface);
+  top: 50%;
+  left: var(--space-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  transform: translateY(-50%);
+}
+
+/* Buttons keep their normal size when the tool column needs to scroll. */
+.placeholder-buttons > .placeholder-button,
+.placeholder-buttons > .menu-control {
+  flex: 0 0 auto;
+}
+
+.placeholder-button {
+  display: grid;
+  width: var(--tool-button-size);
+  height: var(--tool-button-size);
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-button);
+  color: var(--ui-text);
+  cursor: pointer;
+}
+
+/* Interface icons share one screen-space size, independent of artwork. */
+.placeholder-button > svg,
+.menu-entry > svg,
+.layer-action > svg,
+.layer-toggle > svg,
+.large-dialog-close > svg,
+.export-info-button > svg {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+/* Small row actions remain distinct inside the larger selected-row highlight. */
+.layer-toggle > svg,
+.layer-action > svg {
+  width: var(--row-action-icon-size);
+  height: var(--row-action-icon-size);
+}
+
+.placeholder-button:hover {
+  background: var(--ui-hover);
+}
+
+/* Active tools remain distinguishable after the pointer leaves the button. */
+.placeholder-button[aria-pressed='true'],
+.placeholder-button:not(.search-icon-button)[aria-expanded='true'] {
+  background: var(--ui-selected);
+  color: var(--ui-selected-text);
+}
+
+.placeholder-button:active {
+  background: var(--ui-pressed);
+}
+
+.placeholder-button[aria-pressed='true']:active,
+.placeholder-button:not(.search-icon-button)[aria-expanded='true']:active {
+  background: var(--ui-selected-hover);
+}
+
+.placeholder-button:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+
+.menu-control {
+  position: relative;
+}
+
+.top-controls {
+  position: fixed;
+  z-index: var(--z-interface);
+  top: var(--space-12);
+  left: var(--space-12);
+  display: flex;
+  gap: var(--space-8);
+}
+
+.top-right-controls {
+  position: fixed;
+  z-index: var(--z-interface);
+  top: var(--space-12);
+  right: var(--space-12);
+  display: flex;
+  gap: var(--space-8);
+}
+
+.right-controls {
+  position: fixed;
+  z-index: var(--z-interface);
+  top: 50%;
+  right: var(--space-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  transform: translateY(-50%);
+}
+
+/* Bottom status sits over the canvas without an enclosing surface. */
+.canvas-tool-status,
+.canvas-zoom {
+  position: fixed;
+  z-index: var(--z-interface);
+  bottom: var(--space-12);
+  display: flex;
+  align-items: center;
+  color: var(--ui-text);
+  font: var(--font-compact);
+  pointer-events: none;
+}
+
+.canvas-tool-status {
+  left: var(--space-12);
+  max-width: max(0px, calc(50vw - 80px));
+  gap: var(--space-8);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.canvas-tool-icon {
+  display: flex;
+  flex: none;
+}
+
+.canvas-tool-icon:empty {
+  display: none;
+}
+
+.canvas-tool-name {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.canvas-tool-hint {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ui-muted);
+  text-overflow: ellipsis;
+  font: var(--font-hint);
+}
+
+.canvas-zoom-value {
+  font-family: var(--ui-mono-family);
+}
+
+.canvas-zoom {
+  left: 50%;
+  gap: var(--space-2);
+  transform: translateX(-50%);
+}
+
+.canvas-zoom-button {
+  position: relative;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* Expand hit areas into the surrounding space without shifting the text. */
+.canvas-zoom-button::before {
+  position: absolute;
+  top: -7px;
+  right: 0;
+  bottom: -7px;
+  left: 0;
+  content: '';
+}
+
+.canvas-zoom-button:first-child::before {
+  right: -2px;
+  left: -14px;
+}
+
+.canvas-zoom-button:last-child::before {
+  right: -14px;
+  left: -2px;
+}
+
+.canvas-zoom-button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.canvas-zoom-button:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: var(--space-2);
+}
+
+.canvas-zoom-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.canvas-zoom-value {
+  min-width: 5ch;
+  text-align: center;
+  user-select: none;
+}
+
+/* Keep short-window tools reachable in a scrollable column below top controls. */
+@media (max-height: 412px) {
+  .placeholder-buttons {
+    top: calc(var(--space-12) + var(--tool-button-size) + var(--space-4));
+    bottom: calc(var(--space-12) + var(--space-28));
+    left: var(--space-8);
+    padding: var(--space-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    transform: none;
+  }
+}
+
+@media (max-height: 500px) and (max-width: 600px) {
+  .placeholder-buttons {
+    top: calc(2 * var(--tool-button-size) + 2 * var(--space-12));
+    bottom: calc(var(--space-12) + var(--space-28));
+    left: var(--space-8);
+    padding: var(--space-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .canvas-tool-hint {
+    display: none;
+  }
+  .canvas-tool-status {
+    max-width: max(0px, calc(50vw - 65px));
+  }
+}
+
+.right-menu-control .floating-menu {
+  /* Reserve space for the button, its gap, and both 12px edge margins. */
+  width: min(
+    280px,
+    max(
+      0px,
+      calc(
+        100vw - var(--tool-button-size) - var(--space-8) - 2 * var(--space-12)
+      )
+    )
+  );
+}
+
+.floating-menu {
+  position: fixed;
+  z-index: var(--z-popout);
+  inset: auto;
+  box-sizing: border-box;
+  width: min(max(144px, 9rem), calc(100vw - 2 * var(--space-12)));
+  max-width: calc(100vw - 2 * var(--space-12));
+  max-height: calc(100dvh - 2 * var(--space-12));
+  margin: 0;
+  padding: var(--menu-padding) var(--menu-padding) var(--menu-bottom-padding);
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--menu-shadow);
+  font: var(--font-compact);
+}
+
+/* Option lists meet the popout edges; panels with other content keep their padding. */
+.floating-menu:has(> .menu-entry:first-child),
+.editor-dropdown-menu {
+  padding-top: 0;
+}
+.floating-menu:has(> .menu-entry:last-child),
+.editor-dropdown-menu,
+.search-results:has(.menu-entry) {
+  padding-bottom: 0;
+}
+
+/* Tool popouts share enough width for the longer arc names. */
+.tool-popout {
+  width: min(max(168px, 10.5rem), calc(100vw - 2 * var(--space-12)));
+}
+
+/* Keep long layer lists usable without extending beyond the viewport. */
+.layers-menu {
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* A popout created inside the native dialog joins the top layer above it. */
+.settings-dialog .floating-menu {
+  z-index: var(--z-modal-popout);
+}
+
+/* The Search container expands left while the Settings button remains fixed. */
+.search-control {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: var(--tool-button-size);
+  height: max(
+    var(--tool-button-size),
+    calc(var(--leading-body) + 2 * var(--space-4))
+  );
+  overflow: hidden;
+  border-radius: var(--control-radius);
+  background: var(--ui-button);
+  /* Width moves the leading icon with the field while its right edge stays fixed. */
+  transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.search-control[data-search-open] {
+  width: min(
+    240px,
+    max(
+      var(--tool-button-size),
+      calc(
+        100vw - var(--tool-button-size) - var(--space-8) - 2 * var(--space-12)
+      )
+    )
+  );
+  background: var(--ui-surface);
+  box-shadow:
+    var(--button-shadow),
+    inset 0 0 0 1px var(--ui-field-border);
+}
+
+.top-right-controls:has(.search-control[data-search-open]) {
+  z-index: var(--z-popout);
+}
+
+.search-control:not([data-search-open]):hover {
+  background: var(--ui-hover);
+}
+
+.search-control:not([data-search-open]):active {
+  background: var(--ui-pressed);
+}
+
+.search-icon-button,
+.search-icon-button:hover,
+.search-icon-button:active {
+  flex: none;
+  background: transparent;
+}
+
+.search-icon-button:focus-visible {
+  outline: none;
+}
+
+:root[data-input-modality='keyboard'] .search-icon-button:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -3px;
+}
+
+.search-input {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--space-10) 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-text);
+  font: var(--font-label);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms ease-out,
+    visibility 0s linear 120ms;
+}
+
+.search-input::placeholder {
+  color: var(--ui-muted);
+}
+
+.search-input:focus-visible {
+  outline: 0;
+}
+
+/* Text inputs may be focus-visible after pointer focus, so use the shared modality. */
+:root[data-input-modality='keyboard'] .search-control:has(.search-input:focus) {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+
+.search-control[data-search-open] .search-input {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 140ms ease-out 60ms;
+}
+
+/* Search results use the same menu rows in the browser top layer. */
+.search-results {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.search-results .menu-entry[aria-selected='true']::before {
+  background: var(--ui-selected);
+}
+.search-results .menu-entry[aria-selected='true'] {
+  color: var(--ui-selected-text);
+}
+.search-results .menu-entry[aria-selected='true']:focus-visible::before {
+  outline-color: var(--ui-selected-text);
+}
+.search-empty {
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  color: var(--ui-muted);
+  font: var(--font-body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-control,
+  .search-input,
+  .search-control[data-search-open] .search-input {
+    transition: none;
+  }
+}
+
+.menu-entry {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--menu-row-height);
+  padding: var(--space-4) var(--space-12);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* Primary tool and File choices share the main menu text role. */
+:is(
+    [id^='file-menu'],
+    [id^='select-menu'],
+    [id^='shapes-menu'],
+    [id^='lines-menu'],
+    [id^='arcs-menu'],
+    [id^='delete-menu']
+  )
+  > .menu-entry {
+  font: var(--font-menu);
+}
+
+/* Keep the Shapes list slightly quieter without changing its row targets. */
+[id^='shapes-menu'] > .menu-entry {
+  font-size: var(--type-compact);
+}
+
+/* Extend highlights to the menu edges while retaining the text and icon inset. */
+.menu-entry::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--menu-padding));
+  border-radius: 0;
+  content: '';
+  pointer-events: none;
+}
+
+.menu-entry:hover::before {
+  background: var(--ui-hover);
+}
+
+.menu-entry:active::before {
+  background: var(--ui-pressed);
+}
+
+/* The active tool uses the same selected surface as other editor controls. */
+.menu-entry[data-tool-id][aria-pressed='true'] {
+  color: var(--ui-selected-text);
+}
+.menu-entry[data-tool-id][aria-pressed='true']::before {
+  background: var(--ui-selected);
+}
+.menu-entry[data-tool-id][aria-pressed='true']:hover::before {
+  background: var(--ui-selected-hover);
+}
+.menu-entry:focus-visible {
+  outline: 0;
+}
+
+.menu-entry:focus-visible::before {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+
+.menu-entry[data-tool-id][aria-pressed='true']:focus-visible::before {
+  outline-color: var(--ui-selected-text);
+}
+
+.layer-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--menu-row-height);
+  box-sizing: border-box;
+  padding: 0 var(--space-4);
+  color: var(--ui-text);
+}
+
+/* The active layer's background spans its name and all row controls. */
+.layer-row[data-active='true']::before {
+  position: absolute;
+  z-index: -1;
+  inset: var(--menu-highlight-inset) 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-selected);
+  content: '';
+  pointer-events: none;
+}
+
+/* Highlight a valid destination without moving or resizing the row. */
+.layer-row[data-drop-target='true'] {
+  border-radius: var(--control-radius);
+  background: var(--ui-control-surface);
+}
+
+/* An insertion line makes front-to-back drag placement visible. */
+.layer-row[data-drop-position='before'],
+.layer-object-row[data-drop-position='before'] {
+  box-shadow: inset 0 2px var(--selection-color);
+}
+.layer-row[data-drop-position='after'],
+.layer-object-row[data-drop-position='after'] {
+  box-shadow: inset 0 -2px var(--selection-color);
+}
+
+.layer-toggle,
+.layer-name,
+.layer-name-input {
+  box-sizing: border-box;
+  min-height: var(--menu-row-height);
+  border: 0;
+  border-radius: 6px;
+  color: var(--ui-text);
+  font: inherit;
+}
+
+.layer-toggle {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: none;
+  width: 24px;
+  padding: 0;
+  place-items: center;
+  background: transparent;
+  cursor: pointer;
+}
+
+.layer-name,
+.layer-name-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-6);
+  text-align: left;
+  font: var(--font-label);
+}
+
+.layer-name {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  overflow: hidden;
+  background: transparent;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+
+/* Keep the count visible while long layer names truncate inside the same row. */
+.layer-name-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layer-object-count {
+  flex: none;
+  color: var(--ui-muted);
+  font: var(--font-compact);
+  font-family: var(--ui-mono-family);
+}
+
+.layer-object[aria-pressed='true']::before {
+  border-radius: var(--control-radius);
+  background: var(--ui-selected);
+}
+
+.layer-name[aria-pressed='false'] {
+  cursor: pointer;
+}
+.layer-name[draggable='true'] { cursor: grab; }
+.layer-name[draggable='true']:active { cursor: grabbing; }
+
+.layer-name-input {
+  /* Inline editing shares the layer name's position and stays inside its highlight. */
+  min-height: var(--menu-highlight-height);
+  height: var(--menu-highlight-height);
+  border-radius: var(--menu-highlight-radius);
+  background: transparent;
+}
+
+.layer-row[data-active='true'] .layer-name-input {
+  color: var(--ui-selected-text);
+  caret-color: var(--ui-selected-text);
+}
+
+.layer-name-input::selection {
+  background: #315ea8;
+  color: #fff;
+}
+
+.layer-toggle::before,
+.layer-name::before,
+.layer-object::before {
+  position: absolute;
+  z-index: -1;
+  inset: var(--menu-highlight-inset) 0;
+  border-radius: var(--menu-highlight-radius);
+  content: '';
+  pointer-events: none;
+}
+
+.layer-toggle::before {
+  inset: calc((var(--menu-row-height) - var(--row-action-highlight-size)) / 2) 0;
+}
+
+/* Full-row hover and selected highlights use the same outer curve. */
+.layer-name::before,
+.layer-object::before {
+  border-radius: var(--control-radius);
+}
+
+.layer-toggle:hover::before,
+.layer-name:hover::before,
+.layer-object:hover::before {
+  background: var(--ui-hover);
+}
+
+.layer-toggle:active::before,
+.layer-name:active::before,
+.layer-object:active:not(:disabled)::before {
+  background: var(--ui-pressed);
+}
+
+.layer-toggle:focus-visible,
+.layer-name:focus-visible,
+.layer-name-input:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+
+.layer-row[data-active='true'] .layer-name-input:focus-visible {
+  outline-color: var(--ui-selected-muted);
+  outline-offset: -3px;
+}
+
+.layer-chevron {
+  flex: none;
+  transition: transform 150ms ease-out;
+}
+
+.layer-toggle[aria-expanded='true'] .layer-chevron {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer-chevron {
+    transition: none;
+  }
+}
+
+.layer-object-list {
+  /* Indent under the layer name while letting highlights reach the row's end. */
+  padding: var(--space-2) 0 var(--space-8)
+    calc(var(--space-4) + var(--space-24) + var(--space-4));
+  color: var(--ui-muted);
+  font: var(--font-label);
+  font-size: var(--type-compact);
+}
+
+/* Virtualized rows keep the same height and gap as ordinary object rows. */
+.layer-object-list.is-virtual {
+  position: relative;
+}
+
+.layer-object-list.is-virtual .layer-object-row {
+  height: var(--layer-object-row-height);
+  margin: 0 0 var(--menu-row-gap);
+}
+
+.layer-object-list.is-virtual .layer-object-row.is-parked {
+  position: absolute;
+  left: calc(var(--space-4) + var(--space-24) + var(--space-4));
+  right: 0;
+  width: auto;
+}
+
+/* Object actions sit over the row without nesting buttons or changing its height. */
+.layer-object-row { position: relative; }
+.layer-object-row + .layer-object-row { margin-top: var(--menu-row-gap); }
+.layer-object-list.is-virtual .layer-object-row + .layer-object-row { margin-top: 0; }
+.layer-action.object-order-action {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+}
+.layer-action.object-order-action[data-direction='up'] { right: 26px; }
+.layer-action.object-order-action[data-direction='down'] { right: 2px; }
+.object-order-action:disabled, .layer-order-action:disabled { opacity: 0.35; cursor: default; }
+.layer-object-row[data-selected='true'] .object-order-action { color: var(--ui-selected-text); }
+.layer-object-row[data-selected='true'] .object-order-action:not(:disabled):hover::before { background: var(--ui-selected-hover); }
+
+/* Compact object rows use their own highlight, separate from the layer row. */
+.layer-object {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--layer-object-row-height);
+  padding: 0 52px 0 var(--space-6);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: grab;
+}
+
+.layer-object > svg {
+  flex: none;
+  width: var(--space-14);
+  height: var(--space-14);
+  pointer-events: none;
+}
+
+.layer-object-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.layer-object:active:not(:disabled) {
+  cursor: grabbing;
+}
+.layer-object:disabled {
+  cursor: default;
+}
+.layer-object[aria-pressed='true'] {
+  border-radius: var(--control-radius);
+  color: var(--ui-selected-text);
+}
+.layer-object:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+
+.layer-action {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: none;
+  width: var(--menu-highlight-height);
+  height: var(--menu-highlight-height);
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: var(--menu-highlight-radius);
+  background: transparent;
+  color: var(--ui-text);
+  cursor: pointer;
+}
+
+/* Adjacent action buttons touch without overlapping their click targets. */
+.layer-action + .layer-action {
+  margin-left: calc(-1 * var(--space-4));
+}
+
+.layer-row .layer-action {
+  width: var(--row-action-width);
+}
+
+.layer-action.is-destructive {
+  color: var(--ui-danger);
+}
+
+.layer-action.is-destructive:disabled {
+  opacity: 0.4;
+}
+
+.layer-action::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(
+    (var(--menu-highlight-height) - var(--row-action-highlight-size)) / 2
+  );
+  border-radius: var(--menu-highlight-radius);
+  content: '';
+  pointer-events: none;
+}
+
+.layer-row .layer-action::before {
+  inset: calc(
+      (var(--menu-highlight-height) - var(--row-action-highlight-size)) / 2
+    )
+    calc((var(--row-action-width) - var(--row-action-highlight-size)) / 2);
+}
+
+.layer-action:not(:disabled):hover::before {
+  background: var(--ui-hover);
+}
+
+.layer-action:not(:disabled):active::before {
+  background: var(--ui-pressed);
+}
+
+.layer-action:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+
+/* Keep every control readable and focusable inside a selected layer row. */
+.layer-row[data-active='true'] :is(.layer-toggle, .layer-name, .layer-action) {
+  color: var(--ui-selected-text);
+}
+.layer-row[data-active='true'] .layer-object-count {
+  color: var(--ui-selected-muted);
+}
+.layer-row[data-active='true'] .layer-action.is-destructive {
+  color: var(--ui-selected-danger);
+}
+.layer-row[data-active='true']
+  :is(.layer-toggle, .layer-name, .layer-action):not(:disabled):hover::before,
+.layer-row[data-active='true']
+  :is(.layer-toggle, .layer-name, .layer-action):not(:disabled):active::before,
+.layer-object[aria-pressed='true']:hover::before,
+.layer-object[aria-pressed='true']:active::before {
+  background: var(--ui-selected-hover);
+}
+.layer-row[data-active='true']
+  :is(.layer-toggle, .layer-name, .layer-action):focus-visible,
+.layer-object[aria-pressed='true']:focus-visible {
+  outline-color: var(--ui-selected-text);
+}
+
+/* Compact modal confirmation shared by every delete button. */
+.delete-confirmation {
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 32px));
+  padding: var(--space-16);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: var(--font-body);
+}
+
+.delete-confirmation::backdrop {
+  background: transparent;
+}
+
+.delete-confirmation h2 {
+  margin: 0;
+  font: var(--font-dialog);
+}
+
+.delete-confirmation p {
+  margin: var(--space-8) 0 var(--space-16);
+  color: var(--ui-muted);
+  overflow-wrap: anywhere;
+}
+
+.delete-confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+
+.delete-confirmation-actions button {
+  min-width: 72px;
+  min-height: var(--space-32);
+  padding: var(--space-8) var(--space-12);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-control-surface);
+  color: var(--ui-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.delete-confirmation-actions button:hover {
+  background: var(--ui-pressed);
+}
+
+.delete-confirmation-actions button.delete-confirmation-destructive {
+  background: var(--ui-danger-button);
+  color: white;
+}
+
+.delete-confirmation-actions button.delete-confirmation-destructive:hover {
+  background: var(--ui-danger-button-hover);
+}
+
+.delete-confirmation-actions button:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+/* Optional local recovery stays clear of the editor and uses the shared surfaces. */
+.recovery-prompt {
+  position: fixed;
+  z-index: var(--z-popout);
+  right: var(--space-12);
+  bottom: var(--space-12);
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 24px));
+  max-height: calc(100dvh - 2 * var(--space-12));
+  overflow-y: auto;
+  padding: var(--space-24);
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--menu-shadow);
+  color: var(--ui-text);
+  font: var(--font-body);
+}
+.recovery-prompt[hidden] { display: none; }
+.recovery-prompt h2 { margin: 0 0 var(--space-12); font: var(--font-dialog); }
+.recovery-prompt p { margin: 0 0 var(--space-16); }
+.recovery-prompt .recovery-note { margin-bottom: var(--space-20); color: var(--ui-muted); font: var(--font-compact); }
+.recovery-prompt .recovery-error, .recovery-settings-error { color: var(--ui-danger); }
+.recovery-prompt .recovery-error[hidden], .recovery-settings-error[hidden] { display: none; }
+.recovery-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-12); }
+@media (max-height: 360px) {
+  .recovery-prompt { padding: var(--space-16); }
+  .recovery-prompt p { margin-bottom: var(--space-12); }
+  .recovery-prompt .recovery-note { margin-bottom: var(--space-16); }
+  .recovery-actions { gap: var(--space-8); }
+}
+.recovery-actions button {
+  min-height: var(--space-32);
+  padding: var(--space-8) var(--space-12);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-control-surface);
+  color: var(--ui-text);
+  font: inherit;
+  cursor: pointer;
+}
+.recovery-actions button:hover { background: var(--ui-pressed); }
+.recovery-actions .recovery-enable { background: var(--ui-primary); color: var(--ui-primary-foreground); }
+.recovery-actions .recovery-enable:hover { background: var(--ui-primary-hover); }
+.recovery-actions button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.recovery-actions button:disabled { opacity: 0.6; cursor: wait; }
+.recovery-projects h3 { margin: var(--space-16) 0 var(--space-8); font: var(--font-panel-title); }
+.recovery-project-list { display: grid; gap: var(--space-4); }
+.recovery-project-list .settings-navigation-item[aria-current='true'] {
+  background: var(--ui-selected);
+  color: var(--ui-selected-text);
+}
+.grid-setting-field.recovery-usage { display: grid; gap: var(--space-8); }
+.recovery-usage-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-8); font: var(--font-label); }
+.recovery-usage-top span:last-child { color: var(--ui-muted); font: var(--font-value); }
+.recovery-usage-track { height: 4px; overflow: hidden; border-radius: var(--control-radius); background: var(--ui-field-border); }
+.recovery-usage-track[hidden] { display: none; }
+.recovery-usage-fill { height: 100%; border-radius: inherit; background: var(--ui-text); }
+.recovery-usage p, .recovery-history > p { margin: 0; color: var(--ui-muted); font: var(--font-compact); }
+.recovery-history h3 { margin: var(--space-8) 0 var(--space-4); font: var(--font-panel-title); }
+.recovery-history-list { display: grid; gap: var(--space-8); max-height: 280px; overflow-y: auto; margin-top: var(--space-8); }
+.recovery-history-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); padding: var(--space-12); border-radius: var(--control-radius); background: var(--ui-settings-row); }
+.recovery-history-info { flex: 1 1 160px; min-width: 0; display: grid; gap: var(--space-4); overflow-wrap: anywhere; }
+.recovery-history-info time, .recovery-history-count { color: var(--ui-muted); font: var(--font-compact); }
+.recovery-history-item button { min-height: var(--space-32); padding: var(--space-6) var(--space-12); border: 0; border-radius: var(--control-radius); background: var(--ui-control-surface); color: var(--ui-text); font: inherit; cursor: pointer; }
+.recovery-history-item button:hover { background: var(--ui-pressed); }
+.recovery-history-item button:focus-visible, .recovery-usage-track:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+
+/* Export settings use the same compact light surfaces as the editor. */
+.file-dialog {
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: var(--space-16);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: var(--font-body);
+}
+
+.file-dialog::backdrop {
+  background: transparent;
+}
+.export-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-14);
+}
+.file-dialog h2 {
+  margin: 0;
+  font: var(--font-dialog);
+}
+
+/* Fit the nine colour swatches, while retaining room around smaller viewports. */
+.layer-properties-dialog {
+  width: min(320px, calc(100vw - 32px));
+}
+
+.layer-properties-dialog h2 {
+  margin-bottom: var(--space-14);
+}
+
+/* Shared field dropdowns open a separate list without clipping the dialog. */
+.editor-dropdown {
+  position: relative;
+}
+
+.editor-dropdown-button {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--space-32);
+  padding: var(--space-8) var(--space-32) var(--space-8) var(--field-text-inset);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 1px var(--ui-field-border);
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.editor-dropdown-button:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+.editor-dropdown-button:hover {
+  background: var(--ui-input-hover);
+}
+
+.editor-dropdown-button[aria-expanded='true'] {
+  background: var(--ui-surface);
+}
+
+/* Font choices use compact rows for the longer list. */
+.selection-bar-font .menu-entry {
+  min-height: var(--space-28);
+}
+.editor-dropdown-menu .menu-entry[aria-selected='true']::before {
+  background: var(--ui-selected);
+}
+.editor-dropdown-menu .menu-entry[aria-selected='true'] {
+  color: var(--ui-selected-text);
+}
+.editor-dropdown-menu .menu-entry[aria-selected='true']:focus-visible::before {
+  outline-color: var(--ui-selected-text);
+}
+
+.editor-dropdown-button > svg {
+  position: absolute;
+  top: 50%;
+  right: var(--space-8);
+  color: var(--ui-text);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Preset and custom colours share the compact rounded action-button shape. */
+.layer-colour-label {
+  color: var(--ui-muted);
+  font: var(--font-compact);
+}
+
+.layer-colour-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-4);
+}
+
+.layer-colour-custom {
+  position: relative;
+  flex: none;
+}
+
+.layer-colour-swatch {
+  display: grid;
+  flex: none;
+  width: var(--menu-highlight-height);
+  height: var(--menu-highlight-height);
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: var(--menu-highlight-radius);
+  cursor: pointer;
+}
+
+.layer-colour-custom-button {
+  background: conic-gradient(
+    #ef4444,
+    #eab308,
+    #22c55e,
+    #3b82f6,
+    #a855f7,
+    #ef4444
+  );
+}
+
+.layer-colour-swatch[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--ui-surface),
+    0 0 0 4px var(--selection-color);
+}
+
+.layer-colour-swatch:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 4px;
+}
+
+/* The invisible native input anchors its picker to the custom swatch. */
+.layer-colour-custom .layer-color-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.export-info {
+  position: relative;
+  z-index: var(--z-modal-popout);
+}
+.export-info-button {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ui-muted);
+  cursor: pointer;
+}
+.export-info-button:hover {
+  background: var(--ui-hover);
+}
+.export-info-button:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+.export-info-tooltip {
+  position: absolute;
+  top: calc(100% + var(--space-6));
+  right: 0;
+  box-sizing: border-box;
+  width: min(280px, calc(100vw - 64px));
+  padding: var(--space-10);
+  border-radius: 8px;
+  background: var(--ui-tooltip-background);
+  box-shadow: var(--menu-shadow);
+  color: var(--ui-tooltip-text);
+  font: var(--font-detail);
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Bridge the small gap so the tooltip remains visible when the pointer enters it. */
+.export-info-tooltip::before {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 6px;
+  content: '';
+}
+.export-info:hover .export-info-tooltip,
+.export-info:focus-within .export-info-tooltip {
+  visibility: visible;
+  pointer-events: auto;
+}
+.export-field {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-12);
+}
+.export-field[hidden] {
+  display: none;
+}
+.export-field label {
+  color: var(--ui-muted);
+  font: var(--font-compact);
+}
+.export-field input,
+.export-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--space-32);
+  padding: var(--space-8);
+  padding-left: var(--field-text-inset);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 1px var(--ui-field-border);
+  color: var(--ui-text);
+  font: inherit;
+}
+.export-field input[type='number'] {
+  font: var(--font-value);
+}
+.export-field input:hover,
+.export-field select:hover {
+  background: var(--ui-input-hover);
+}
+.export-field input:focus-visible,
+.export-field select:focus-visible,
+.export-actions button:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.export-error {
+  margin: 0 0 var(--space-12);
+  color: var(--ui-danger);
+  font: var(--font-detail);
+}
+.export-error[hidden] {
+  display: none;
+}
+.export-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+.export-actions button {
+  min-width: 72px;
+  min-height: var(--space-32);
+  padding: var(--space-8) var(--space-12);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-control-surface);
+  color: var(--ui-text);
+  font: inherit;
+  cursor: pointer;
+}
+.export-actions button:hover {
+  background: var(--ui-pressed);
+}
+.export-actions .export-submit {
+  background: var(--ui-primary);
+  color: var(--ui-primary-foreground);
+}
+.export-actions .export-submit:hover {
+  background: var(--ui-primary-hover);
+}
+.export-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.layer-add {
+  margin-top: var(--menu-row-gap);
+}
+
+.menu-heading,
+.properties-empty {
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+}
+
+.menu-heading {
+  color: var(--ui-text);
+  font: var(--font-panel-title);
+}
+
+/* Layer names remain more prominent than their objects and counts. */
+.layers-menu .menu-heading,
+.properties-menu .menu-heading,
+.layers-menu .layer-name,
+.layers-menu .layer-name-input {
+  font-size: var(--type-compact);
+}
+
+.layers-menu .layer-object-list,
+.layers-menu .layer-object-count,
+.layers-menu .layer-add {
+  font-size: var(--type-layer-detail);
+}
+
+.layers-menu .layer-object-list {
+  font-size: var(--layer-object-font-size);
+}
+
+/* Persistent panel headers remain available for moving and closing while scrolling. */
+.menu-header {
+  position: sticky;
+  top: calc(-1 * var(--menu-padding));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  background: var(--ui-surface);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.menu-header.is-dragging { cursor: grabbing; }
+.menu-header:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; border-radius: var(--control-radius); }
+
+.menu-header .menu-heading {
+  flex: 1;
+  min-width: 0;
+}
+.properties-menu .menu-heading { overflow-wrap: anywhere; }
+
+.menu-close {
+  margin-right: var(--space-8);
+}
+
+.properties-empty {
+  color: var(--ui-muted);
+  font: var(--font-body);
+}
+
+/* Keep the viewport-sized modal at least 16px from each edge. */
+.settings-dialog {
+  z-index: var(--z-settings-dialog);
+  box-sizing: border-box;
+  width: min(75vw, max(0px, calc(100vw - 32px)));
+  height: min(75dvh, max(0px, calc(100dvh - 32px)));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--control-radius);
+  overflow: hidden;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+
+.settings-dialog[open] {
+  display: flex;
+  animation: settings-appear 180ms ease-out both;
+}
+
+.settings-dialog::backdrop {
+  z-index: var(--z-modal-backdrop);
+  background: transparent;
+  animation: settings-backdrop-appear 180ms ease-out both;
+}
+
+.settings-navigation {
+  flex: 0 0 min(224px, 32%);
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-20);
+  background: var(--ui-sidebar);
+  font: var(--font-compact);
+}
+
+.settings-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  margin: 0 0 calc(2 * var(--space-24));
+  padding: 0 var(--space-8);
+  font: var(--font-dialog);
+  overflow-wrap: anywhere;
+}
+
+.settings-title svg,
+.settings-navigation-item svg {
+  flex: none;
+}
+
+.settings-navigation-items {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.settings-content {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-32);
+  background: var(--ui-surface);
+}
+
+/* Navigation uses the same quiet hover and active states as other controls. */
+.settings-navigation-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  width: 100%;
+  min-height: var(--menu-row-height);
+  padding: var(--space-8) var(--space-12);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--ui-muted);
+  font: var(--font-label);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* Give the navigation and form enough width when text grows in a narrow window. */
+@media (max-width: 600px) {
+  .settings-dialog {
+    width: calc(100vw - 32px);
+  }
+  .settings-dialog[open] {
+    flex-direction: column;
+  }
+  .settings-navigation {
+    flex: none;
+    padding: var(--space-12);
+  }
+  .settings-title {
+    margin-bottom: var(--space-16);
+  }
+  .settings-navigation-items {
+    grid-template-columns: repeat(2, minmax(max-content, 1fr));
+    overflow-x: auto;
+  }
+  .settings-navigation-item {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  .settings-content {
+    padding: var(--space-16);
+  }
+}
+
+.settings-navigation-item:hover {
+  background: var(--ui-hover);
+}
+
+.settings-navigation-item[aria-current='page'] {
+  background: var(--ui-selected);
+  color: var(--ui-selected-text);
+}
+
+.settings-navigation-item:focus-visible,
+.grid-setting-field input:focus-visible,
+.grid-snap-toggle:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+.grid-settings,
+.settings-section {
+  color: var(--ui-text);
+  font: var(--font-body);
+}
+
+.settings-section-header {
+  padding-right: var(--space-32);
+  margin-bottom: var(--space-24);
+}
+
+.settings-section-header h2 {
+  margin: 0;
+  font: var(--font-heading);
+}
+
+.settings-section-header p,
+.settings-row-copy p {
+  margin: var(--space-4) 0 0;
+  color: var(--ui-muted);
+  font: var(--font-compact);
+  overflow-wrap: anywhere;
+}
+
+.grid-setting-fields {
+  display: grid;
+  gap: var(--space-12);
+}
+
+/* Keep section reset actions after the settings they affect. */
+.settings-reset-actions {
+  margin-top: var(--space-24);
+}
+
+.grid-setting-field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  padding: var(--space-14);
+  border-radius: var(--control-radius);
+  background: var(--ui-settings-row);
+  box-shadow: var(--button-shadow);
+}
+
+.settings-row-copy {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.settings-row-copy label {
+  display: block;
+  color: var(--ui-text);
+  font: var(--font-label);
+}
+
+.appearance-theme-label {
+  display: block;
+  color: var(--ui-text);
+  font: var(--font-label);
+}
+
+/* Theme choices retain their preview while indicating the saved preference. */
+.appearance-theme-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+.appearance-theme-options button {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-muted);
+  font: var(--font-compact);
+  cursor: pointer;
+}
+.appearance-theme-options button[aria-pressed='true'] .theme-preview {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.appearance-theme-options button[aria-pressed='true'] {
+  color: var(--ui-text);
+}
+.appearance-theme-options button:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 4px;
+  border-radius: var(--control-radius);
+}
+
+/* Miniature, decorative previews communicate the three planned appearances. */
+.theme-preview {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 90px;
+  height: 68px;
+  overflow: hidden;
+  border: 1px solid #dedede;
+  border-radius: var(--control-radius);
+  background: #f0f0f0;
+}
+.theme-preview[data-theme='dark'] {
+  border-color: #292929;
+  background: #292929;
+}
+.theme-preview[data-theme='system'] {
+  background: linear-gradient(to right, #f0f0f0 50%, #292929 50%);
+}
+.theme-preview-window {
+  position: absolute;
+  inset: 7px;
+  display: flex;
+  overflow: hidden;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+.theme-preview-window.is-dark {
+  border-color: #444;
+  background: #111;
+}
+.theme-preview[data-theme='system'] .is-light {
+  clip-path: inset(0 50% 0 0);
+}
+.theme-preview[data-theme='system'] .is-dark {
+  clip-path: inset(0 0 0 50%);
+}
+.theme-preview-sidebar {
+  flex: 0 0 20%;
+  border-right: 1px solid #eee;
+  background: #f8f8f8;
+}
+.theme-preview-window.is-dark .theme-preview-sidebar {
+  border-color: #444;
+  background: #333;
+}
+.theme-preview-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px;
+}
+.theme-preview-line,
+.theme-preview-accent {
+  display: block;
+  width: 80%;
+  height: 2px;
+  border-radius: 2px;
+  background: #dedede;
+}
+.theme-preview-window.is-dark .theme-preview-line {
+  background: #666;
+}
+.theme-preview-accent {
+  align-self: flex-end;
+  background: #356dc4;
+}
+.theme-preview-short {
+  width: 55%;
+}
+.theme-preview-field {
+  display: block;
+  height: 5px;
+  margin-top: auto;
+  border: 1px solid #e5e5e5;
+  border-radius: 4px;
+}
+.theme-preview-window.is-dark .theme-preview-field {
+  border-color: #666;
+}
+
+.grid-setting-field .editor-dropdown,
+.grid-setting-field input[type='number'] {
+  flex: 0 1 160px;
+  min-width: min(100%, 120px);
+}
+
+.grid-setting-field .editor-dropdown-button,
+.grid-setting-field input[type='number'] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--space-32);
+  padding: var(--space-8);
+  padding-left: var(--field-text-inset);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 1px var(--ui-field-border);
+  color: var(--ui-text);
+}
+
+.grid-setting-field .editor-dropdown-button {
+  padding-right: var(--space-32);
+}
+
+.grid-setting-field input[type='number'] {
+  font: var(--font-value);
+}
+
+.grid-setting-field .editor-dropdown-button:hover,
+.grid-setting-field input[type='number']:hover {
+  background: var(--ui-input-hover);
+}
+
+.grid-setting-field .editor-dropdown-button[aria-expanded='true'] {
+  background: var(--ui-surface);
+}
+
+.grid-snap-toggle {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ui-control-surface);
+  cursor: pointer;
+}
+
+.grid-snap-toggle::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ui-surface);
+  box-shadow: var(--button-shadow);
+  content: '';
+}
+
+.grid-snap-toggle:checked {
+  background: var(--ui-selected);
+}
+
+.grid-snap-toggle:checked::before {
+  left: 19px;
+  background: var(--ui-selected-text);
+}
+
+/* Large dialogs share the Settings close button's sizing and feedback. */
+.large-dialog-close {
+  position: absolute;
+  top: var(--space-12);
+  right: var(--space-12);
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ui-text);
+  cursor: pointer;
+}
+
+.large-dialog-close:hover {
+  background: var(--ui-hover);
+}
+
+.large-dialog-close:active {
+  background: var(--ui-pressed);
+}
+
+.large-dialog-close:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+
+@keyframes settings-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes settings-backdrop-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-dialog[open],
+  .settings-dialog::backdrop {
+    animation: none;
+  }
+}
+
+/* Drawing preview remains separate from committed artwork. */
+.rectangle-preview,
+.polyline-preview,
+.freehand-preview,
+.shape-preview > * {
+  fill: none;
+  stroke: var(--selection-color);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.properties-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-12) var(--space-12);
+  font: var(--font-compact);
+}
+.properties-fields[hidden] {
+  display: none;
+}
+/* Keep the numeric controls and their stepper arrows on one light surface. */
+.property-field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  color: var(--ui-muted);
+  overflow-wrap: anywhere;
+}
+.property-field[hidden] {
+  display: none;
+}
+.property-input:has([aria-invalid='true']) {
+  box-shadow: inset 0 0 0 1px var(--ui-danger);
+}
+.property-input {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--menu-highlight-height);
+  min-height: max(
+    var(--menu-highlight-height),
+    calc(var(--type-detail) * 1.5 + 4px)
+  );
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 1px var(--ui-field-border);
+}
+.property-input:focus-within {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+.property-input:hover {
+  background: var(--ui-input-hover);
+}
+.properties-fields input {
+  box-sizing: border-box;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  padding: 0 var(--space-6) 0 var(--field-text-inset);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ui-text);
+  font: var(--font-value);
+  appearance: textfield;
+}
+.properties-fields input::placeholder {
+  font-size: var(--type-detail);
+  line-height: 1.5;
+}
+.properties-fields input::-webkit-inner-spin-button,
+.properties-fields input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+.property-steppers {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: var(--space-4);
+}
+.property-steppers button {
+  display: grid;
+  width: 16px;
+  height: var(--space-12);
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--ui-muted);
+  cursor: pointer;
+}
+.property-steppers button:focus-visible {
+  outline: 1px solid var(--ui-focus);
+  border-radius: 2px;
+}
+.placeholder-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.property-field[hidden] {
+  display: none;
+}
+
+/* Rounded visual joins do not change the sampled path geometry. */
+.artwork [data-object-type='freehand'],
+.freehand-preview {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Separates object snap preferences from the independent grid switch. */
+.object-snap-heading {
+  margin: var(--space-16) 0 0;
+  font: var(--font-heading);
+}
+
+/* Labels share the non-interactive, constant-screen-size snap overlay. */
+.snap-indicator-label {
+  fill: var(--selection-color);
+  stroke: var(--ui-surface);
+  stroke-width: 3px;
+  paint-order: stroke;
+  vector-effect: non-scaling-stroke;
+  font-family: var(--ui-font-family);
+  pointer-events: none;
+}
+
+/* The appearance tile shows a duck before the mode is selected. */
+.theme-preview[data-theme='duck'] {
+  display: grid;
+  place-items: center;
+  color: #382500;
+  border-color: #e8be54;
+  background: #ffda50;
+}
+
+/* Node feedback is independent of artwork and remains screen-sized while zooming. */
+.node-edit-handle,
+.node-control-handle {
+  fill: #fff;
+  stroke: var(--selection-color);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.node-edit-handle.is-active {
+  fill: #3b82f6;
+  stroke: #3b82f6;
+}
+.node-control-line {
+  stroke: var(--selection-color);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The node selection marquee is visual feedback, not document geometry. */
+.node-edit-marquee {
+  fill: var(--selection-color);
+  fill-opacity: 0.08;
+  stroke: var(--selection-color);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A selected conic remains exact until conic node editing is supported. */
+.node-edit-unavailable {
+  fill: var(--ui-text);
+  stroke: var(--canvas-background);
+  stroke-width: 3px;
+  paint-order: stroke;
+  vector-effect: non-scaling-stroke;
+  font-family: var(--ui-font-family);
+}
+
+/* The Frog preview uses a decorative frog icon for its green palette. */
+.theme-preview[data-theme='frog'] {
+  display: grid;
+  place-items: center;
+  color: #173620;
+  border-color: #9ac979;
+  background: #aadf76;
+}
+
+/* More theme choices use the same preview tiles inside a compact modal popout. */
+.theme-preview-more {
+  display: grid;
+  place-items: center;
+  color: var(--ui-text);
+  border-color: var(--ui-field-border);
+  background: var(--ui-surface);
+}
+.current-theme .theme-preview {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.theme-preview[data-theme='default'] {
+  display: grid;
+  place-items: center;
+  color: var(--ui-text);
+  border-color: var(--ui-field-border);
+  background: var(--ui-surface);
+}
+.more-themes-menu:popover-open {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  width: min(318px, calc(100vw - 2 * var(--space-12)));
+  padding: var(--space-12);
+}
+.more-themes-menu button {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* The Fox preview keeps the same shape and scale as other themed tiles. */
+.theme-preview[data-theme='fox'] {
+  display: grid;
+  place-items: center;
+  color: #402114;
+  border-color: #d59b77;
+  background: #f1ad76;
+}
+
+/* The octopus preview keeps the same scale as the other themed tiles. */
+.theme-preview[data-theme='octopus'] {
+  display: grid;
+  place-items: center;
+  color: #30203e;
+  border-color: #c4a4d8;
+  background: #d2afe9;
+}
+
+/* The Ladybug preview matches the other themed tiles. */
+.theme-preview[data-theme='ladybug'] {
+  display: grid;
+  place-items: center;
+  color: #302121;
+  border-color: #d79e99;
+  background: #ef9690;
+}
+
+/* The Parrot preview matches the other themed tiles. */
+.theme-preview[data-theme='parrot'] {
+  display: grid;
+  place-items: center;
+  color: #163a2c;
+  border-color: #83bf96;
+  background: #91d8a6;
+}
+
+/* The Clownfish preview matches the other themed tiles. */
+.theme-preview[data-theme='clownfish'] {
+  display: grid;
+  place-items: center;
+  color: #302923;
+  border-color: #dcaa83;
+  background: #ff9e4d;
+}
+
+/* Each animal tile previews its own dark palette when Dark is active. */
+:root[data-mode='dark'] .theme-preview[data-theme='duck'] {
+  background: #221e12;
+  border-color: #e9bf44;
+  color: #e9bf44;
+}
+:root[data-mode='dark'] .theme-preview[data-theme='frog'] {
+  background: #172116;
+  border-color: #98c66d;
+  color: #98c66d;
+}
+:root[data-mode='dark'] .theme-preview[data-theme='fox'] {
+  background: #241a16;
+  border-color: #e6a06e;
+  color: #e6a06e;
+}
+:root[data-mode='dark'] .theme-preview[data-theme='octopus'] {
+  background: #20192a;
+  border-color: #c49be0;
+  color: #c49be0;
+}
+:root[data-mode='dark'] .theme-preview[data-theme='ladybug'] {
+  background: #241919;
+  border-color: #e6948e;
+  color: #e6948e;
+}
+:root[data-mode='dark'] .theme-preview[data-theme='parrot'] {
+  background: #15211c;
+  border-color: #82c99c;
+  color: #82c99c;
+}
+:root[data-mode='dark'] .theme-preview[data-theme='clownfish'] {
+  background: #251b15;
+  border-color: #f1a35e;
+  color: #f1a35e;
+}
+:root[data-mode='dark'] .theme-preview[data-theme='bee'] {
+  background: #221d10;
+  border-color: #e7c653;
+  color: #e7c653;
+}
+:root[data-mode='dark'] .theme-preview[data-theme='butterfly'] {
+  background: #1e1b2a;
+  border-color: #b8a8e4;
+  color: #b8a8e4;
+}
+:root[data-mode='dark'] .theme-preview[data-theme='toucan'] {
+  background: #211d19;
+  border-color: #e5b66f;
+  color: #e5b66f;
+}
+:root[data-mode='dark'] .theme-preview[data-theme='sea-turtle'] {
+  background: #17211d;
+  border-color: #8bbda2;
+  color: #8bbda2;
+}
+:root[data-mode='dark'] .theme-preview[data-theme='jellyfish'] {
+  background: #152024;
+  border-color: #90c9d8;
+  color: #90c9d8;
+}
+:root[data-mode='dark'] .theme-preview[data-theme='peacock'] {
+  background: #122022;
+  border-color: #78b8b0;
+  color: #78b8b0;
+}
+:root[data-mode='dark'] .theme-preview[data-theme='axolotl'] {
+  background: #241a20;
+  border-color: #e5a7bb;
+  color: #e5a7bb;
+}
+:root[data-mode='dark'] .theme-preview[data-theme='panda'] {
+  background: #1a211a;
+  border-color: #afc9aa;
+  color: #afc9aa;
+}
+
+/* Custom themes supply complete colour roles in both modes. */
+:root[data-theme='custom'] {
+  color-scheme: light;
+  --ui-modal-backdrop: color-mix(
+    in srgb,
+    var(--custom-backdrop-color) 25%,
+    transparent
+  );
+  --button-shadow: 0 1px 4px
+    color-mix(in srgb, var(--custom-shadow-color) 12%, transparent);
+  --surface-shadow: 0 2px 8px
+    color-mix(in srgb, var(--custom-shadow-color) 16%, transparent);
+  --menu-shadow: 0 4px 12px
+    color-mix(in srgb, var(--custom-shadow-color) 18%, transparent);
+}
+:root[data-theme='custom'][data-mode='dark'] {
+  color-scheme: dark;
+}
+:root[data-theme='custom']
+  .preview-material-tabs.has-indicator
+  .preview-material-tab {
+  color: var(--ui-text);
+  mix-blend-mode: normal;
+}
+:root[data-theme='custom']
+  .preview-material-tabs.has-indicator
+  .preview-material-tab[aria-selected='true'] {
+  color: var(--ui-selected-text);
+}
+
+/* Custom palettes use the same surfaces, spacing and focus states as Settings. */
+.custom-themes-section,
+.custom-theme-editor {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-12);
+}
+.custom-theme-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-16);
+  min-width: 0;
+  max-width: 100%;
+}
+.custom-theme-list[hidden],
+.custom-theme-editor[hidden],
+.custom-theme-status[hidden] {
+  display: none;
+}
+.custom-theme-tabs button {
+  min-height: var(--space-32);
+  padding: var(--space-8) var(--space-12);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-control-surface);
+  color: var(--ui-text);
+  font: var(--font-compact);
+  cursor: pointer;
+}
+.custom-theme-tabs button:hover {
+  background: var(--ui-hover);
+}
+/* The plus tile matches the size and corners of the other theme previews. */
+.custom-theme-create {
+  display: grid;
+  flex: none;
+  width: 90px;
+  height: 68px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--ui-field-border);
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  cursor: pointer;
+}
+.custom-theme-create:hover {
+  background: var(--ui-hover);
+}
+.custom-theme-tabs button[aria-pressed='true'] {
+  background: var(--ui-selected);
+  color: var(--ui-selected-text);
+}
+.custom-theme-create:focus-visible,
+.custom-theme-tabs button:focus-visible,
+.custom-theme-select:focus-visible,
+.custom-theme-edit:focus-visible,
+.custom-colour-field input:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.custom-theme-row {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  width: 90px;
+  min-width: 0;
+  gap: var(--space-4);
+}
+.custom-theme-select {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  gap: var(--space-6);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-muted);
+  font: var(--font-compact);
+  text-align: center;
+  cursor: pointer;
+}
+.custom-theme-select:hover {
+  color: var(--ui-text);
+}
+.custom-theme-select[aria-pressed='true'] {
+  color: var(--ui-text);
+}
+.custom-theme-select[aria-pressed='true'] .theme-preview {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+/* The preview remains the selection target; edit appears on hover or keyboard focus. */
+.custom-theme-edit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: var(--space-32);
+  height: var(--space-32);
+  padding: 0;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--button-shadow);
+  color: var(--ui-text);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+.custom-theme-row:hover .custom-theme-edit,
+.custom-theme-row:focus-within .custom-theme-edit {
+  opacity: 1;
+  pointer-events: auto;
+}
+.custom-theme-edit:hover {
+  background: var(--ui-hover);
+}
+@media (hover: none) {
+  .custom-theme-edit {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.export-actions .custom-theme-delete {
+  margin-right: auto;
+  background: var(--ui-danger-button);
+  color: #fff;
+}
+.export-actions .custom-theme-delete:hover {
+  background: var(--ui-danger-button-hover);
+}
+.custom-theme-editor {
+  padding: var(--space-14);
+  border-radius: var(--control-radius);
+  background: var(--ui-settings-row);
+}
+.custom-theme-editor-title {
+  margin: 0;
+  font: var(--font-panel-title);
+}
+.custom-theme-editor .export-field {
+  margin: 0;
+}
+.custom-theme-editor .export-field label {
+  display: grid;
+  gap: var(--space-4);
+}
+.custom-theme-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.custom-theme-hint,
+.custom-theme-status {
+  margin: 0;
+  color: var(--ui-muted);
+  font: var(--font-compact);
+}
+.custom-theme-preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--control-radius);
+  font: var(--font-compact);
+}
+.custom-theme-preview span:not(:first-child) {
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--control-radius);
+}
+.custom-theme-colours {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: var(--space-12);
+}
+.custom-colour-field {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-4);
+  color: var(--ui-muted);
+  font: var(--font-compact);
+}
+.custom-colour-inputs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.custom-colour-inputs input {
+  box-sizing: border-box;
+  min-height: var(--space-32);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 1px var(--ui-field-border);
+  color: var(--ui-text);
+}
+.custom-colour-inputs input[type='color'] {
+  flex: none;
+  width: var(--space-36);
+  height: var(--space-36);
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--ui-field-border);
+  box-shadow: none;
+  cursor: pointer;
+}
+/* Remove browser swatch padding so the chosen colour fills the rounded control. */
+.custom-colour-inputs input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.custom-colour-inputs input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--control-radius) - 1px);
+}
+.custom-colour-inputs input[type='color']::-moz-color-swatch {
+  border: 0;
+  border-radius: calc(var(--control-radius) - 1px);
+}
+.custom-colour-inputs input[type='text'] {
+  flex: 1;
+  width: 0;
+  padding: var(--space-8);
+  font: var(--font-value);
+}
+
+/* Image tracing uses the editor's shared fields, sliders, tabs and actions. */
+.trace-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  width: 75vw;
+  height: auto;
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+}
+.trace-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.trace-dialog::backdrop {
+  background: var(--ui-modal-backdrop);
+}
+/* The first view is a single generous upload target. */
+.trace-dialog[data-awaiting-image] {
+  height: 75dvh;
+  background: var(--ui-surface);
+}
+.trace-dialog[data-awaiting-image]
+  .trace-footer:not(:has(p:not([hidden]):not(:empty))) {
+  display: none;
+}
+.trace-dialog[data-awaiting-image] .trace-footer {
+  padding: 0 var(--space-20) var(--space-20);
+}
+.trace-upload-area {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+}
+.trace-upload {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-12);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--ui-text);
+  font: var(--font-body);
+  cursor: pointer;
+}
+.trace-upload [data-upload-icon] path {
+  stroke: currentColor;
+  stroke-width: 12;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+.trace-upload.is-dragging {
+  background: var(--ui-hover);
+}
+.trace-source.is-dragging {
+  box-shadow: inset 0 0 0 2px var(--ui-focus);
+}
+.trace-body {
+  flex: 0 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-24);
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-20) var(--space-20) 0;
+}
+.trace-body section {
+  min-width: 0;
+}
+.trace-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--space-40);
+  margin-bottom: var(--space-8);
+}
+.trace-heading h3 {
+  margin: 0;
+  font: var(--font-panel-title);
+}
+.trace-heading small {
+  display: block;
+  color: var(--ui-muted);
+  font: var(--font-detail);
+}
+.trace-mode {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+.trace-mode .preview-material-tab {
+  padding: var(--space-4) var(--space-8);
+  white-space: nowrap;
+}
+.trace-toggle {
+  flex-wrap: nowrap;
+}
+.trace-toggle .preview-material-tab {
+  min-width: 55px;
+}
+.trace-toggle .preview-material-tab[aria-pressed='true'] {
+  background: var(--ui-selected);
+  box-shadow: var(--button-shadow);
+  color: var(--ui-selected-text);
+}
+.trace-preview {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  height: 230px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--ui-field-border);
+  border-radius: var(--control-radius);
+}
+.trace-source {
+  font: inherit;
+  cursor: pointer;
+  color: #303030;
+}
+.trace-source [data-empty] svg {
+  width: 32px;
+  height: 32px;
+}
+.trace-source:hover {
+  border-color: var(--ui-text);
+}
+.trace-preview canvas,
+.trace-preview svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.trace-output svg[data-output] path {
+  fill: none;
+  stroke: #222;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.trace-output [data-output-empty] {
+  color: #555;
+}
+.trace-output [data-output-empty] svg {
+  width: 32px;
+  height: 32px;
+}
+.trace-footer p {
+  margin: var(--space-8) 0 0;
+  color: var(--ui-muted);
+  font: var(--font-detail);
+  overflow-wrap: anywhere;
+}
+.trace-slider {
+  margin-top: var(--space-12);
+}
+.trace-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+  font: var(--font-label);
+}
+/* Keep the editable scale and its resulting physical size aligned. */
+.trace-scale {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-16);
+  margin-top: var(--space-16);
+}
+.trace-scale-field {
+  margin: 0;
+}
+.trace-scale-input {
+  position: relative;
+}
+.trace-scale-input input {
+  padding-right: 58px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.trace-scale-input input::-webkit-inner-spin-button,
+.trace-scale-input input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.trace-scale-input span {
+  position: absolute;
+  right: var(--space-12);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ui-muted);
+  font: var(--font-compact);
+  pointer-events: none;
+}
+.trace-size {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.trace-size > span {
+  color: var(--ui-muted);
+  font: var(--font-compact);
+}
+.trace-size output {
+  display: flex;
+  align-items: center;
+  min-height: var(--space-32);
+  color: var(--ui-text);
+  font: var(--font-value);
+  overflow-wrap: anywhere;
+}
+.trace-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  flex-shrink: 0;
+  padding: var(--space-16) var(--space-20) var(--space-20);
+}
+.trace-footer > div:first-child {
+  min-width: 0;
+}
+.trace-footer [data-error] {
+  color: var(--ui-danger);
+}
+.trace-actions {
+  flex-shrink: 0;
+}
+/* Keep the shared confirm colours when the action is unavailable. */
+.trace-actions .export-submit:disabled {
+  opacity: 1;
+  background: var(--ui-primary);
+}
+.trace-dialog [hidden] {
+  display: none !important;
+}
+.trace-dialog :focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.trace-dialog .trace-upload:focus-visible {
+  outline-offset: -6px;
+}
+:root[data-input-modality='pointer'] .trace-dialog .trace-upload:focus-visible {
+  outline: none;
+}
+@media (max-width: 680px) {
+  .trace-body {
+    grid-template-columns: 1fr;
+    gap: var(--space-24);
+  }
+  .trace-preview {
+    height: 180px;
+  }
+  .trace-footer {
+    flex-wrap: wrap;
+  }
+  .trace-actions {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 340px) {
+  .trace-heading {
+    flex-wrap: wrap;
+  }
+}
+
+/* Shared movable screen-space surface for the fill controls. */
+.fill-colour-panel {
+  position: fixed;
+  z-index: var(--z-interface);
+  box-sizing: border-box;
+  --fill-panel-width: min(270px, calc(100vw - 16px));
+  width: var(--fill-panel-width);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  border-radius: var(--control-radius);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  box-shadow: var(--menu-shadow);
+  font: var(--font-body);
+}
+.fill-colour-panel[hidden] { display: none; }
+.fill-colour-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-14) 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+.fill-colour-header.is-dragging { cursor: grabbing; }
+/* Pointer dragging should not draw a focus box; keyboard navigation remains visible. */
+:root[data-input-modality='keyboard'] .fill-colour-header:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+  border-radius: var(--control-radius) var(--control-radius) 0 0;
+}
+.fill-colour-close:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.fill-colour-close {
+  display: grid;
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ui-muted);
+  cursor: pointer;
+}
+.fill-colour-close:hover { background: var(--ui-hover); color: var(--ui-text); }
+.fill-colour-content { padding: 0 var(--space-14) var(--space-14); }
+.fill-colour-wheel {
+  cursor: crosshair;
+  touch-action: none;
+  position: relative;
+  width: min(170px, 100%);
+  aspect-ratio: 1;
+  margin: 0 auto var(--space-16);
+  border-radius: 50%;
+  background: radial-gradient(circle, white, transparent 70%),
+    conic-gradient(from 270deg, red, #ff0, lime, cyan, blue, magenta, red);
+}
+.fill-colour-wheel span {
+  position: absolute;
+  top: 26%;
+  left: 68%;
+  width: 16px;
+  height: 16px;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #f97316;
+  box-shadow: 0 1px 4px #0004;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.fill-colour-wheel:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 3px; }
+.fill-colour-sliders { display: grid; gap: var(--space-12); }
+.fill-colour-hex { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding-top: var(--space-14); color: var(--ui-muted); }
+.fill-colour-hex input { width: 100px; box-sizing: border-box; border: 0; padding: var(--space-6) var(--space-12); border-radius: 8px; background: var(--ui-control-surface); color: var(--ui-text); font: var(--font-value); }
+
+/* Image appearance controls use the same slider treatment as material settings. */
+.image-properties {
+  display: grid;
+  gap: var(--space-12);
+  padding: 0 var(--space-12) var(--space-12);
+}
+.image-properties[hidden] {
+  display: none;
+}
+.image-properties input:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+  border-radius: var(--control-radius);
+}
+
+/* User-defined line styles are physical millimetres, scaled once into screen pixels. */
+.artwork [data-object-id][data-stroke-pattern],
+.fill-boundary-outlines [data-stroke-pattern] {
+  stroke-width: calc(var(--object-stroke-mm) * var(--viewport-scale) * 1px);
+  stroke-linecap: butt;
+}
+.artwork [data-object-id][data-stroke-pattern='dashed'],
+.fill-boundary-outlines [data-stroke-pattern='dashed'] {
+  stroke-dasharray: calc(var(--object-stroke-mm) * var(--viewport-scale) * 4px)
+    calc(var(--object-stroke-mm) * var(--viewport-scale) * 2px);
+}
+.artwork [data-object-id][data-stroke-pattern='dotted'],
+.fill-boundary-outlines [data-stroke-pattern='dotted'] {
+  stroke-dasharray: 0 calc(var(--object-stroke-mm) * var(--viewport-scale) * 2px);
+  stroke-linecap: round;
+}
+
+/* Compact line-style controls use the selection bar's shared input treatment. */
+.selection-bar-stroke-width { flex-basis: 72px; }
+.selection-bar-stroke-style { flex: 0 1 104px; width: 104px; min-width: 0; }
+.selection-bar-stroke-style[hidden] { display: none; }
+.selection-bar-stroke-style .editor-dropdown-button {
+  display: block;
+  min-height: 24px;
+  height: 24px;
+  padding: 0 28px 0 var(--field-text-inset);
+  border-radius: calc(var(--control-radius) - var(--space-4));
+  overflow: hidden;
+  font: var(--font-compact);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Destructive node actions use the same danger colour as other delete controls. */
+.selection-bar-action.node-action-destructive:not(:disabled) { color: var(--ui-danger); }
+
+/* Keep the exact chamfer distance field spaced like other small dialogs. */
+.node-chamfer-dialog h2 { margin-bottom: var(--space-14); }
+
+/* Pair each array count with its axis gap inside the standard file dialog. */
+.array-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-12);
+}
+.array-dialog .array-description {
+  color: var(--ui-muted);
+  font: var(--font-compact);
+  margin: var(--space-8) 0 var(--space-16);
+}
+
+.array-dialog .array-pattern { margin-top: var(--space-12); }
+
+/* Generator previews share the editor's dialog, fields, menus and action styling. */
+.generator-dialog {
+  width: min(54rem, calc(100vw - 2 * var(--space-12)));
+  max-height: calc(100dvh - 2 * var(--space-12));
+  padding: var(--space-20);
+}
+.generator-dialog[open] { display: flex; flex-direction: column; }
+.generator-dialog::backdrop { background: var(--ui-modal-backdrop); }
+.generator-dialog .export-header { min-height: var(--space-32); padding-right: var(--space-36); }
+.generator-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-20); min-height: 0; overflow: auto; }
+.generator-controls { min-width: 0; padding: var(--space-4); }
+.generator-preview { align-self: start; position: sticky; top: 0; display: grid; gap: var(--space-12); padding: var(--space-14); border-radius: var(--control-radius); background: var(--ui-control-surface); }
+.generator-preview > svg { width: 100%; height: clamp(12rem, 45dvh, 27rem); }
+.generator-preview > svg { color: var(--ui-text); }
+.generator-preview > svg :is(path,circle) { fill: none; stroke: currentColor; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+.generator-guides { color: var(--ui-muted); stroke-dasharray: 3 4; }
+.generator-guides text {
+  fill: currentColor;
+  text-anchor: middle;
+  font-size: calc(var(--type-hint) / var(--generator-preview-scale, 1));
+}
+.hide-guides .generator-guides { display: none; }
+.generator-fields { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap:var(--space-12); }
+.generator-dialog .editor-dropdown-button { white-space: normal; height: auto; }
+.generator-size, .generator-description, .generator-metrics, .generator-footer p { font: var(--font-detail); color:var(--ui-muted); }
+.generator-size, .generator-footer p { margin:0; }
+.generator-footer p.export-error { color: var(--ui-danger); }
+.generator-description { margin: 0 0 var(--space-12); }
+.generator-description:empty, .generator-size:empty { display:none; }
+.generator-metrics { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--space-4) var(--space-8); }
+.generator-metrics dd { margin:0; text-align:right; font:var(--font-value); }
+.generator-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-12); padding-top:var(--space-16); }
+.generator-footer .export-actions { margin-left:auto; }
+.generator-guides-toggle { display:flex; align-items:center; gap:var(--space-8); font:var(--font-compact); }
+.generator-guides-toggle { justify-self:end; }
+.generator-dialog input[type='checkbox'] { accent-color:var(--ui-primary); }
+.generator-parameters { justify-content:start; flex-wrap:wrap; }
+.generator-dialog [hidden] { display:none; }
+@media (max-width: 640px) {
+  .generator-body { grid-template-columns:minmax(0,1fr); }
+  .generator-preview { position:static; }
+  .generator-preview > svg { height: min(30dvh, 13rem); }
+  .generator-footer { gap:var(--space-6); }
+}
+
+/* Pattern fill uses the same screen-space surface as the colour picker. */
+:is(.fill-pattern-content, .fill-gradient-content) {
+  display: grid;
+  gap: var(--space-8);
+  padding-top: var(--space-8);
+}
+:is(.fill-pattern-content, .fill-gradient-content) label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  color: var(--ui-muted);
+  font: var(--font-compact);
+}
+:is(.fill-pattern-content, .fill-gradient-content) :is(input, select, .pattern-colour-swatch, .gradient-colour-swatch) {
+  box-sizing: border-box;
+  width: 110px;
+  min-width: 0;
+  padding: var(--space-6);
+  border: 1px solid var(--ui-field-border);
+  border-radius: var(--control-radius);
+  color: var(--ui-text);
+  background: var(--ui-control-surface);
+  font: var(--font-value);
+}
+:is(.fill-pattern-content, .fill-gradient-content) select { width: min(150px, 65%); }
+:is(.fill-pattern-content, .fill-gradient-content) :is(.pattern-colour-swatch, .gradient-colour-swatch) {
+  height: 30px;
+  padding: 0;
+  cursor: pointer;
+}
+.fill-colour-picker {
+  width: min(254px, calc(100vw - 2 * var(--space-12)));
+  padding: 0;
+  color: var(--ui-text);
+  font: var(--font-body);
+}
+.fill-colour-picker-header { cursor: default; }
+:is(.fill-pattern-sample, .fill-gradient-sample) {
+  display: block;
+  width: 100%;
+  border-radius: var(--control-radius);
+  background: var(--ui-control-surface);
+}
+.fill-settings-error {
+  margin: var(--space-4) 0 0;
+  font: var(--font-detail);
+  color: var(--ui-muted);
+}
+
+.fill-settings-error:empty { display: none; }
+.fill-gradient-content input:disabled { opacity: 0.5; }

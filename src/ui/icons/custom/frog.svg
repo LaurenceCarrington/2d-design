@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Frog face drawn on the Phosphor Regular grid. -->
+  <path d="M43 104c-12-4-17-17-13-31 5-19 23-28 40-23 10 2 18 9 21 18 24-8 50-8 74 0 3-9 11-16 21-18 17-5 35 4 40 23 4 14-1 27-13 31 15 14 18 28 15 44-4 32-29 57-60 61H88c-31-4-56-29-60-61-3-16 0-30 15-44Z"/>
+  <circle cx="62" cy="79" r="7" fill="currentColor" stroke="none"/>
+  <circle cx="194" cy="79" r="7" fill="currentColor" stroke="none"/>
+  <path d="M88 154c12 11 26 16 40 16s28-5 40-16"/>
+</svg>

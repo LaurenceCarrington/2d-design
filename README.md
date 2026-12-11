@@ -1,0 +1,62 @@
+# 2D Design
+
+2D Design is a browser-based vector editor for drawing artwork and preparing designs for laser cutting and engraving. Draw on an unbounded canvas measured in millimetres, edit shapes and curves, preview cut pieces in 3D, and export your design for use in other tools.
+
+Open the editor from the repository’s GitHub Pages deployment. The editor runs in the browser and works without an account or an application server.
+
+## First design
+
+1. Choose **File → New** to start a blank project. Choose a tool from **Shapes**, **Lines**, **Arcs** or **Text**, or find it using **Search**.
+2. Hold **Space** and drag to pan. Scroll or pinch to zoom at the pointer. Use **Settings → Snapping** to set the grid interval or enable object snaps.
+3. Choose **Select** and click an outline to move, resize or rotate it. Use **Properties** to enter measurements and **Node Editing** to refine supported paths. Use **Undo** and **Redo** to step through completed edits.
+4. Use **Layers** to organise artwork. A layer can be hidden, locked or assigned an Artwork, Cut, Engrave or Score type. Open the **3D Visualiser** with at least one visible closed contour on a Cut layer to preview the pieces and their holes.
+5. Choose **File → Save As** and select the editable JSON project format. Reopen it with **File → Open**. Choose **File → Export** when you need an artwork or fabrication file.
+
+## Tools
+
+- **Drawing and editing** supports basic shapes, straight lines, polylines, freehand strokes, splines and three arc construction methods. Text can follow a guide path or be converted to editable outlines.
+- **Fill** offers solid colour, patterns and two-colour linear or radial gradients. Hover over an enclosed region to preview the fill and click to apply it. The fill respects interior holes and can be selected and moved separately from its outlines. Use **Delete → Delete Fill** to remove it.
+- **Pattern fills** include hatch, crosshatch, dashed lines, staggered dashes, zigzag, brickwork, basket weave, honeycomb, diamonds and crosses. Adjust spacing, direction, line width, colour and opacity.
+- **Images** can be embedded in a project or traced into editable outlines or centre lines using **Raster to Vector**.
+- **Generators → Box Joint** lays out the panels for open-top and closed finger-jointed boxes. Set the box dimensions, material thickness and joint clearance before adding the editable panels to the canvas.
+
+The 3D Visualiser shows cut pieces, holes and grooves with adjustable material and thickness previews. Set material, kerf and machine parameters separately in your laser software.
+
+## Save, recover and export
+
+Editable projects are **2D Design JSON files**. The **Save** command uses direct file access where the browser supports it. **Save As** downloads a copy. Projects from the older Vectora editor use a separate file format and require conversion.
+
+Project edits and image tracing run locally in the browser. If you enable **Settings → Recovery**, the editor stores completed edits in that browser’s IndexedDB and can restore recent copies. The deployed app can reopen offline once its assets have been cached. Keep separate JSON saves for portable backups.
+
+| Format | What it preserves |
+| --- | --- |
+| **JSON** | Editable 2D Design objects, layers and settings in the project. |
+| **SVG** | Scaled vector artwork with fills, gradients and embedded images. |
+| **DXF** | CAD geometry in millimetres, including clipped line paths for pattern fills. Hide layers containing raster images or gradients before exporting. |
+| **PDF** | A physical-size vector page with fills and gradients. Hide layers containing raster images before exporting. |
+| **PNG** | Raster artwork, including images and gradients, with transparent background and selectable DPI. |
+
+Artwork exports use visible layers. Check the exported size and layer geometry in the receiving application before cutting.
+
+## Run locally
+
+Use Node.js 24 and npm, matching the GitHub Pages build.
+
+```sh
+npm ci
+npm run dev
+```
+
+Run `npm run typecheck` and `npm test` to check the code. For the browser suite, install Chromium with `npx playwright install chromium` and run `npm run test:browser`. Use `npm run build` to generate `dist/` and `npm run preview` to serve the build locally.
+
+## GitHub Pages
+
+Under **Settings → Pages**, set **Source** to **GitHub Actions**. The [deployment workflow](.github/workflows/deploy.yml) installs dependencies, checks TypeScript, builds the static editor and publishes `dist/` on pushes to `main`. It can also be run manually from the **Actions** tab. Vite uses relative asset paths so the site works under a repository subpath.
+
+## Project documentation
+
+- [Architecture](docs/architecture.md)
+- [Project format](docs/project-format.md)
+- [Testing](tests/README.md)
+- [Bundled font sources and licences](public/fonts/README.md)
+- [Third-party notices](public/licenses/)

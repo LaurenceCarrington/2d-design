@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A quarter-round arc tangent to the vertical and horizontal edges. -->
+  <path d="M40 216v-44m1-33a100 100 0 0 1 98-98m33-1h44"/>
+  <rect x="24" y="140" width="32" height="32" rx="4"/>
+  <rect x="140" y="24" width="32" height="32" rx="4"/>
+</svg>

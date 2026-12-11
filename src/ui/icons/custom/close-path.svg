@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Open endpoints and a dashed joining edge indicate closing a path. -->
+  <circle cx="48" cy="64" r="20" />
+  <circle cx="208" cy="64" r="20" />
+  <path d="M48 84v104a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16V84M84 64h24m40 0h24" />
+</svg>

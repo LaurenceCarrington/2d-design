@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A selection outline surrounds multiple path nodes. -->
+  <path d="M40 80V40h40m96 0h40v40m0 96v40h-40m-96 0H40v-40"/>
+  <path d="m80 160 36-48m24 0 36 48"/>
+  <rect x="64" y="152" width="32" height="32" rx="4"/>
+  <rect x="112" y="80" width="32" height="32" rx="4"/>
+  <rect x="160" y="152" width="32" height="32" rx="4"/>
+</svg>

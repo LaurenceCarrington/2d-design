@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A curved path passing smoothly through a square anchor. -->
+  <path d="M32 176C68 176 76 96 112 96M144 96C180 96 188 176 224 176"/>
+  <path d="M88 96h24m32 0h24"/>
+  <circle cx="76" cy="96" r="12"/><circle cx="180" cy="96" r="12"/>
+  <rect x="112" y="80" width="32" height="32" rx="4"/>
+</svg>

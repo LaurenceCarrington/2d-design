@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Two box walls meet at a stepped corner, shown in isometric view. -->
+  <path d="m32 40 96 48 96-48v128l-96 48-96-48Z"/>
+  <path d="M128 88v32l-24-12v40l24 12v56"/>
+</svg>

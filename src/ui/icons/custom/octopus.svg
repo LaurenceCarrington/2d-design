@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- An octopus preview icon on the Phosphor Regular grid. -->
+  <path d="M88 140c-7-12-12-28-12-46 0-35 22-59 52-59s52 24 52 59c0 18-5 34-12 46"/>
+  <path d="M88 140c-7 22-19 39-35 39-12 0-20-9-20-20m67-13c-3 33-9 55-23 55-11 0-16-8-16-16m55-37c1 41-2 67-15 67-9 0-14-6-14-14m44-52c-1 42 2 68 15 68 9 0 14-6 14-14m-14-53c3 33 9 55 23 55 11 0 16-8 16-16m-27-44c7 22 19 39 35 39 12 0 20-9 20-20"/>
+  <circle cx="110" cy="97" r="6" fill="currentColor" stroke="none"/>
+  <circle cx="146" cy="97" r="6" fill="currentColor" stroke="none"/>
+  <path d="M117 119c7 5 15 5 22 0"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A fox face on the Phosphor Regular coordinate grid. -->
+  <path d="M40 91 32 28l59 28c24-9 50-9 74 0l59-28-8 63c15 14 17 30 11 49-11 33-43 60-99 83-56-23-88-50-99-83-6-19-4-35 11-49Z"/>
+  <path d="M39 132c21 3 41 15 56 33m122-33c-21 3-41 15-56 33"/>
+  <circle cx="89" cy="111" r="7" fill="currentColor" stroke="none"/>
+  <circle cx="167" cy="111" r="7" fill="currentColor" stroke="none"/>
+  <path d="M120 183h16"/>
+</svg>

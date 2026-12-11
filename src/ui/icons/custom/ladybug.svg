@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A spotted ladybug drawn on the Phosphor Regular coordinate grid. -->
+  <path d="M88 69c0-23 18-41 40-41s40 18 40 41"/>
+  <path d="M104 36 90 20m62 16 14-16M63 103 40 87m20 50H32m34 33-21 18m148-85 23-16m-20 50h28m-34 33 21 18"/>
+  <path d="M128 62c-41 0-68 29-68 70 0 48 29 82 68 82s68-34 68-82c0-41-27-70-68-70Z"/>
+  <path d="M128 65v146"/>
+  <circle cx="92" cy="110" r="8" fill="currentColor" stroke="none"/>
+  <circle cx="164" cy="110" r="8" fill="currentColor" stroke="none"/>
+  <circle cx="91" cy="157" r="8" fill="currentColor" stroke="none"/>
+  <circle cx="165" cy="157" r="8" fill="currentColor" stroke="none"/>
+</svg>

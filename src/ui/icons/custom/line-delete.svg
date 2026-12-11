@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A segmented line and a small removal cross match Phosphor Regular's weight. -->
+  <circle cx="56" cy="200" r="20" />
+  <circle cx="200" cy="56" r="20" />
+  <path d="M70 186l34-34M152 104l34-34M112 112l32 32M144 112l-32 32" />
+</svg>
