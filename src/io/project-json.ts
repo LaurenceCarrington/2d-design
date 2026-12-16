@@ -715,7 +715,10 @@ export function parseProject(contents: string): ProjectJson {
 
 /** Produces readable JSON without rounding coordinates or including editor overlays. */
 export function serializeProject(
-  document: DesignDocument,
+  document: Pick<
+    DesignDocument,
+    'objects' | 'layers' | 'unit' | 'activeLayerId'
+  >,
   name: string,
 ): string {
   const project: ProjectJson = {

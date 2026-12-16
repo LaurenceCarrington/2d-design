@@ -26,7 +26,7 @@ function createSettingsSection(
 }
 
 /** Groups a labelled control with a short, accessible description. */
-function createSettingsRow(
+export function createSettingsRow(
   name: string,
   description: string,
   controlId: string,

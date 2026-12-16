@@ -100,3 +100,43 @@ test('leaves normal copy and paste in text inputs to the browser', async ({
   await input.press('ControlOrMeta+v');
   await expect(input).toHaveValue('hellohello');
 });
+
+test('copies a mixed selection after a shape has been flipped twice', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Shapes', exact: true }).click();
+  await page.getByRole('button', { name: 'Rectangle', exact: true }).click();
+  await rectangle(page, 450);
+  await page.getByRole('button', { name: 'Lines', exact: true }).click();
+  await page.getByRole('button', { name: 'Polyline', exact: true }).click();
+  await page.mouse.click(250, 250);
+  await page.mouse.click(330, 250);
+  await page.mouse.click(330, 310);
+  await page.keyboard.press('Enter');
+  await activateSelect(page);
+  await page.mouse.click(290, 250);
+  const bar = page.getByRole('group', { name: 'Selection bar' });
+  const flip = bar.getByRole('button', { name: 'Flip horizontal' });
+  await flip.click();
+  const source = page.locator('#document-panel-1');
+  const polylines = source.locator('.artwork [data-object-type="polyline"]');
+  await expect(polylines).toHaveAttribute('transform', /scale\(-1 1\)/);
+  await flip.click();
+  await expect(polylines).toHaveAttribute('transform', /scale\(1 1\)/);
+  await page.mouse.move(200, 200);
+  await page.mouse.down();
+  await page.mouse.move(600, 350);
+  await page.mouse.up();
+  await expect(source.locator('.selection-object-outline')).toHaveCount(2);
+  await page.keyboard.press('ControlOrMeta+c');
+  await page.keyboard.press('ControlOrMeta+v');
+  await expect(polylines).toHaveCount(2);
+  await expect(source.locator('.artwork rect')).toHaveCount(2);
+  await expect(polylines.nth(1)).toHaveAttribute('transform', /scale\(1 1\)/);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(polylines).toHaveCount(1);
+  await expect(source.locator('.artwork rect')).toHaveCount(1);
+});

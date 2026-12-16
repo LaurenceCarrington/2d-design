@@ -52,12 +52,18 @@ export function installClipboard(
         format: '2d-design-clipboard',
         version: 1,
         sourceId,
-        // Reuse the project serializer so every supported fill and geometry version
-        // remains valid when pasted into another document.
-        project: {
-          ...JSON.parse(serializeProject(design, 'Clipboard')),
-          objects,
-        },
+        // Serialize only the selection and keep the normalized fields required by paste.
+        project: JSON.parse(
+          serializeProject(
+            {
+              objects,
+              layers: design.layers,
+              unit: design.unit,
+              activeLayerId: design.activeLayerId,
+            },
+            'Clipboard',
+          ),
+        ),
       };
       event.clipboardData!.setData('text/plain', JSON.stringify(payload));
       event.preventDefault();

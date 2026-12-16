@@ -13,6 +13,7 @@ import { createToolState } from './tool-state';
 import { createSelectionState } from './selection-state';
 import { createGridSettingsState } from './grid-settings';
 import { createThemeSettingsState } from './theme-settings';
+import { createInterfaceSettings } from './interface-settings';
 import { installClipboard } from './clipboard';
 import { createDeleteConfirmation } from '../ui/delete-confirmation';
 import { createRecoveryPrompt } from '../ui/recovery-prompt';
@@ -90,6 +91,7 @@ export function mountEditor(root: HTMLElement): () => void {
   const lifetime = new AbortController();
   const gridSettings = createGridSettingsState();
   const themeSettings = createThemeSettingsState(lifetime.signal);
+  const interfaceSettings = createInterfaceSettings(lifetime.signal);
   trackInputModality(lifetime.signal);
   installTooltips(lifetime.signal);
   const deleteConfirmation = createDeleteConfirmation(lifetime.signal);
@@ -355,6 +357,7 @@ export function mountEditor(root: HTMLElement): () => void {
       workspace,
       gridSettings,
       themeSettings,
+      interfaceSettings,
       deleteConfirmation,
       newDocument,
       saveDocument,

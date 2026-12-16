@@ -7,6 +7,7 @@ import type { DeleteConfirmation } from './delete-confirmation';
 import closeIcon from '@phosphor-icons/core/regular/x.svg?raw';
 import gearIcon from '@phosphor-icons/core/regular/gear.svg?raw';
 import { createRecoverySettings } from './recovery-settings';
+import { createAccessibilitySettings } from './accessibility-settings';
 import gridIcon from '@phosphor-icons/core/regular/grid-four.svg?raw';
 import magnetIcon from '@phosphor-icons/core/regular/magnet.svg?raw';
 import duckIcon from './icons/custom/duck.svg?raw';
@@ -25,7 +26,13 @@ import axolotlThemeIcon from './icons/custom/axolotl.svg?raw';
 import pandaThemeIcon from './icons/custom/panda.svg?raw';
 import butterflyThemeIcon from '@phosphor-icons/core/regular/butterfly.svg?raw';
 import paletteIcon from '@phosphor-icons/core/regular/palette.svg?raw';
+import accessibilityIcon from '@phosphor-icons/core/regular/person-arms-spread.svg?raw';
 import type { KeyboardControls } from '../app/keyboard-controls';
+import {
+  INTERFACE_FONTS,
+  type InterfaceSettings,
+} from '../app/interface-settings';
+import { createEditorDropdown } from './editor-dropdown';
 import type { ProjectRecovery } from '../app/project-recovery';
 import { createIcon } from './icons/icon';
 import {
@@ -40,6 +47,7 @@ import type {
 } from '../app/theme-settings';
 import {
   createGridSettingsControls,
+  createSettingsRow,
   createSnappingSettingsControls,
 } from './grid-settings';
 
@@ -50,6 +58,7 @@ export function createSettingsDialog(
   keyboard: KeyboardControls,
   gridSettings: GridSettingsState,
   themeSettings: ThemeSettingsState,
+  interfaceSettings: InterfaceSettings,
   deleteConfirmation: DeleteConfirmation,
   recovery: ProjectRecovery,
   signal: AbortSignal,
@@ -67,6 +76,7 @@ export function createSettingsDialog(
     if (!dialog.open) return;
     closeMoreThemes?.();
     closeCustomEditor?.();
+    fontDropdown.close();
     unregisterEscape?.();
     unregisterEscape = undefined;
     dialog.close();
@@ -105,6 +115,17 @@ export function createSettingsDialog(
   appearanceNavigation.append(
     createIcon(paletteIcon, { size: 18 }),
     'Appearance',
+  );
+  const accessibilityNavigation = document.createElement('button');
+  accessibilityNavigation.type = 'button';
+  accessibilityNavigation.className = 'settings-navigation-item';
+  accessibilityNavigation.append(
+    createIcon(accessibilityIcon, { size: 18 }),
+    'Accessibility',
+  );
+  const accessibilityContent = createAccessibilitySettings(
+    interfaceSettings,
+    signal,
   );
   const gridContent = createGridSettingsControls(
     gridSettings,
@@ -339,7 +360,46 @@ export function createSettingsDialog(
     signal,
   );
   closeCustomEditor = customThemes.closeEditor;
-  appearanceFields.append(modeRow, themeRow, customThemes.element);
+  const fontDropdown = createEditorDropdown({
+    id: 'interface-font',
+    label: 'Interface font',
+    values: INTERFACE_FONTS,
+    dialog,
+    keyboard,
+    signal,
+    onChange: (font) => interfaceSettings.setFont(font),
+    onTabOut: (backward) => {
+      const next = backward
+        ? Array.from(
+            customThemes.element.querySelectorAll<HTMLButtonElement>(
+              'button:not(:disabled)',
+            ),
+          )
+            .filter((button) => button.getClientRects().length > 0)
+            .at(-1)
+        : appearanceReset;
+      next?.focus();
+    },
+  });
+  fontDropdown.button.setAttribute(
+    'aria-describedby',
+    'interface-font-description',
+  );
+  /** Keeps the font choice current after edits or resets in another Settings panel. */
+  function refreshFont(): void {
+    fontDropdown.setValue(interfaceSettings.getFont());
+  }
+  signal.addEventListener('abort', interfaceSettings.subscribe(refreshFont), {
+    once: true,
+  });
+  refreshFont();
+  const fontRow = createSettingsRow(
+    'Interface font',
+    'Choose the font used in menus, buttons, and other controls.',
+    fontDropdown.button.id,
+    fontDropdown.element,
+  );
+  appearanceFields.append(modeRow, themeRow, customThemes.element, fontRow);
   appearanceContent.append(appearanceHeader, appearanceFields);
   const recoverySection = createRecoverySettings(
     recovery,
@@ -352,9 +412,13 @@ export function createSettingsDialog(
     { button: snappingNavigation, content: snappingContent },
     { button: appearanceNavigation, content: appearanceContent },
     recoverySection,
+    { button: accessibilityNavigation, content: accessibilityContent },
   ];
   /** Adds the same secondary action after each section's existing settings. */
-  function addReset(section: HTMLElement, restore: () => void): void {
+  function addReset(
+    section: HTMLElement,
+    restore: () => void,
+  ): HTMLButtonElement {
     const actions = document.createElement('div');
     actions.className = 'export-actions settings-reset-actions';
     const button = document.createElement('button');
@@ -363,6 +427,7 @@ export function createSettingsDialog(
     button.addEventListener('click', restore, { signal });
     actions.append(button);
     section.append(actions);
+    return button;
   }
   addReset(gridContent, () => {
     const { appearance, spacing, majorInterval } = DEFAULT_GRID_SETTINGS;
@@ -372,11 +437,13 @@ export function createSettingsDialog(
     gridSettings.update({ snapEnabled: DEFAULT_GRID_SETTINGS.snapEnabled });
     gridSettings.updateObjectSnap(DEFAULT_OBJECT_SNAP);
   });
-  addReset(appearanceContent, () => {
+  const appearanceReset = addReset(appearanceContent, () => {
     themeSettings.setTheme('default');
     themeSettings.setMode('light');
+    interfaceSettings.setFont('system');
   });
   addReset(recoverySection.content, recoverySection.restore);
+  addReset(accessibilityContent, interfaceSettings.resetAccessibility);
   for (const [index, section] of sections.entries()) {
     section.content.tabIndex = -1;
     section.content.hidden = index !== 0;
@@ -385,6 +452,7 @@ export function createSettingsDialog(
   function showSection(index: number): void {
     closeMoreThemes?.();
     closeCustomEditor?.();
+    fontDropdown.close();
     for (const [itemIndex, section] of sections.entries()) {
       section.content.hidden = itemIndex !== index;
       if (itemIndex === index)
@@ -398,20 +466,9 @@ export function createSettingsDialog(
       signal,
     }),
   );
-  navigationItems.append(
-    gridNavigation,
-    snappingNavigation,
-    appearanceNavigation,
-    recoverySection.button,
-  );
+  navigationItems.append(...sections.map((section) => section.button));
   navigation.append(title, navigationItems);
-  content.append(
-    close,
-    gridContent,
-    snappingContent,
-    appearanceContent,
-    recoverySection.content,
-  );
+  content.append(close, ...sections.map((section) => section.content));
   dialog.append(navigation, content);
 
   trigger.setAttribute('aria-haspopup', 'dialog');
@@ -437,6 +494,7 @@ export function createSettingsDialog(
       if (dialog.open) return;
       closeMoreThemes?.();
       closeCustomEditor?.();
+      fontDropdown.close();
       unregisterEscape?.();
       unregisterEscape = undefined;
       trigger.focus();

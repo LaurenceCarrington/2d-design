@@ -55,7 +55,6 @@ import { prepareTextStyle } from '../app/text-style';
 import { createEditorDropdown } from './editor-dropdown';
 import type { NodeEditAction } from '../tools/node-edit-tool';
 
-const BAR_HEIGHT = 32;
 const VIEWPORT_INSET = 8;
 // Align the default position with the editor's top controls in screen pixels.
 const DEFAULT_TOP = 12;
@@ -597,11 +596,7 @@ export function createSelectionBar(
 
   /** Fits the entire bar within the current viewport, including on narrow screens. */
   function clamp(point: ScreenPoint): ScreenPoint {
-    const width = bar.getBoundingClientRect().width;
-    const height = Math.min(
-      BAR_HEIGHT,
-      Math.max(0, window.innerHeight - 2 * VIEWPORT_INSET),
-    );
+    const { width, height } = bar.getBoundingClientRect();
     const insetX = Math.min(VIEWPORT_INSET, (window.innerWidth - width) / 2);
     const insetY = Math.min(VIEWPORT_INSET, (window.innerHeight - height) / 2);
     const maxX = window.innerWidth - insetX - width;
@@ -617,7 +612,9 @@ export function createSelectionBar(
     bar.style.left = `${position.x}px`;
     bar.style.top = `${position.y}px`;
     bar.dataset.feedbackPlacement =
-      window.innerHeight - position.y - BAR_HEIGHT < 48 ? 'above' : 'below';
+      window.innerHeight - position.y - bar.getBoundingClientRect().height < 48
+        ? 'above'
+        : 'below';
   }
   /** Ends a keyboard move, restoring its previous automatic or manual position on cancel. */
   function finishKeyboard(cancel: boolean): void {
@@ -811,7 +808,7 @@ export function createSelectionBar(
       place(manual);
       return;
     }
-    const width = bar.getBoundingClientRect().width;
+    const { width, height } = bar.getBoundingClientRect();
     const x = (window.innerWidth - width) / 2;
     let y = DEFAULT_TOP;
     {
@@ -830,7 +827,7 @@ export function createSelectionBar(
           x < bounds.right &&
           x + width > bounds.left &&
           y < bounds.bottom &&
-          y + BAR_HEIGHT > bounds.top
+          y + height > bounds.top
         )
           y = Math.max(y, bounds.bottom + VIEWPORT_INSET);
       }
@@ -937,6 +934,19 @@ export function createSelectionBar(
     { signal },
   );
   window.addEventListener('resize', render, { signal });
+  let measuredHeight = 0;
+  // Button scale changes the height and the intrinsic widths of the controls.
+  const sizeObserver = new ResizeObserver(([entry]) => {
+    const height = entry.borderBoxSize[0].blockSize;
+    if (height === measuredHeight) return;
+    measuredHeight = height;
+    controlLayout = '';
+    if (height > 0) render();
+  });
+  sizeObserver.observe(bar, { box: 'border-box' });
+  signal.addEventListener('abort', () => sizeObserver.disconnect(), {
+    once: true,
+  });
   const unsubscribers = [
     subscribeSelectionBarPosition((point) => {
       manual = point;

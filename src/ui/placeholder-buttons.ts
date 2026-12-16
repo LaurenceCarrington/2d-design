@@ -60,6 +60,7 @@ import type { SelectionState } from '../app/selection-state';
 import type { Workspace } from '../rendering/workspace';
 import type { GridSettingsState } from '../app/grid-settings';
 import type { ThemeSettingsState } from '../app/theme-settings';
+import type { InterfaceSettings } from '../app/interface-settings';
 import type { RectangleBounds } from '../document/rectangle';
 import { historyAction, type KeyboardControls } from '../app/keyboard-controls';
 import { createIcon } from './icons/icon';
@@ -325,14 +326,17 @@ function createLayersContents(
         (measure || !virtual || virtualCount !== objects.length)
       ) {
         const style = getComputedStyle(objectList);
+        const menuScale =
+          Number.parseFloat(style.getPropertyValue('--ui-menus-scale')) || 1;
         // Match the CSS row's minimum and text-scaled height when virtualizing.
         virtualRowHeight =
           Math.max(
-            Number.parseFloat(style.getPropertyValue('--space-26')) || 26,
+            (Number.parseFloat(style.getPropertyValue('--space-26')) || 26) *
+              menuScale,
             Number.parseFloat(style.fontSize) * 1.5 +
               (Number.parseFloat(style.getPropertyValue('--space-8')) || 8),
           ) +
-          (Number.parseFloat(style.getPropertyValue('--menu-row-gap')) || 2);
+          2 * menuScale;
         virtualPaddingTop = Number.parseFloat(style.paddingTop) || 0;
       }
       if (
@@ -1760,6 +1764,7 @@ export function createPlaceholderButtons(
   workspace: Workspace,
   gridSettings: GridSettingsState,
   themeSettings: ThemeSettingsState,
+  interfaceSettings: InterfaceSettings,
   deleteConfirmation: DeleteConfirmation,
   newDocument: () => void,
   saveDocument: () => void,
@@ -2237,6 +2242,7 @@ export function createPlaceholderButtons(
     keyboard,
     gridSettings,
     themeSettings,
+    interfaceSettings,
     deleteConfirmation,
     recovery,
     signal,

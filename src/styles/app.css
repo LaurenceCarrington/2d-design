@@ -1,3 +1,34 @@
+/* Interface font choices reuse the fonts shipped with the editor. */
+@font-face {
+  font-family: '2D Design Inter';
+  src: url('/fonts/Inter-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: '2D Design Lato';
+  src: url('/fonts/Lato-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: '2D Design Montserrat';
+  src: url('/fonts/montserrat-regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: '2D Design PT Serif';
+  src: url('/fonts/PTSerif-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: '2D Design JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
 /* Shared shadcn-inspired neutral light palette and interface tokens. */
 :root {
   /* Keep the workspace distinct from white elevated controls. */
@@ -37,29 +68,32 @@
   --ui-modal-backdrop: rgba(0, 0, 0, 0.16);
   --selection-color: #3b82f6;
   /* Tailwind's default sans and mono stacks from the reference interface. */
-  --ui-font-family:
+  --ui-font-family: var(--ui-font-override,
     ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
     Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
-    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  --ui-mono-family:
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji');
+  --ui-mono-family: var(--ui-font-override,
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
-    'Courier New', monospace;
+    'Courier New', monospace);
   --ui-font-weight: 300;
   --ui-label-weight: 400;
   --ui-title-weight: 500;
-  /* Relative type sizes follow the browser's text-size setting. */
-  --type-hint: 0.6875rem;
-  --type-layer-detail: 0.6875rem;
-  --type-compact: 0.75rem;
-  --leading-compact: 1rem;
-  --type-detail: 0.75rem;
-  --type-body: 0.8125rem;
-  --leading-body: 1.125rem;
-  --type-heading: 1rem;
-  --leading-heading: 1.5rem;
-  --type-dialog: 0.9375rem;
-  --leading-dialog: 1.25rem;
-  --type-popout-title: 0.8125rem;
+  --ui-text-scale: 1;
+  --ui-icons-scale: 1;
+  --ui-menus-scale: 1;
+  /* Relative type sizes also follow the browser's text-size setting. */
+  --type-hint: calc(0.6875rem * var(--ui-text-scale));
+  --type-layer-detail: var(--type-hint);
+  --type-compact: calc(0.75rem * var(--ui-text-scale));
+  --leading-compact: calc(1rem * var(--ui-text-scale));
+  --type-detail: var(--type-compact);
+  --type-body: calc(0.8125rem * var(--ui-text-scale));
+  --leading-body: calc(1.125rem * var(--ui-text-scale));
+  --type-heading: calc(1rem * var(--ui-text-scale));
+  --leading-heading: calc(1.5rem * var(--ui-text-scale));
+  --type-dialog: calc(0.9375rem * var(--ui-text-scale));
+  --leading-dialog: calc(1.25rem * var(--ui-text-scale));
+  --type-popout-title: var(--type-body);
   --font-hint: var(--ui-font-weight) var(--type-hint) / 1.5
     var(--ui-mono-family);
   --font-detail: var(--ui-font-weight) var(--type-detail) / 1.5
@@ -100,15 +134,20 @@
   --space-34: 34px;
   --space-36: 36px;
   --space-40: 40px;
-  --icon-size: var(--space-18);
-  --tool-button-size: var(--space-40);
+  --icon-size: calc(var(--space-18) * var(--ui-icons-scale));
+  /* Leave room for all six top controls across narrow windows. */
+  --tool-button-size: min(
+    calc(var(--space-40) * var(--ui-menus-scale)),
+    max(0px, calc((100vw - 2 * var(--space-12) - 5 * var(--space-8)) / 6))
+  );
+  --compact-button-size: calc(var(--space-24) * var(--ui-menus-scale));
   --control-radius: 12px;
-  --menu-row-height: var(--space-36);
-  --menu-row-gap: var(--space-2);
-  --menu-padding: var(--space-8);
+  --menu-row-height: calc(var(--space-36) * var(--ui-menus-scale));
+  --menu-row-gap: calc(var(--space-2) * var(--ui-menus-scale));
+  --menu-padding: calc(var(--space-8) * var(--ui-menus-scale));
   /* Field values share the same inset as options inside a dropdown menu. */
   --field-text-inset: calc(var(--menu-padding) + var(--space-12));
-  --menu-highlight-height: var(--space-32);
+  --menu-highlight-height: calc(var(--space-32) * var(--ui-menus-scale));
   --menu-highlight-inset: calc(
     (var(--menu-row-height) - var(--menu-highlight-height)) / 2
   );
@@ -117,12 +156,12 @@
     var(--menu-padding) + var(--space-4) - var(--menu-highlight-inset)
   );
   --menu-highlight-radius: 6px;
-  --row-action-icon-size: var(--space-16);
-  --row-action-highlight-size: var(--space-24);
-  --row-action-width: var(--space-26);
-  --layer-object-font-size: 0.625rem;
+  --row-action-icon-size: calc(var(--space-16) * var(--ui-icons-scale));
+  --row-action-highlight-size: var(--compact-button-size);
+  --row-action-width: calc(var(--space-26) * var(--ui-menus-scale));
+  --layer-object-font-size: calc(0.625rem * var(--ui-text-scale));
   --layer-object-row-height: max(
-    var(--space-26),
+    calc(var(--space-26) * var(--ui-menus-scale)),
     calc(var(--layer-object-font-size) * 1.5 + var(--space-8))
   );
   --button-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
@@ -134,6 +173,12 @@
   --z-modal-backdrop: 30;
   --z-settings-dialog: 40;
   --z-modal-popout: 50;
+}
+
+:root[data-bold-interface] {
+  --ui-font-weight: 700;
+  --ui-label-weight: 700;
+  --ui-title-weight: 700;
 }
 
 /* The dark palette affects workspace presentation, never stored or exported colours. */
@@ -1240,7 +1285,7 @@
   font: var(--font-value);
 }
 
-.preview-material-slider input {
+:is(.preview-material-slider, .interface-scale-row) input {
   grid-column: 1 / -1;
   appearance: none;
   -webkit-appearance: none;
@@ -1254,7 +1299,7 @@
 }
 
 /* A custom track avoids the border drawn by native browser slider controls. */
-.preview-material-slider input::-webkit-slider-runnable-track {
+:is(.preview-material-slider, .interface-scale-row) input::-webkit-slider-runnable-track {
   height: var(--space-4);
   border: 0;
   border-radius: var(--space-4);
@@ -1265,7 +1310,7 @@
   );
 }
 
-.preview-material-slider input::-webkit-slider-thumb {
+:is(.preview-material-slider, .interface-scale-row) input::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: var(--space-12);
   height: var(--space-12);
@@ -1275,7 +1320,7 @@
   background: var(--ui-text);
 }
 
-.preview-material-slider input::-moz-range-track {
+:is(.preview-material-slider, .interface-scale-row) input::-moz-range-track {
   height: var(--space-4);
   border: 0;
   border-radius: var(--space-4);
@@ -1286,7 +1331,7 @@
   );
 }
 
-.preview-material-slider input::-moz-range-thumb {
+:is(.preview-material-slider, .interface-scale-row) input::-moz-range-thumb {
   width: var(--space-12);
   height: var(--space-12);
   border: 0;
@@ -1518,10 +1563,10 @@ textarea {
   z-index: var(--z-interface);
   box-sizing: border-box;
   width: max-content;
-  min-width: min(32px, max(0px, calc(100vw - 16px)));
+  min-width: min(var(--menu-highlight-height), max(0px, calc(100vw - 16px)));
   max-width: max(0px, calc(100vw - 16px));
-  height: min(32px, max(0px, calc(100vh - 16px)));
-  padding: var(--space-4);
+  height: min(var(--menu-highlight-height), max(0px, calc(100vh - 16px)));
+  padding: calc(var(--space-4) * var(--ui-menus-scale));
   border: 0;
   border-radius: var(--control-radius);
   background: var(--ui-button);
@@ -1545,7 +1590,7 @@ textarea {
 /* Pointer events pass through the decorative grip to the draggable bar. */
 .selection-bar-grip {
   display: grid;
-  flex: 0 0 24px;
+  flex: 0 0 var(--compact-button-size);
   height: 100%;
   place-items: center;
   color: var(--ui-muted);
@@ -1561,8 +1606,8 @@ textarea {
 }
 .selection-bar-font .editor-dropdown-button {
   display: block;
-  min-height: 24px;
-  height: 24px;
+  min-height: var(--compact-button-size);
+  height: var(--compact-button-size);
   padding: 0 28px 0 var(--field-text-inset);
   border-radius: calc(var(--control-radius) - var(--space-4));
   overflow: hidden;
@@ -1575,7 +1620,7 @@ textarea {
   flex: 0 0 60px;
   align-items: center;
   box-sizing: border-box;
-  height: 24px;
+  height: var(--compact-button-size);
   padding: 0 var(--space-4);
   border-radius: calc(var(--control-radius) - var(--space-4));
   background: var(--ui-surface);
@@ -1647,9 +1692,9 @@ textarea {
 }
 .selection-bar-action {
   display: grid;
-  flex: 0 0 24px;
-  width: 24px;
-  height: 24px;
+  flex: 0 0 var(--compact-button-size);
+  width: var(--compact-button-size);
+  height: var(--compact-button-size);
   padding: 0;
   place-items: center;
   border: 0;
@@ -1863,10 +1908,18 @@ textarea {
   position: fixed;
   z-index: var(--z-interface);
   top: 50%;
-  left: var(--space-12);
+  left: var(--space-8);
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+  max-height: max(
+    0px,
+    calc(100dvh - 2 * (var(--tool-button-size) + var(--space-16)))
+  );
+  padding: var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   transform: translateY(-50%);
 }
 
@@ -1890,6 +1943,11 @@ textarea {
 }
 
 /* Interface icons share one screen-space size, independent of artwork. */
+.ui-icon {
+  width: calc(var(--ui-icon-base-size) * var(--ui-icons-scale));
+  height: calc(var(--ui-icon-base-size) * var(--ui-icons-scale));
+}
+
 .placeholder-button > svg,
 .menu-entry > svg,
 .layer-action > svg,
@@ -2023,7 +2081,7 @@ textarea {
 
 .canvas-zoom-button {
   position: relative;
-  padding: 0 var(--space-2);
+  padding: 0 calc(var(--space-2) * var(--ui-menus-scale));
   border: 0;
   background: transparent;
   color: inherit;
@@ -2036,10 +2094,7 @@ textarea {
 /* Expand hit areas into the surrounding space without shifting the text. */
 .canvas-zoom-button::before {
   position: absolute;
-  top: -7px;
-  right: 0;
-  bottom: -7px;
-  left: 0;
+  inset: calc(-7px * var(--ui-menus-scale)) 0;
   content: '';
 }
 
@@ -2078,11 +2133,7 @@ textarea {
   .placeholder-buttons {
     top: calc(var(--space-12) + var(--tool-button-size) + var(--space-4));
     bottom: calc(var(--space-12) + var(--space-28));
-    left: var(--space-8);
-    padding: var(--space-4);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
+    max-height: none;
     transform: none;
   }
 }
@@ -2091,11 +2142,7 @@ textarea {
   .placeholder-buttons {
     top: calc(2 * var(--tool-button-size) + 2 * var(--space-12));
     bottom: calc(var(--space-12) + var(--space-28));
-    left: var(--space-8);
-    padding: var(--space-4);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
+    max-height: none;
     transform: none;
   }
 }
@@ -2112,7 +2159,7 @@ textarea {
 .right-menu-control .floating-menu {
   /* Reserve space for the button, its gap, and both 12px edge margins. */
   width: min(
-    280px,
+    calc(280px * var(--ui-menus-scale)),
     max(
       0px,
       calc(
@@ -2127,7 +2174,10 @@ textarea {
   z-index: var(--z-popout);
   inset: auto;
   box-sizing: border-box;
-  width: min(max(144px, 9rem), calc(100vw - 2 * var(--space-12)));
+  width: min(
+    calc(max(144px, 9rem) * var(--ui-menus-scale)),
+    calc(100vw - 2 * var(--space-12))
+  );
   max-width: calc(100vw - 2 * var(--space-12));
   max-height: calc(100dvh - 2 * var(--space-12));
   margin: 0;
@@ -2153,7 +2203,10 @@ textarea {
 
 /* Tool popouts share enough width for the longer arc names. */
 .tool-popout {
-  width: min(max(168px, 10.5rem), calc(100vw - 2 * var(--space-12)));
+  width: min(
+    calc(max(168px, 10.5rem) * var(--ui-menus-scale)),
+    calc(100vw - 2 * var(--space-12))
+  );
 }
 
 /* Keep long layer lists usable without extending beyond the viewport. */
@@ -2429,7 +2482,7 @@ textarea {
   isolation: isolate;
   display: grid;
   flex: none;
-  width: 24px;
+  width: var(--compact-button-size);
   padding: 0;
   place-items: center;
   background: transparent;
@@ -2566,7 +2619,7 @@ textarea {
 .layer-object-list {
   /* Indent under the layer name while letting highlights reach the row's end. */
   padding: var(--space-2) 0 var(--space-8)
-    calc(var(--space-4) + var(--space-24) + var(--space-4));
+    calc(var(--space-4) + var(--compact-button-size) + var(--space-4));
   color: var(--ui-muted);
   font: var(--font-label);
   font-size: var(--type-compact);
@@ -2632,8 +2685,6 @@ textarea {
 
 .layer-object > svg {
   flex: none;
-  width: var(--space-14);
-  height: var(--space-14);
   pointer-events: none;
 }
 
@@ -2780,8 +2831,8 @@ textarea {
 }
 
 .delete-confirmation-actions button {
-  min-width: 72px;
-  min-height: var(--space-32);
+  min-width: calc(72px * var(--ui-menus-scale));
+  min-height: var(--menu-highlight-height);
   padding: var(--space-8) var(--space-12);
   border: 0;
   border-radius: var(--control-radius);
@@ -2840,7 +2891,7 @@ textarea {
   .recovery-actions { gap: var(--space-8); }
 }
 .recovery-actions button {
-  min-height: var(--space-32);
+  min-height: var(--menu-highlight-height);
   padding: var(--space-8) var(--space-12);
   border: 0;
   border-radius: var(--control-radius);
@@ -2921,7 +2972,7 @@ textarea {
 .editor-dropdown-button {
   box-sizing: border-box;
   width: 100%;
-  min-height: var(--space-32);
+  min-height: var(--menu-highlight-height);
   padding: var(--space-8) var(--space-32) var(--space-8) var(--field-text-inset);
   border: 0;
   border-radius: var(--control-radius);
@@ -2948,7 +2999,7 @@ textarea {
 
 /* Font choices use compact rows for the longer list. */
 .selection-bar-font .menu-entry {
-  min-height: var(--space-28);
+  min-height: calc(var(--space-28) * var(--ui-menus-scale));
 }
 .editor-dropdown-menu .menu-entry[aria-selected='true']::before {
   background: var(--ui-selected);
@@ -3039,8 +3090,8 @@ textarea {
 }
 .export-info-button {
   display: grid;
-  width: 24px;
-  height: 24px;
+  width: var(--compact-button-size);
+  height: var(--compact-button-size);
   padding: 0;
   place-items: center;
   border: 0;
@@ -3134,12 +3185,13 @@ textarea {
 }
 .export-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-8);
 }
 .export-actions button {
-  min-width: 72px;
-  min-height: var(--space-32);
+  min-width: calc(72px * var(--ui-menus-scale));
+  min-height: var(--menu-highlight-height);
   padding: var(--space-8) var(--space-12);
   border: 0;
   border-radius: var(--control-radius);
@@ -3329,12 +3381,12 @@ textarea {
     margin-bottom: var(--space-16);
   }
   .settings-navigation-items {
-    grid-template-columns: repeat(2, minmax(max-content, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     overflow-x: auto;
   }
   .settings-navigation-item {
-    white-space: nowrap;
-    overflow-wrap: normal;
+    flex-wrap: wrap;
+    row-gap: var(--space-4);
   }
   .settings-content {
     padding: var(--space-16);
@@ -3384,6 +3436,34 @@ textarea {
 .grid-setting-fields {
   display: grid;
   gap: var(--space-12);
+}
+
+.grid-setting-field.interface-scale-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-6) var(--space-12);
+  font: var(--font-label);
+}
+
+.interface-scale-row > span {
+  color: var(--ui-muted);
+  font: var(--font-value);
+}
+
+.interface-scale-row > input {
+  min-height: var(--space-24);
+}
+
+@media (forced-colors: active) {
+  .interface-scale-row > input {
+    appearance: auto;
+  }
+}
+
+.interface-scale-row > input:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+  border-radius: var(--control-radius);
 }
 
 /* Keep section reset actions after the settings they affect. */
@@ -3543,7 +3623,7 @@ textarea {
 .grid-setting-field input[type='number'] {
   box-sizing: border-box;
   width: 100%;
-  min-height: var(--space-32);
+  min-height: var(--menu-highlight-height);
   padding: var(--space-8);
   padding-left: var(--field-text-inset);
   border: 0;
@@ -3610,8 +3690,8 @@ textarea {
   top: var(--space-12);
   right: var(--space-12);
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: var(--menu-highlight-height);
+  height: var(--menu-highlight-height);
   padding: 0;
   place-items: center;
   border: 0;
@@ -4664,8 +4744,8 @@ textarea {
 .selection-bar-stroke-style[hidden] { display: none; }
 .selection-bar-stroke-style .editor-dropdown-button {
   display: block;
-  min-height: 24px;
-  height: 24px;
+  min-height: var(--compact-button-size);
+  height: var(--compact-button-size);
   padding: 0 28px 0 var(--field-text-inset);
   border-radius: calc(var(--control-radius) - var(--space-4));
   overflow: hidden;

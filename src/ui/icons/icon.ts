@@ -29,6 +29,8 @@ export function createIcon(
   const icon = document.importNode(root, true) as unknown as SVGSVGElement;
   icon.setAttribute('width', String(size));
   icon.setAttribute('height', String(size));
+  icon.classList.add('ui-icon');
+  icon.style.setProperty('--ui-icon-base-size', `${size}px`);
   icon.setAttribute('aria-hidden', 'true');
   icon.setAttribute('focusable', 'false');
   return icon;
