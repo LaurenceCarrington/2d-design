@@ -17,6 +17,7 @@ import layersIcon from '@phosphor-icons/core/regular/stack.svg?raw';
 import propertiesIcon from '@phosphor-icons/core/regular/sliders-horizontal.svg?raw';
 import settingsIcon from '@phosphor-icons/core/regular/gear.svg?raw';
 import searchIcon from '@phosphor-icons/core/regular/magnifying-glass.svg?raw';
+import helpIcon from '@phosphor-icons/core/regular/question.svg?raw';
 import cubeIcon from '@phosphor-icons/core/regular/cube.svg?raw';
 import eyeIcon from '@phosphor-icons/core/regular/eye.svg?raw';
 import eyeSlashIcon from '@phosphor-icons/core/regular/eye-slash.svg?raw';
@@ -64,6 +65,7 @@ import type { InterfaceSettings } from '../app/interface-settings';
 import type { RectangleBounds } from '../document/rectangle';
 import { historyAction, type KeyboardControls } from '../app/keyboard-controls';
 import { createIcon } from './icons/icon';
+import { createHelpDialog } from './help-dialog';
 import { createSettingsDialog } from './settings-dialog';
 import {
   attachFloatingMenu,
@@ -2219,6 +2221,7 @@ export function createPlaceholderButtons(
   const topRightControls = document.createElement('div');
   topRightControls.className = 'top-right-controls';
   const settings = createPlaceholderButton('Settings', settingsIcon);
+  const help = createPlaceholderButton('Help', helpIcon);
   topRightControls.append(
     createSearchControl(registerOpen, keyboard, signal, catalog, (id) => {
       activateTool(id);
@@ -2233,6 +2236,7 @@ export function createPlaceholderButtons(
         workspace.element.focus({ preventScroll: true });
     }),
     settings,
+    help,
   );
   const settingsDialog = createSettingsDialog(
     settings,
@@ -2263,6 +2267,7 @@ export function createPlaceholderButtons(
       signal,
     ),
     settingsDialog,
+    createHelpDialog(help, () => closeActiveMenu?.(), keyboard, signal),
     exportDialog.element,
     saveAsDialog.element,
     layerPropertiesDialog.element,

@@ -135,10 +135,10 @@
   --space-36: 36px;
   --space-40: 40px;
   --icon-size: calc(var(--space-18) * var(--ui-icons-scale));
-  /* Leave room for all six top controls across narrow windows. */
+  /* Leave room for all seven top controls across narrow windows. */
   --tool-button-size: min(
     calc(var(--space-40) * var(--ui-menus-scale)),
-    max(0px, calc((100vw - 2 * var(--space-12) - 5 * var(--space-8)) / 6))
+    max(0px, calc((100vw - 2 * var(--space-12) - 6 * var(--space-8)) / 7))
   );
   --compact-button-size: calc(var(--space-24) * var(--ui-menus-scale));
   --control-radius: 12px;
@@ -2221,7 +2221,7 @@ textarea {
   z-index: var(--z-modal-popout);
 }
 
-/* The Search container expands left while the Settings button remains fixed. */
+/* Search expands left while Settings and Help remain fixed. */
 .search-control {
   display: flex;
   align-items: center;
@@ -2244,7 +2244,8 @@ textarea {
     max(
       var(--tool-button-size),
       calc(
-        100vw - var(--tool-button-size) - var(--space-8) - 2 * var(--space-12)
+        100vw - 2 * (var(--tool-button-size) + var(--space-8)) -
+          2 * var(--space-12)
       )
     )
   );
@@ -4871,3 +4872,105 @@ textarea {
 
 .fill-settings-error:empty { display: none; }
 .fill-gradient-content input:disabled { opacity: 0.5; }
+
+/* Help shares the Settings shell and keeps the diagram with its explanation. */
+.help-dialog .settings-title {
+  margin-bottom: var(--space-16);
+}
+
+.help-dialog .settings-content {
+  overflow-wrap: anywhere;
+  outline-offset: -3px;
+}
+
+.help-dialog .settings-content > * {
+  max-width: 72ch;
+  margin-inline: auto;
+}
+
+.help-dialog .settings-section-header {
+  margin-bottom: var(--space-16);
+  box-sizing: border-box;
+}
+
+.help-dialog figure {
+  margin-block: 0;
+  padding: var(--space-16);
+  box-sizing: border-box;
+  border-radius: var(--control-radius);
+  background: var(--ui-settings-row);
+  text-align: center;
+}
+
+.help-dialog figure svg {
+  display: block;
+  width: min(100%, 440px);
+  margin: 0 auto var(--space-8);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.help-dialog figure .accent {
+  stroke: var(--selection-color);
+}
+
+.help-dialog figure .guide {
+  stroke-dasharray: 4 4;
+  stroke-width: 1.5;
+  opacity: 0.5;
+}
+
+.help-dialog figure .solid,
+.help-dialog figure .point {
+  stroke: none;
+  fill: var(--selection-color);
+}
+
+.help-dialog figure text {
+  text-anchor: middle;
+  stroke: none;
+  fill: currentColor;
+  font-size: 16px;
+}
+
+.help-dialog figcaption {
+  font: var(--font-compact);
+}
+
+.help-dialog h3 {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+  margin-block: var(--space-20) var(--space-4);
+  font: var(--font-label);
+}
+
+.help-dialog p {
+  margin-block: 0;
+  line-height: 1.55;
+}
+
+@media (min-width: 601px) {
+  .help-dialog .settings-content {
+    padding-right: calc(var(--menu-highlight-height) + var(--space-16));
+  }
+
+  .help-dialog .settings-section-header {
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .help-dialog .settings-navigation {
+    max-height: 36%;
+    padding-right: calc(var(--menu-highlight-height) + var(--space-12));
+  }
+
+  .help-dialog .settings-navigation-item {
+    gap: var(--space-4);
+    padding: var(--space-8);
+  }
+}
