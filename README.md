@@ -12,6 +12,14 @@ Open the editor from the repository’s GitHub Pages deployment. The editor runs
 4. Use **Layers** to organise artwork. A layer can be hidden, locked or assigned an Artwork, Cut, Engrave or Score type. Open the **3D Visualiser** with at least one visible closed contour on a Cut layer to preview the pieces and their holes.
 5. Choose **File → Save As** and select the editable JSON project format. Reopen it with **File → Open**. Choose **File → Export** when you need an artwork or fabrication file.
 
+## Create a project with AI
+
+Download the [2D Design skill](https://github.com/LaurenceCarrington/2d-design-skill) and follow its setup guide for your AI agent. For simple shapes in an ordinary chat, attach [CHAT.md](https://github.com/LaurenceCarrington/2d-design-skill/blob/main/CHAT.md). The AI runs separately from the editor.
+
+> Make a 180 × 100 × 66 mm desk organiser for 3 mm plywood with six compartments. Add a scored frame and engrave STUDIO on the front. Return an editable 2D Design JSON project and an SVG preview.
+
+Choose **File → Open** and select the project JSON. Check dimensions, layer assignments and joint fit before cutting. See **Help → AI project files** for a shorter first project.
+
 ## Tools
 
 - **Drawing and editing** supports basic shapes, straight lines, polylines, freehand strokes, splines and three arc construction methods. Text can follow a guide path or be converted to editable outlines.

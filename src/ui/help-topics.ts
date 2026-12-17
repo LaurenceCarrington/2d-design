@@ -31,6 +31,7 @@ export interface HelpTopic {
   ][];
   shortcuts?: [action: string, windows: string, mac?: string][];
   tip?: string;
+  resource?: { label: string; url: string };
 }
 
 /** Draw the construction points shown on sample paths. */
@@ -76,6 +77,40 @@ export const helpTopics: HelpTopic[] = [
     tip: 'Search Help for a tool name, a shortcut or a problem. Try “keyring”, “engraved sign” or “finger-jointed box” for a complete project.',
   },
   shortcuts,
+  {
+    title: 'AI project files',
+    icon: wand,
+    diagram: `<rect x="34" y="23" width="100" height="62" rx="9"/>
+      <path class="guide" d="M49 41h67M49 54h45M49 67h55"/>${arrow}
+      <rect x="222" y="28" width="104" height="52"/>
+      <circle cx="235" cy="54" r="4"/>
+      <path class="accent" d="M255 61l15-16 10 10 8-8 14 14z"/>`,
+    caption:
+      'Describe a tag in a chat, then open its editable outlines and engraving here.',
+    resource: {
+      label: 'Get the 2D Design skill on GitHub',
+      url: 'https://github.com/LaurenceCarrington/2d-design-skill',
+    },
+    steps: [
+      [
+        'Set up your AI',
+        'Follow the installation guide below in an agent that can run Node.js. For a simple drawing in a chat, attach CHAT.md instead. Only share project details you’re happy to send to that service.',
+      ],
+      [
+        'Try a prompt',
+        '“Make an 80 × 40 mm luggage tag with a 6 mm hole centred 10 mm from the left and 20 mm from the top. Engrave a mountain outline on a separate layer. Return a 2D Design JSON project.”',
+      ],
+      [
+        'Open the result',
+        'Download the project JSON. Choose File → Open and select it. Zoom out to see all the parts. The recipe is for the AI and the SVG is a preview.',
+      ],
+      [
+        'Check the design',
+        'Select each part and check its size in Properties. Inspect the Cut, Score and Engrave layers for overlaps. Save your edits with File → Save As.',
+      ],
+    ],
+    tip: 'For fitted parts, give the AI your measured material thickness and sheet size. Check the joints with a test piece before cutting a full sheet.',
+  },
   {
     title: 'Select & move',
     icon: tools.select.icon,

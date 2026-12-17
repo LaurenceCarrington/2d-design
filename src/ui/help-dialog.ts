@@ -126,6 +126,15 @@ function renderTopic(
     if (typeof subject !== 'string') addSamples(block, subject.id);
     content.append(block);
   }
+  if (topic.resource) {
+    const link = document.createElement('a');
+    link.className = 'help-guide-link';
+    link.href = topic.resource.url;
+    link.textContent = topic.resource.label;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    content.append(link);
+  }
   if (topic.tip) {
     const tip = document.createElement('p');
     tip.className = 'help-tip';

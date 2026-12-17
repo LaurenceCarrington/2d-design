@@ -12,12 +12,20 @@ for (const width of [1100, 375]) {
     await expect(
       dialog.getByRole('heading', { name: 'Getting started' }),
     ).toBeVisible();
-    await expect(topics).toHaveCount(35);
+    await expect(topics).toHaveCount(36);
     for (const button of await topics.all()) {
       await button.click();
       await expect(button).toHaveAttribute('aria-current', 'page');
       const pane = dialog.getByRole('region');
       await expect(pane.locator('h2')).toHaveText(await button.innerText());
+      if ((await button.innerText()) === 'AI project files') {
+        await expect(
+          pane.getByRole('link', { name: /2D Design skill/ }),
+        ).toHaveAttribute(
+          'href',
+          'https://github.com/LaurenceCarrington/2d-design-skill',
+        );
+      }
       await expect(pane.locator('figure svg')).toBeVisible();
       await expect(pane.locator('figcaption')).not.toBeEmpty();
       expect(
