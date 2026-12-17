@@ -137,11 +137,16 @@
   --space-34: calc(34px * var(--ui-window-scale));
   --space-36: calc(36px * var(--ui-window-scale));
   --space-40: calc(40px * var(--ui-window-scale));
+  --device-pixel: 1px;
+  --toolbar-inset: var(--space-12);
+  --toolbar-gap: var(--space-8);
+  --toolbar-padding: var(--space-4);
+  --button-size: calc(var(--space-40) * var(--ui-menus-scale));
   --icon-size: calc(var(--space-18) * var(--ui-icons-scale));
   /* Leave room for all seven top controls across narrow windows. */
   --tool-button-size: min(
-    calc(var(--space-40) * var(--ui-menus-scale)),
-    max(0px, calc((100vw - 2 * var(--space-12) - 6 * var(--space-8)) / 7))
+    var(--button-size),
+    max(0px, calc((100vw - 2 * var(--toolbar-inset) - 6 * var(--toolbar-gap)) / 7))
   );
   --compact-button-size: calc(var(--space-24) * var(--ui-menus-scale));
   --control-radius: var(--space-12);
@@ -167,7 +172,7 @@
     calc(var(--space-26) * var(--ui-menus-scale)),
     calc(var(--layer-object-font-size) * 1.5 + var(--space-8))
   );
-  --button-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  --button-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
   --surface-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   --menu-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
   --z-canvas: 0;
@@ -176,6 +181,24 @@
   --z-modal-backdrop: 30;
   --z-settings-dialog: 40;
   --z-modal-popout: 50;
+}
+
+/* Snap final control measurements after user preferences. Keep fractional
+   layout as a fallback in browsers without CSS rounding. */
+@supports (width: round(1px, 1px)) {
+  :root {
+    --toolbar-inset: round(var(--space-12), var(--device-pixel));
+    --toolbar-gap: round(var(--space-8), var(--device-pixel));
+    --toolbar-padding: round(var(--space-4), var(--device-pixel));
+    --button-size: round(var(--space-40) * var(--ui-menus-scale), var(--device-pixel));
+    --compact-button-size: round(var(--space-24) * var(--ui-menus-scale), var(--device-pixel));
+    --icon-size: round(var(--space-18) * var(--ui-icons-scale), var(--device-pixel));
+    --row-action-icon-size: round(var(--space-16) * var(--ui-icons-scale), var(--device-pixel));
+    --control-radius: var(--toolbar-inset);
+    --menu-highlight-radius: round(var(--space-6), var(--device-pixel));
+    --menu-row-height: round(var(--space-36) * var(--ui-menus-scale), var(--device-pixel));
+    --menu-highlight-height: round(var(--space-32) * var(--ui-menus-scale), var(--device-pixel));
+  }
 }
 
 :root[data-bold-interface] {
@@ -220,7 +243,7 @@
   --grid-dot-minor: #444;
   --grid-dot-major: #777;
   --ui-modal-backdrop: rgba(0, 0, 0, 0.55);
-  --button-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  --button-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
   --surface-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
   --menu-shadow: 0 4px 12px rgba(0, 0, 0, 0.36), 0 1px 3px rgba(0, 0, 0, 0.24);
 }
@@ -262,7 +285,7 @@
   --grid-dot-major: #c9ae65;
   --ui-modal-backdrop: rgba(84, 48, 0, 0.22);
   --selection-color: #a34200;
-  --button-shadow: 0 1px 4px rgba(93, 55, 0, 0.12);
+  --button-shadow: 0 2px 6px rgba(93, 55, 0, 0.12);
   --surface-shadow: 0 2px 8px rgba(93, 55, 0, 0.14);
   --menu-shadow:
     0 4px 12px rgba(93, 55, 0, 0.16), 0 1px 3px rgba(93, 55, 0, 0.08);
@@ -305,7 +328,7 @@
   --grid-dot-major: #9ab58a;
   --ui-modal-backdrop: rgba(20, 58, 30, 0.22);
   --selection-color: #205a32;
-  --button-shadow: 0 1px 4px rgba(25, 66, 32, 0.12);
+  --button-shadow: 0 2px 6px rgba(25, 66, 32, 0.12);
   --surface-shadow: 0 2px 8px rgba(25, 66, 32, 0.14);
   --menu-shadow:
     0 4px 12px rgba(25, 66, 32, 0.16), 0 1px 3px rgba(25, 66, 32, 0.08);
@@ -348,7 +371,7 @@
   --grid-dot-major: #caa792;
   --ui-modal-backdrop: rgba(76, 37, 21, 0.22);
   --selection-color: #8a381a;
-  --button-shadow: 0 1px 4px rgba(84, 39, 18, 0.12);
+  --button-shadow: 0 2px 6px rgba(84, 39, 18, 0.12);
   --surface-shadow: 0 2px 8px rgba(84, 39, 18, 0.14);
   --menu-shadow:
     0 4px 12px rgba(84, 39, 18, 0.16), 0 1px 3px rgba(84, 39, 18, 0.08);
@@ -391,7 +414,7 @@
   --grid-dot-major: #bca1c8;
   --ui-modal-backdrop: rgba(57, 33, 73, 0.22);
   --selection-color: #5c347b;
-  --button-shadow: 0 1px 4px rgba(57, 33, 73, 0.12);
+  --button-shadow: 0 2px 6px rgba(57, 33, 73, 0.12);
   --surface-shadow: 0 2px 8px rgba(57, 33, 73, 0.14);
   --menu-shadow:
     0 4px 12px rgba(57, 33, 73, 0.16), 0 1px 3px rgba(57, 33, 73, 0.08);
@@ -434,7 +457,7 @@
   --grid-dot-major: #cba7a3;
   --ui-modal-backdrop: rgba(48, 32, 32, 0.22);
   --selection-color: #9e2415;
-  --button-shadow: 0 1px 4px rgba(75, 32, 32, 0.12);
+  --button-shadow: 0 2px 6px rgba(75, 32, 32, 0.12);
   --surface-shadow: 0 2px 8px rgba(75, 32, 32, 0.14);
   --menu-shadow:
     0 4px 12px rgba(75, 32, 32, 0.16), 0 1px 3px rgba(75, 32, 32, 0.08);
@@ -477,7 +500,7 @@
   --grid-dot-major: #91bfa0;
   --ui-modal-backdrop: rgba(18, 62, 53, 0.22);
   --selection-color: #15574b;
-  --button-shadow: 0 1px 4px rgba(18, 62, 53, 0.12);
+  --button-shadow: 0 2px 6px rgba(18, 62, 53, 0.12);
   --surface-shadow: 0 2px 8px rgba(18, 62, 53, 0.14);
   --menu-shadow:
     0 4px 12px rgba(18, 62, 53, 0.16), 0 1px 3px rgba(18, 62, 53, 0.08);
@@ -520,7 +543,7 @@
   --grid-dot-major: #c8a48d;
   --ui-modal-backdrop: rgba(48, 41, 35, 0.22);
   --selection-color: #a64608;
-  --button-shadow: 0 1px 4px rgba(72, 43, 25, 0.12);
+  --button-shadow: 0 2px 6px rgba(72, 43, 25, 0.12);
   --surface-shadow: 0 2px 8px rgba(72, 43, 25, 0.14);
   --menu-shadow:
     0 4px 12px rgba(72, 43, 25, 0.16), 0 1px 3px rgba(72, 43, 25, 0.08);
@@ -588,7 +611,7 @@
   );
   --ui-modal-backdrop: rgba(24, 28, 27, 0.22);
   --selection-color: var(--animal-accent);
-  --button-shadow: 0 1px 4px rgba(24, 28, 27, 0.12);
+  --button-shadow: 0 2px 6px rgba(24, 28, 27, 0.12);
   --surface-shadow: 0 2px 8px rgba(24, 28, 27, 0.14);
   --menu-shadow:
     0 4px 12px rgba(24, 28, 27, 0.16), 0 1px 3px rgba(24, 28, 27, 0.08);
@@ -812,7 +835,7 @@
   --grid-dot-major: color-mix(in srgb, var(--animal-dark-tint) 30%, #646464);
   --ui-modal-backdrop: rgba(0, 0, 0, 0.55);
   --selection-color: color-mix(in srgb, var(--animal-dark-tint) 65%, white);
-  --button-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  --button-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
   --surface-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
   --menu-shadow: 0 4px 12px rgba(0, 0, 0, 0.36), 0 1px 3px rgba(0, 0, 0, 0.24);
 }
@@ -923,18 +946,23 @@
   color: var(--ui-selected-text);
 }
 
-/* Shadow each outer surface once, leaving its nested controls unshadowed. */
+/* A faint one-device-pixel edge separates pale controls from the canvas
+   without adding a border to the layout or changing the hit area. */
+:root {
+  --surface-edge: inset 0 0 0 var(--device-pixel)
+    color-mix(in srgb, var(--ui-text) 6%, transparent);
+}
 .placeholder-button:not(.search-icon-button),
 .search-control,
 .selection-bar {
-  box-shadow: var(--button-shadow);
+  box-shadow: var(--surface-edge), var(--button-shadow);
 }
 
 .floating-menu,
 .settings-dialog,
 .delete-confirmation,
 .file-dialog {
-  box-shadow: var(--surface-shadow);
+  box-shadow: var(--surface-edge), var(--surface-shadow);
 }
 
 /* Tooltips use the top layer so they remain visible above menus and dialogs. */
@@ -1910,20 +1938,21 @@ textarea {
 .placeholder-buttons {
   position: fixed;
   z-index: var(--z-interface);
-  top: 50%;
-  left: var(--space-8);
+  inset-block: 0;
+  height: fit-content;
+  margin-block: auto;
+  left: calc(var(--toolbar-inset) - var(--toolbar-padding));
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--toolbar-gap);
   max-height: max(
     0px,
     calc(100dvh - 2 * (var(--tool-button-size) + var(--space-16)))
   );
-  padding: var(--space-4);
+  padding: var(--toolbar-padding);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  transform: translateY(-50%);
 }
 
 /* Buttons keep their normal size when the tool column needs to scroll. */
@@ -1953,6 +1982,15 @@ textarea {
   width: var(--display-icon-size);
   height: var(--display-icon-size);
   shape-rendering: geometricPrecision;
+}
+
+@supports (width: round(1px, 1px)) {
+  .ui-icon {
+    --display-icon-size: round(
+      var(--ui-icon-base-size) * var(--ui-window-scale) * var(--ui-icons-scale),
+      var(--device-pixel)
+    );
+  }
 }
 
 .placeholder-button > svg,
@@ -2005,30 +2043,31 @@ textarea {
 .top-controls {
   position: fixed;
   z-index: var(--z-interface);
-  top: var(--space-12);
-  left: var(--space-12);
+  top: var(--toolbar-inset);
+  left: var(--toolbar-inset);
   display: flex;
-  gap: var(--space-8);
+  gap: var(--toolbar-gap);
 }
 
 .top-right-controls {
   position: fixed;
   z-index: var(--z-interface);
-  top: var(--space-12);
-  right: var(--space-12);
+  top: var(--toolbar-inset);
+  right: var(--toolbar-inset);
   display: flex;
-  gap: var(--space-8);
+  gap: var(--toolbar-gap);
 }
 
 .right-controls {
   position: fixed;
   z-index: var(--z-interface);
-  top: 50%;
-  right: var(--space-12);
+  inset-block: 0;
+  height: fit-content;
+  margin-block: auto;
+  right: var(--toolbar-inset);
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-  transform: translateY(-50%);
+  gap: var(--toolbar-gap);
 }
 
 /* Bottom status sits over the canvas without an enclosing surface. */
@@ -2081,9 +2120,10 @@ textarea {
 }
 
 .canvas-zoom {
-  left: 50%;
+  inset-inline: 0;
+  width: fit-content;
+  margin-inline: auto;
   gap: var(--space-2);
-  transform: translateX(-50%);
 }
 
 .canvas-zoom-button {
@@ -2140,8 +2180,8 @@ textarea {
   .placeholder-buttons {
     top: calc(var(--space-12) + var(--tool-button-size) + var(--space-4));
     bottom: calc(var(--space-12) + var(--space-28));
+    height: auto;
     max-height: none;
-    transform: none;
   }
 }
 
@@ -2149,8 +2189,8 @@ textarea {
   .placeholder-buttons {
     top: calc(2 * var(--tool-button-size) + 2 * var(--space-12));
     bottom: calc(var(--space-12) + var(--space-28));
+    height: auto;
     max-height: none;
-    transform: none;
   }
 }
 
@@ -2193,7 +2233,7 @@ textarea {
   border: 0;
   border-radius: var(--control-radius);
   background: var(--ui-surface);
-  box-shadow: var(--menu-shadow);
+  box-shadow: var(--surface-edge), var(--menu-shadow);
   font: var(--font-compact);
 }
 
@@ -4102,7 +4142,7 @@ textarea {
     var(--custom-backdrop-color) 25%,
     transparent
   );
-  --button-shadow: 0 1px 4px
+  --button-shadow: 0 2px 6px
     color-mix(in srgb, var(--custom-shadow-color) 12%, transparent);
   --surface-shadow: 0 2px 8px
     color-mix(in srgb, var(--custom-shadow-color) 16%, transparent);

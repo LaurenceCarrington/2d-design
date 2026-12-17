@@ -1,7 +1,7 @@
 // Checks live UI sizing separately from the document camera.
 import { expect, test } from '@playwright/test';
 
-for (const deviceScaleFactor of [1, 2]) {
+for (const deviceScaleFactor of [1, 1.25, 1.5, 2]) {
   test.describe(`Window scaling at ${deviceScaleFactor}× pixel density`, () => {
     test.use({ deviceScaleFactor });
 
@@ -23,13 +23,29 @@ for (const deviceScaleFactor of [1, 2]) {
         [1000, 700, 1],
       ]) {
         await page.setViewportSize({ width, height });
-        await expect(shapes).toHaveCSS('width', `${40 * scale}px`);
         await expect(rectangle).toHaveCSS(
           'font-size',
           `${Number((12 * scale).toFixed(2))}px`,
         );
         const icon = shapes.locator('svg[viewBox]');
-        expect((await icon.boundingBox())!.width).toBeCloseTo(18 * scale, 1);
+        // Layout engines quantize CSS coordinates. Allow a small fraction of
+        // a physical pixel and either rounding direction at exact half pixels.
+        for (const [control, base] of [
+          [shapes, 40],
+          [icon, 18],
+        ] as const) {
+          const box = (await control.boundingBox())!;
+          const pixels = box.width * deviceScaleFactor;
+          expect(pixels).toBeCloseTo(Math.round(pixels), 1);
+          expect(
+            Math.abs(pixels - base * scale * deviceScaleFactor),
+          ).toBeLessThan(0.54);
+          expect(box.height).toBeCloseTo(box.width, 1);
+        }
+        await expect(page.locator('.placeholder-buttons')).toHaveCSS(
+          'transform',
+          'none',
+        );
         await expect(rectangle).toBeInViewport({ ratio: 1 });
         await expect(page.locator('.canvas-zoom-value')).toHaveText('100%');
       }
@@ -61,8 +77,27 @@ test('keeps saved size preferences when moving from a large window to a small on
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 720, height: 450 });
   await expect(shapes).toHaveCSS('width', '60px');
-  await expect(shapes.locator('svg')).toHaveCSS('width', '22.5px');
+  await expect(shapes.locator('svg')).toHaveCSS('width', '23px');
   await shapes.click();
   await expect(rectangle).toHaveCSS('font-size', '15px');
   await rectangle.click();
+});
+
+test('keeps the tool column scrollable below the top row in short windows', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 300 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Not now' }).click();
+  const file = page.getByRole('button', { name: 'File', exact: true });
+  const top = (await file.boundingBox())!;
+  for (const name of ['Delete', 'Select']) {
+    const tool = page.getByRole('button', { name, exact: true });
+    await tool.scrollIntoViewIfNeeded();
+    await expect(tool).toBeInViewport({ ratio: 1 });
+    expect((await tool.boundingBox())!.y).toBeGreaterThanOrEqual(
+      top.y + top.height,
+    );
+    await tool.click({ trial: true });
+  }
 });

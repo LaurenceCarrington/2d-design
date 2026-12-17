@@ -103,6 +103,17 @@ export function createInterfaceSettings(
   const listeners = new Set<() => void>();
   const root = document.documentElement;
 
+  /** One hardware pixel in CSS units. Re-arm when zoom or monitor density
+   * changes, even if the window keeps the same dimensions. */
+  function followPixelDensity(): void {
+    const density = window.devicePixelRatio || 1;
+    root.style.setProperty('--device-pixel', `${1 / density}px`);
+    window
+      .matchMedia(`(resolution: ${density}dppx)`)
+      .addEventListener('change', followPixelDensity, { once: true, signal });
+  }
+  followPixelDensity();
+
   /** Grow in 5% steps above a 1440 × 900 CSS pixel workspace. The shorter
    * available ratio limits growth on wide, shallow windows. */
   function fitWindow(): void {
