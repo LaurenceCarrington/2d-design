@@ -78,6 +78,9 @@
   --ui-font-weight: 300;
   --ui-label-weight: 400;
   --ui-title-weight: 500;
+  /* Scale layout and type at render time, independently of drawing zoom. */
+  --ui-window-scale: 1;
+  font-size: calc(100% * var(--ui-window-scale));
   --ui-text-scale: 1;
   --ui-icons-scale: 1;
   --ui-menus-scale: 1;
@@ -114,26 +117,26 @@
     var(--ui-font-family);
   --font-panel-title: var(--ui-title-weight) var(--type-popout-title) /
     var(--leading-body) var(--ui-font-family);
-  /* Spacing uses a two-pixel grid; sizes remain in screen pixels. */
-  --space-2: 2px;
-  --space-4: 4px;
-  --space-6: 6px;
-  --space-8: 8px;
-  --space-10: 10px;
-  --space-12: 12px;
-  --space-14: 14px;
-  --space-16: 16px;
-  --space-18: 18px;
-  --space-20: 20px;
-  --space-22: 22px;
-  --space-24: 24px;
-  --space-26: 26px;
-  --space-28: 28px;
-  --space-30: 30px;
-  --space-32: 32px;
-  --space-34: 34px;
-  --space-36: 36px;
-  --space-40: 40px;
+  /* Shared spacing follows the window, including menu and button sizes. */
+  --space-2: calc(2px * var(--ui-window-scale));
+  --space-4: calc(4px * var(--ui-window-scale));
+  --space-6: calc(6px * var(--ui-window-scale));
+  --space-8: calc(8px * var(--ui-window-scale));
+  --space-10: calc(10px * var(--ui-window-scale));
+  --space-12: calc(12px * var(--ui-window-scale));
+  --space-14: calc(14px * var(--ui-window-scale));
+  --space-16: calc(16px * var(--ui-window-scale));
+  --space-18: calc(18px * var(--ui-window-scale));
+  --space-20: calc(20px * var(--ui-window-scale));
+  --space-22: calc(22px * var(--ui-window-scale));
+  --space-24: calc(24px * var(--ui-window-scale));
+  --space-26: calc(26px * var(--ui-window-scale));
+  --space-28: calc(28px * var(--ui-window-scale));
+  --space-30: calc(30px * var(--ui-window-scale));
+  --space-32: calc(32px * var(--ui-window-scale));
+  --space-34: calc(34px * var(--ui-window-scale));
+  --space-36: calc(36px * var(--ui-window-scale));
+  --space-40: calc(40px * var(--ui-window-scale));
   --icon-size: calc(var(--space-18) * var(--ui-icons-scale));
   /* Leave room for all seven top controls across narrow windows. */
   --tool-button-size: min(
@@ -141,7 +144,7 @@
     max(0px, calc((100vw - 2 * var(--space-12) - 6 * var(--space-8)) / 7))
   );
   --compact-button-size: calc(var(--space-24) * var(--ui-menus-scale));
-  --control-radius: 12px;
+  --control-radius: var(--space-12);
   --menu-row-height: calc(var(--space-36) * var(--ui-menus-scale));
   --menu-row-gap: calc(var(--space-2) * var(--ui-menus-scale));
   --menu-padding: calc(var(--space-8) * var(--ui-menus-scale));
@@ -155,7 +158,7 @@
   --menu-bottom-padding: calc(
     var(--menu-padding) + var(--space-4) - var(--menu-highlight-inset)
   );
-  --menu-highlight-radius: 6px;
+  --menu-highlight-radius: var(--space-6);
   --row-action-icon-size: calc(var(--space-16) * var(--ui-icons-scale));
   --row-action-highlight-size: var(--compact-button-size);
   --row-action-width: calc(var(--space-26) * var(--ui-menus-scale));
@@ -939,12 +942,12 @@
   position: fixed;
   inset: auto;
   box-sizing: border-box;
-  max-width: min(240px, calc(100vw - 16px));
+  max-width: min(calc(240px * var(--ui-window-scale)), calc(100vw - var(--space-16)));
   margin: 0;
   padding: var(--space-6) var(--space-10);
   overflow: visible;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--space-6);
   background: var(--ui-tooltip-background);
   box-shadow: var(--menu-shadow);
   color: var(--ui-tooltip-text);
@@ -956,13 +959,13 @@
 .preview-3d-dialog {
   /* Keep a useful viewport beside the panels as the browser text size grows. */
   --preview-side-width: min(
-    max(252px, 15.75rem),
-    max(252px, 55%),
+    max(calc(252px * var(--ui-window-scale)), 15.75rem),
+    max(calc(252px * var(--ui-window-scale)), 55%),
     calc(100% - var(--space-12))
   );
   box-sizing: border-box;
-  width: min(1200px, calc(100vw - 32px));
-  height: min(800px, calc(100dvh - 32px));
+  width: min(calc(1200px * var(--ui-window-scale)), calc(100vw - var(--space-32)));
+  height: min(calc(800px * var(--ui-window-scale)), calc(100dvh - var(--space-32)));
   max-width: none;
   max-height: none;
   padding: 0;
@@ -1129,13 +1132,13 @@
 
 .preview-material-choices {
   display: grid;
-  grid-template-columns: repeat(3, 64px);
-  grid-auto-rows: 64px;
+  grid-template-columns: repeat(3, calc(64px * var(--ui-window-scale)));
+  grid-auto-rows: calc(64px * var(--ui-window-scale));
   justify-content: space-between;
   box-sizing: border-box;
   gap: var(--space-8);
   /* Two rows remain visible while additional materials scroll in place. */
-  max-height: 144px;
+  max-height: calc(144px * var(--ui-window-scale));
   overflow-y: auto;
   padding: var(--space-4);
   scrollbar-color: #bdbdbd transparent;
@@ -1144,7 +1147,7 @@
 
 @media (max-width: 300px) {
   .preview-material-choices {
-    grid-template-columns: repeat(2, 64px);
+    grid-template-columns: repeat(2, calc(64px * var(--ui-window-scale)));
   }
 }
 
@@ -1163,8 +1166,8 @@
 }
 
 .preview-material-swatch {
-  width: 64px;
-  height: 64px;
+  width: calc(64px * var(--ui-window-scale));
+  height: calc(64px * var(--ui-window-scale));
   flex: none;
   padding: 0;
   border: 0;
@@ -1176,8 +1179,8 @@
 /* Uploaded swatches expose a separate keyboard-accessible delete action. */
 .preview-custom-material {
   position: relative;
-  width: 64px;
-  height: 64px;
+  width: calc(64px * var(--ui-window-scale));
+  height: calc(64px * var(--ui-window-scale));
 }
 
 .preview-material-delete {
@@ -1186,8 +1189,8 @@
   right: 0;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: var(--space-24);
+  height: var(--space-24);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -1223,7 +1226,7 @@
     #d7d7d7 0 75%,
     transparent 0
   );
-  background-size: 12px 12px;
+  background-size: var(--space-12) var(--space-12);
 }
 
 /* The canvas is decorative; the button supplies its accessible material name. */
@@ -1314,7 +1317,7 @@
   -webkit-appearance: none;
   width: var(--space-12);
   height: var(--space-12);
-  margin-top: -4px;
+  margin-top: calc(-4px * var(--ui-window-scale));
   border: 0;
   border-radius: 50%;
   background: var(--ui-text);
@@ -1519,9 +1522,9 @@ textarea {
 .canvas-text-input {
   display: block;
   box-sizing: border-box;
-  min-width: 120px;
-  max-width: max(120px, calc(100vw - 24px));
-  max-height: max(60px, calc(100vh - 24px));
+  min-width: calc(120px * var(--ui-window-scale));
+  max-width: max(calc(120px * var(--ui-window-scale)), calc(100vw - var(--space-24)));
+  max-height: max(calc(60px * var(--ui-window-scale)), calc(100vh - var(--space-24)));
   padding: 0;
   border: 0;
   outline: 0;
@@ -1563,9 +1566,9 @@ textarea {
   z-index: var(--z-interface);
   box-sizing: border-box;
   width: max-content;
-  min-width: min(var(--menu-highlight-height), max(0px, calc(100vw - 16px)));
-  max-width: max(0px, calc(100vw - 16px));
-  height: min(var(--menu-highlight-height), max(0px, calc(100vh - 16px)));
+  min-width: min(var(--menu-highlight-height), max(0px, calc(100vw - var(--space-16))));
+  max-width: max(0px, calc(100vw - var(--space-16)));
+  height: min(var(--menu-highlight-height), max(0px, calc(100vh - var(--space-16))));
   padding: calc(var(--space-4) * var(--ui-menus-scale));
   border: 0;
   border-radius: var(--control-radius);
@@ -1597,8 +1600,8 @@ textarea {
   pointer-events: none;
 }
 .selection-bar-font {
-  flex: 0 1 160px;
-  width: 160px;
+  flex: 0 1 calc(160px * var(--ui-window-scale));
+  width: calc(160px * var(--ui-window-scale));
   min-width: 0;
 }
 .selection-bar-font[hidden] {
@@ -1608,7 +1611,7 @@ textarea {
   display: block;
   min-height: var(--compact-button-size);
   height: var(--compact-button-size);
-  padding: 0 28px 0 var(--field-text-inset);
+  padding: 0 var(--space-28) 0 var(--field-text-inset);
   border-radius: calc(var(--control-radius) - var(--space-4));
   overflow: hidden;
   font: var(--font-compact);
@@ -1617,7 +1620,7 @@ textarea {
 }
 .selection-bar-size {
   display: flex;
-  flex: 0 0 60px;
+  flex: 0 0 calc(60px * var(--ui-window-scale));
   align-items: center;
   box-sizing: border-box;
   height: var(--compact-button-size);
@@ -1658,7 +1661,7 @@ textarea {
   left: 0;
   box-sizing: border-box;
   width: max-content;
-  max-width: min(300px, calc(100vw - 16px));
+  max-width: min(calc(300px * var(--ui-window-scale)), calc(100vw - var(--space-16)));
   padding: var(--space-8);
   border-radius: var(--control-radius);
   background: var(--ui-surface);
@@ -1674,7 +1677,7 @@ textarea {
   position: absolute;
   top: calc(100% + var(--space-4));
   right: 0;
-  max-width: min(240px, calc(100vw - 16px));
+  max-width: min(calc(240px * var(--ui-window-scale)), calc(100vw - var(--space-16)));
   padding: var(--space-8) var(--space-12);
   border-radius: var(--control-radius);
   background: var(--ui-surface);
@@ -1726,7 +1729,7 @@ textarea {
   align-items: center;
   gap: var(--space-4);
   min-width: 0;
-  max-width: max(0px, calc(100vw - 52px));
+  max-width: max(0px, calc(100vw - calc(52px * var(--ui-window-scale))));
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -1944,8 +1947,12 @@ textarea {
 
 /* Interface icons share one screen-space size, independent of artwork. */
 .ui-icon {
-  width: calc(var(--ui-icon-base-size) * var(--ui-icons-scale));
-  height: calc(var(--ui-icon-base-size) * var(--ui-icons-scale));
+  --display-icon-size: calc(
+    var(--ui-icon-base-size) * var(--ui-window-scale) * var(--ui-icons-scale)
+  );
+  width: var(--display-icon-size);
+  height: var(--display-icon-size);
+  shape-rendering: geometricPrecision;
 }
 
 .placeholder-button > svg,
@@ -2039,7 +2046,7 @@ textarea {
 
 .canvas-tool-status {
   left: var(--space-12);
-  max-width: max(0px, calc(50vw - 80px));
+  max-width: max(0px, calc(50vw - calc(80px * var(--ui-window-scale))));
   gap: var(--space-8);
   overflow: hidden;
   white-space: nowrap;
@@ -2094,18 +2101,18 @@ textarea {
 /* Expand hit areas into the surrounding space without shifting the text. */
 .canvas-zoom-button::before {
   position: absolute;
-  inset: calc(-7px * var(--ui-menus-scale)) 0;
+  inset: calc(-7px * var(--ui-window-scale) * var(--ui-menus-scale)) 0;
   content: '';
 }
 
 .canvas-zoom-button:first-child::before {
-  right: -2px;
-  left: -14px;
+  right: calc(-2px * var(--ui-window-scale));
+  left: calc(-14px * var(--ui-window-scale));
 }
 
 .canvas-zoom-button:last-child::before {
-  right: -14px;
-  left: -2px;
+  right: calc(-14px * var(--ui-window-scale));
+  left: calc(-2px * var(--ui-window-scale));
 }
 
 .canvas-zoom-button:hover:not(:disabled) {
@@ -2152,14 +2159,14 @@ textarea {
     display: none;
   }
   .canvas-tool-status {
-    max-width: max(0px, calc(50vw - 65px));
+    max-width: max(0px, calc(50vw - calc(65px * var(--ui-window-scale))));
   }
 }
 
 .right-menu-control .floating-menu {
   /* Reserve space for the button, its gap, and both 12px edge margins. */
   width: min(
-    calc(280px * var(--ui-menus-scale)),
+    calc(280px * var(--ui-window-scale) * var(--ui-menus-scale)),
     max(
       0px,
       calc(
@@ -2175,7 +2182,7 @@ textarea {
   inset: auto;
   box-sizing: border-box;
   width: min(
-    calc(max(144px, 9rem) * var(--ui-menus-scale)),
+    calc(max(calc(144px * var(--ui-window-scale)), 9rem) * var(--ui-menus-scale)),
     calc(100vw - 2 * var(--space-12))
   );
   max-width: calc(100vw - 2 * var(--space-12));
@@ -2204,14 +2211,14 @@ textarea {
 /* Tool popouts share enough width for the longer arc names. */
 .tool-popout {
   width: min(
-    calc(max(168px, 10.5rem) * var(--ui-menus-scale)),
+    calc(max(calc(168px * var(--ui-window-scale)), 10.5rem) * var(--ui-menus-scale)),
     calc(100vw - 2 * var(--space-12))
   );
 }
 
 /* Keep long layer lists usable without extending beyond the viewport. */
 .layers-menu {
-  max-height: calc(100vh - 24px);
+  max-height: calc(100vh - var(--space-24));
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -2240,7 +2247,7 @@ textarea {
 
 .search-control[data-search-open] {
   width: min(
-    240px,
+    calc(240px * var(--ui-window-scale)),
     max(
       var(--tool-button-size),
       calc(
@@ -2360,7 +2367,7 @@ textarea {
   min-height: var(--menu-row-height);
   padding: var(--space-4) var(--space-12);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--space-8);
   background: transparent;
   color: var(--ui-text);
   font: inherit;
@@ -2473,7 +2480,7 @@ textarea {
   box-sizing: border-box;
   min-height: var(--menu-row-height);
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--space-6);
   color: var(--ui-text);
   font: inherit;
 }
@@ -2651,12 +2658,12 @@ textarea {
   position: absolute;
   z-index: 1;
   top: 50%;
-  width: 24px;
-  height: 24px;
+  width: var(--space-24);
+  height: var(--space-24);
   transform: translateY(-50%);
 }
-.layer-action.object-order-action[data-direction='up'] { right: 26px; }
-.layer-action.object-order-action[data-direction='down'] { right: 2px; }
+.layer-action.object-order-action[data-direction='up'] { right: var(--space-26); }
+.layer-action.object-order-action[data-direction='down'] { right: var(--space-2); }
 .object-order-action:disabled, .layer-order-action:disabled { opacity: 0.35; cursor: default; }
 .layer-object-row[data-selected='true'] .object-order-action { color: var(--ui-selected-text); }
 .layer-object-row[data-selected='true'] .object-order-action:not(:disabled):hover::before { background: var(--ui-selected-hover); }
@@ -2671,7 +2678,7 @@ textarea {
   box-sizing: border-box;
   width: 100%;
   min-height: var(--layer-object-row-height);
-  padding: 0 52px 0 var(--space-6);
+  padding: 0 calc(52px * var(--ui-window-scale)) 0 var(--space-6);
   overflow: hidden;
   border: 0;
   border-radius: var(--control-radius);
@@ -2801,7 +2808,7 @@ textarea {
 /* Compact modal confirmation shared by every delete button. */
 .delete-confirmation {
   box-sizing: border-box;
-  width: min(320px, calc(100vw - 32px));
+  width: min(calc(320px * var(--ui-window-scale)), calc(100vw - var(--space-32)));
   padding: var(--space-16);
   border: 0;
   border-radius: var(--control-radius);
@@ -2832,7 +2839,7 @@ textarea {
 }
 
 .delete-confirmation-actions button {
-  min-width: calc(72px * var(--ui-menus-scale));
+  min-width: calc(72px * var(--ui-window-scale) * var(--ui-menus-scale));
   min-height: var(--menu-highlight-height);
   padding: var(--space-8) var(--space-12);
   border: 0;
@@ -2868,7 +2875,7 @@ textarea {
   right: var(--space-12);
   bottom: var(--space-12);
   box-sizing: border-box;
-  width: min(360px, calc(100vw - 24px));
+  width: min(calc(360px * var(--ui-window-scale)), calc(100vw - var(--space-24)));
   max-height: calc(100dvh - 2 * var(--space-12));
   overflow-y: auto;
   padding: var(--space-24);
@@ -2915,14 +2922,14 @@ textarea {
 .grid-setting-field.recovery-usage { display: grid; gap: var(--space-8); }
 .recovery-usage-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-8); font: var(--font-label); }
 .recovery-usage-top span:last-child { color: var(--ui-muted); font: var(--font-value); }
-.recovery-usage-track { height: 4px; overflow: hidden; border-radius: var(--control-radius); background: var(--ui-field-border); }
+.recovery-usage-track { height: var(--space-4); overflow: hidden; border-radius: var(--control-radius); background: var(--ui-field-border); }
 .recovery-usage-track[hidden] { display: none; }
 .recovery-usage-fill { height: 100%; border-radius: inherit; background: var(--ui-text); }
 .recovery-usage p, .recovery-history > p { margin: 0; color: var(--ui-muted); font: var(--font-compact); }
 .recovery-history h3 { margin: var(--space-8) 0 var(--space-4); font: var(--font-panel-title); }
-.recovery-history-list { display: grid; gap: var(--space-8); max-height: 280px; overflow-y: auto; margin-top: var(--space-8); }
+.recovery-history-list { display: grid; gap: var(--space-8); max-height: calc(280px * var(--ui-window-scale)); overflow-y: auto; margin-top: var(--space-8); }
 .recovery-history-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); padding: var(--space-12); border-radius: var(--control-radius); background: var(--ui-settings-row); }
-.recovery-history-info { flex: 1 1 160px; min-width: 0; display: grid; gap: var(--space-4); overflow-wrap: anywhere; }
+.recovery-history-info { flex: 1 1 calc(160px * var(--ui-window-scale)); min-width: 0; display: grid; gap: var(--space-4); overflow-wrap: anywhere; }
 .recovery-history-info time, .recovery-history-count { color: var(--ui-muted); font: var(--font-compact); }
 .recovery-history-item button { min-height: var(--space-32); padding: var(--space-6) var(--space-12); border: 0; border-radius: var(--control-radius); background: var(--ui-control-surface); color: var(--ui-text); font: inherit; cursor: pointer; }
 .recovery-history-item button:hover { background: var(--ui-pressed); }
@@ -2931,8 +2938,8 @@ textarea {
 /* Export settings use the same compact light surfaces as the editor. */
 .file-dialog {
   box-sizing: border-box;
-  width: min(360px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
+  width: min(calc(360px * var(--ui-window-scale)), calc(100vw - var(--space-32)));
+  max-height: calc(100dvh - var(--space-32));
   overflow: auto;
   padding: var(--space-16);
   border: 0;
@@ -2958,7 +2965,7 @@ textarea {
 
 /* Fit the nine colour swatches, while retaining room around smaller viewports. */
 .layer-properties-dialog {
-  width: min(320px, calc(100vw - 32px));
+  width: min(calc(320px * var(--ui-window-scale)), calc(100vw - var(--space-32)));
 }
 
 .layer-properties-dialog h2 {
@@ -3096,7 +3103,7 @@ textarea {
   padding: 0;
   place-items: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--space-6);
   background: transparent;
   color: var(--ui-muted);
   cursor: pointer;
@@ -3113,9 +3120,9 @@ textarea {
   top: calc(100% + var(--space-6));
   right: 0;
   box-sizing: border-box;
-  width: min(280px, calc(100vw - 64px));
+  width: min(calc(280px * var(--ui-window-scale)), calc(100vw - calc(64px * var(--ui-window-scale))));
   padding: var(--space-10);
-  border-radius: 8px;
+  border-radius: var(--space-8);
   background: var(--ui-tooltip-background);
   box-shadow: var(--menu-shadow);
   color: var(--ui-tooltip-text);
@@ -3129,7 +3136,7 @@ textarea {
   right: 0;
   bottom: 100%;
   left: 0;
-  height: 6px;
+  height: var(--space-6);
   content: '';
 }
 .export-info:hover .export-info-tooltip,
@@ -3191,7 +3198,7 @@ textarea {
   gap: var(--space-8);
 }
 .export-actions button {
-  min-width: calc(72px * var(--ui-menus-scale));
+  min-width: calc(72px * var(--ui-window-scale) * var(--ui-menus-scale));
   min-height: var(--menu-highlight-height);
   padding: var(--space-8) var(--space-12);
   border: 0;
@@ -3279,12 +3286,12 @@ textarea {
   font: var(--font-body);
 }
 
-/* Keep the viewport-sized modal at least 16px from each edge. */
+/* Keep a minimum inset around the viewport-sized modal. */
 .settings-dialog {
   z-index: var(--z-settings-dialog);
   box-sizing: border-box;
-  width: min(75vw, max(0px, calc(100vw - 32px)));
-  height: min(75dvh, max(0px, calc(100dvh - 32px)));
+  width: min(75vw, max(0px, calc(100vw - var(--space-32))));
+  height: min(75dvh, max(0px, calc(100dvh - var(--space-32))));
   max-width: none;
   max-height: none;
   padding: 0;
@@ -3307,7 +3314,7 @@ textarea {
 }
 
 .settings-navigation {
-  flex: 0 0 min(224px, 32%);
+  flex: 0 0 min(calc(224px * var(--ui-window-scale)), 32%);
   box-sizing: border-box;
   min-height: 0;
   overflow: auto;
@@ -3369,7 +3376,7 @@ textarea {
 /* Give the navigation and form enough width when text grows in a narrow window. */
 @media (max-width: 600px) {
   .settings-dialog {
-    width: calc(100vw - 32px);
+    width: calc(100vw - var(--space-32));
   }
   .settings-dialog[open] {
     flex-direction: column;
@@ -3484,7 +3491,7 @@ textarea {
 }
 
 .settings-row-copy {
-  flex: 1 1 200px;
+  flex: 1 1 calc(200px * var(--ui-window-scale));
   min-width: 0;
 }
 
@@ -3535,8 +3542,8 @@ textarea {
   position: relative;
   display: block;
   box-sizing: border-box;
-  width: 90px;
-  height: 68px;
+  width: calc(90px * var(--ui-window-scale));
+  height: calc(68px * var(--ui-window-scale));
   overflow: hidden;
   border: 1px solid #dedede;
   border-radius: var(--control-radius);
@@ -3551,11 +3558,11 @@ textarea {
 }
 .theme-preview-window {
   position: absolute;
-  inset: 7px;
+  inset: calc(7px * var(--ui-window-scale));
   display: flex;
   overflow: hidden;
   border: 1px solid #ddd;
-  border-radius: 5px;
+  border-radius: calc(5px * var(--ui-window-scale));
   background: #fff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
 }
@@ -3582,8 +3589,8 @@ textarea {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 3px;
-  padding: 5px;
+  gap: calc(3px * var(--ui-window-scale));
+  padding: calc(5px * var(--ui-window-scale));
 }
 .theme-preview-line,
 .theme-preview-accent {
@@ -3605,10 +3612,10 @@ textarea {
 }
 .theme-preview-field {
   display: block;
-  height: 5px;
+  height: calc(5px * var(--ui-window-scale));
   margin-top: auto;
   border: 1px solid #e5e5e5;
-  border-radius: 4px;
+  border-radius: var(--space-4);
 }
 .theme-preview-window.is-dark .theme-preview-field {
   border-color: #666;
@@ -3616,8 +3623,8 @@ textarea {
 
 .grid-setting-field .editor-dropdown,
 .grid-setting-field input[type='number'] {
-  flex: 0 1 160px;
-  min-width: min(100%, 120px);
+  flex: 0 1 calc(160px * var(--ui-window-scale));
+  min-width: min(100%, calc(120px * var(--ui-window-scale)));
 }
 
 .grid-setting-field .editor-dropdown-button,
@@ -3655,8 +3662,8 @@ textarea {
   appearance: none;
   position: relative;
   flex: none;
-  width: 40px;
-  height: 24px;
+  width: var(--space-40);
+  height: var(--space-24);
   margin: 0;
   border: 0;
   border-radius: 999px;
@@ -3666,10 +3673,10 @@ textarea {
 
 .grid-snap-toggle::before {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
+  top: calc(3px * var(--ui-window-scale));
+  left: calc(3px * var(--ui-window-scale));
+  width: var(--space-18);
+  height: var(--space-18);
   border-radius: 50%;
   background: var(--ui-surface);
   box-shadow: var(--button-shadow);
@@ -3681,7 +3688,7 @@ textarea {
 }
 
 .grid-snap-toggle:checked::before {
-  left: 19px;
+  left: calc(19px * var(--ui-window-scale));
   background: var(--ui-selected-text);
 }
 
@@ -3696,7 +3703,7 @@ textarea {
   padding: 0;
   place-items: center;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--space-8);
   background: transparent;
   color: var(--ui-text);
   cursor: pointer;
@@ -3787,7 +3794,7 @@ textarea {
   height: var(--menu-highlight-height);
   min-height: max(
     var(--menu-highlight-height),
-    calc(var(--type-detail) * 1.5 + 4px)
+    calc(var(--type-detail) * 1.5 + var(--space-4))
   );
   border-radius: var(--control-radius);
   background: var(--ui-surface);
@@ -3832,7 +3839,7 @@ textarea {
 }
 .property-steppers button {
   display: grid;
-  width: 16px;
+  width: var(--space-16);
   height: var(--space-12);
   padding: 0;
   place-items: center;
@@ -3957,7 +3964,7 @@ textarea {
   justify-content: center;
   flex-wrap: wrap;
   gap: var(--space-12);
-  width: min(318px, calc(100vw - 2 * var(--space-12)));
+  width: min(calc(318px * var(--ui-window-scale)), calc(100vw - 2 * var(--space-12)));
   padding: var(--space-12);
 }
 .more-themes-menu button {
@@ -4154,8 +4161,8 @@ textarea {
 .custom-theme-create {
   display: grid;
   flex: none;
-  width: 90px;
-  height: 68px;
+  width: calc(90px * var(--ui-window-scale));
+  height: calc(68px * var(--ui-window-scale));
   padding: 0;
   place-items: center;
   border: 1px solid var(--ui-field-border);
@@ -4184,7 +4191,7 @@ textarea {
   display: grid;
   align-content: start;
   justify-items: center;
-  width: 90px;
+  width: calc(90px * var(--ui-window-scale));
   min-width: 0;
   gap: var(--space-4);
 }
@@ -4295,7 +4302,7 @@ textarea {
 }
 .custom-theme-colours {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(190px * var(--ui-window-scale))), 1fr));
   gap: var(--space-12);
 }
 .custom-colour-field {
@@ -4357,7 +4364,7 @@ textarea {
   width: 75vw;
   height: auto;
   max-width: none;
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100dvh - var(--space-32));
   padding: 0;
 }
 .trace-dialog[open] {
@@ -4454,7 +4461,7 @@ textarea {
   flex-wrap: nowrap;
 }
 .trace-toggle .preview-material-tab {
-  min-width: 55px;
+  min-width: calc(55px * var(--ui-window-scale));
 }
 .trace-toggle .preview-material-tab[aria-pressed='true'] {
   background: var(--ui-selected);
@@ -4465,7 +4472,7 @@ textarea {
   box-sizing: border-box;
   display: flex;
   width: 100%;
-  height: 230px;
+  height: calc(230px * var(--ui-window-scale));
   align-items: center;
   justify-content: center;
   overflow: hidden;
@@ -4479,8 +4486,8 @@ textarea {
   color: #303030;
 }
 .trace-source [data-empty] svg {
-  width: 32px;
-  height: 32px;
+  width: var(--space-32);
+  height: var(--space-32);
 }
 .trace-source:hover {
   border-color: var(--ui-text);
@@ -4502,8 +4509,8 @@ textarea {
   color: #555;
 }
 .trace-output [data-output-empty] svg {
-  width: 32px;
-  height: 32px;
+  width: var(--space-32);
+  height: var(--space-32);
 }
 .trace-footer p {
   margin: var(--space-8) 0 0;
@@ -4536,7 +4543,7 @@ textarea {
   position: relative;
 }
 .trace-scale-input input {
-  padding-right: 58px;
+  padding-right: calc(58px * var(--ui-window-scale));
   appearance: textfield;
   -moz-appearance: textfield;
 }
@@ -4613,7 +4620,7 @@ textarea {
     gap: var(--space-24);
   }
   .trace-preview {
-    height: 180px;
+    height: calc(180px * var(--ui-window-scale));
   }
   .trace-footer {
     flex-wrap: wrap;
@@ -4634,9 +4641,9 @@ textarea {
   position: fixed;
   z-index: var(--z-interface);
   box-sizing: border-box;
-  --fill-panel-width: min(270px, calc(100vw - 16px));
+  --fill-panel-width: min(calc(270px * var(--ui-window-scale)), calc(100vw - var(--space-16)));
   width: var(--fill-panel-width);
-  max-height: calc(100dvh - 16px);
+  max-height: calc(100dvh - var(--space-16));
   overflow-y: auto;
   border-radius: var(--control-radius);
   background: var(--ui-surface);
@@ -4666,12 +4673,12 @@ textarea {
 .fill-colour-close {
   display: grid;
   margin-left: auto;
-  width: 28px;
-  height: 28px;
+  width: var(--space-28);
+  height: var(--space-28);
   padding: 0;
   place-items: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--space-6);
   background: transparent;
   color: var(--ui-muted);
   cursor: pointer;
@@ -4682,7 +4689,7 @@ textarea {
   cursor: crosshair;
   touch-action: none;
   position: relative;
-  width: min(170px, 100%);
+  width: min(calc(170px * var(--ui-window-scale)), 100%);
   aspect-ratio: 1;
   margin: 0 auto var(--space-16);
   border-radius: 50%;
@@ -4693,9 +4700,9 @@ textarea {
   position: absolute;
   top: 26%;
   left: 68%;
-  width: 16px;
-  height: 16px;
-  border: 3px solid white;
+  width: var(--space-16);
+  height: var(--space-16);
+  border: calc(3px * var(--ui-window-scale)) solid white;
   border-radius: 50%;
   background: #f97316;
   box-shadow: 0 1px 4px #0004;
@@ -4705,7 +4712,7 @@ textarea {
 .fill-colour-wheel:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 3px; }
 .fill-colour-sliders { display: grid; gap: var(--space-12); }
 .fill-colour-hex { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding-top: var(--space-14); color: var(--ui-muted); }
-.fill-colour-hex input { width: 100px; box-sizing: border-box; border: 0; padding: var(--space-6) var(--space-12); border-radius: 8px; background: var(--ui-control-surface); color: var(--ui-text); font: var(--font-value); }
+.fill-colour-hex input { width: calc(100px * var(--ui-window-scale)); box-sizing: border-box; border: 0; padding: var(--space-6) var(--space-12); border-radius: var(--space-8); background: var(--ui-control-surface); color: var(--ui-text); font: var(--font-value); }
 
 /* Image appearance controls use the same slider treatment as material settings. */
 .image-properties {
@@ -4740,14 +4747,14 @@ textarea {
 }
 
 /* Compact line-style controls use the selection bar's shared input treatment. */
-.selection-bar-stroke-width { flex-basis: 72px; }
-.selection-bar-stroke-style { flex: 0 1 104px; width: 104px; min-width: 0; }
+.selection-bar-stroke-width { flex-basis: calc(72px * var(--ui-window-scale)); }
+.selection-bar-stroke-style { flex: 0 1 calc(104px * var(--ui-window-scale)); width: calc(104px * var(--ui-window-scale)); min-width: 0; }
 .selection-bar-stroke-style[hidden] { display: none; }
 .selection-bar-stroke-style .editor-dropdown-button {
   display: block;
   min-height: var(--compact-button-size);
   height: var(--compact-button-size);
-  padding: 0 28px 0 var(--field-text-inset);
+  padding: 0 var(--space-28) 0 var(--field-text-inset);
   border-radius: calc(var(--control-radius) - var(--space-4));
   overflow: hidden;
   font: var(--font-compact);
@@ -4836,7 +4843,7 @@ textarea {
 }
 :is(.fill-pattern-content, .fill-gradient-content) :is(input, select, .pattern-colour-swatch, .gradient-colour-swatch) {
   box-sizing: border-box;
-  width: 110px;
+  width: calc(110px * var(--ui-window-scale));
   min-width: 0;
   padding: var(--space-6);
   border: 1px solid var(--ui-field-border);
@@ -4845,14 +4852,14 @@ textarea {
   background: var(--ui-control-surface);
   font: var(--font-value);
 }
-:is(.fill-pattern-content, .fill-gradient-content) select { width: min(150px, 65%); }
+:is(.fill-pattern-content, .fill-gradient-content) select { width: min(calc(150px * var(--ui-window-scale)), 65%); }
 :is(.fill-pattern-content, .fill-gradient-content) :is(.pattern-colour-swatch, .gradient-colour-swatch) {
-  height: 30px;
+  height: var(--space-30);
   padding: 0;
   cursor: pointer;
 }
 .fill-colour-picker {
-  width: min(254px, calc(100vw - 2 * var(--space-12)));
+  width: min(calc(254px * var(--ui-window-scale)), calc(100vw - 2 * var(--space-12)));
   padding: 0;
   color: var(--ui-text);
   font: var(--font-body);
@@ -4900,7 +4907,7 @@ textarea {
 
 .help-dialog figure svg {
   display: block;
-  width: min(100%, 440px);
+  width: min(100%, calc(440px * var(--ui-window-scale)));
   margin: 0 auto var(--space-8);
   fill: none;
   stroke: currentColor;
@@ -5019,7 +5026,7 @@ textarea {
 
 .help-example {
   float: right;
-  width: min(26%, 120px);
+  width: min(26%, calc(120px * var(--ui-window-scale)));
   margin: 0 0 var(--space-8) var(--space-12);
   padding: var(--space-4);
   border-radius: var(--control-radius);
@@ -5050,7 +5057,7 @@ textarea {
 .help-samples {
   clear: both;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 88px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(88px * var(--ui-window-scale))), 1fr));
   gap: var(--space-8);
   margin-top: var(--space-12);
   font: var(--font-compact);
@@ -5061,15 +5068,15 @@ textarea {
   display: block;
   width: 100%;
   margin-bottom: var(--space-4);
-  border-radius: 6px;
+  border-radius: var(--space-6);
   background: var(--ui-settings-row);
 }
 
 .help-dialog .help-tip {
   box-sizing: border-box;
   padding: var(--space-12);
-  border-left: 3px solid var(--selection-color);
-  border-radius: 4px;
+  border-left: calc(3px * var(--ui-window-scale)) solid var(--selection-color);
+  border-radius: var(--space-4);
   background: var(--ui-settings-row);
 }
 
@@ -5113,7 +5120,7 @@ textarea {
 
 @media (max-height: 480px) {
   .help-dialog {
-    height: calc(100dvh - 32px);
+    height: calc(100dvh - var(--space-32));
   }
 
   .help-dialog .settings-title {
@@ -5144,7 +5151,7 @@ textarea {
 .floating-menu.generator-menu {
   max-height: calc(100dvh - var(--tool-button-size) - 3 * var(--space-12) - var(--space-8));
   overscroll-behavior: contain;
-  width: min(calc(288px * var(--ui-menus-scale)), calc(100vw - 24px));
+  width: min(calc(288px * var(--ui-window-scale) * var(--ui-menus-scale)), calc(100vw - var(--space-24)));
 }
 .generator-menu .menu-heading {
   padding: var(--space-12) var(--space-12) var(--space-4);
@@ -5169,7 +5176,7 @@ textarea {
 
 /* The default generator examples use millimetre view boxes with screen-size strokes. */
 .help-dialog figure .help-generator {
-  height: clamp(145px, 24dvh, 220px);
+  height: clamp(calc(145px * var(--ui-window-scale)), 24dvh, calc(220px * var(--ui-window-scale)));
 }
 
 .help-generator :is(path, circle) {
@@ -5200,7 +5207,7 @@ textarea {
   font: inherit;
   text-align: left;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: calc(3px * var(--ui-window-scale));
   cursor: pointer;
 }
 

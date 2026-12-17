@@ -248,7 +248,22 @@ export async function createPreviewViewport(
     }
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.8;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    /** Moving between monitors can change density without resizing the canvas.
+     * Keep the existing 2× limit on GPU memory use. */
+    function followDisplay(): void {
+      if (!renderer || disposed) return;
+      const density = window.devicePixelRatio || 1;
+      renderer.setPixelRatio(Math.min(density, 2));
+      window.matchMedia(`(resolution: ${density}dppx)`).addEventListener(
+        'change',
+        () => {
+          followDisplay();
+          render();
+        },
+        { once: true, signal: navigationEvents.signal },
+      );
+    }
+    followDisplay();
     renderer.domElement.className = 'preview-3d-canvas';
     renderer.domElement.tabIndex = 0;
     renderer.domElement.setAttribute(

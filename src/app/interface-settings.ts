@@ -103,6 +103,18 @@ export function createInterfaceSettings(
   const listeners = new Set<() => void>();
   const root = document.documentElement;
 
+  /** Grow in 5% steps above a 1440 × 900 CSS pixel workspace. The shorter
+   * available ratio limits growth on wide, shallow windows. */
+  function fitWindow(): void {
+    const room = Math.min(window.innerWidth / 1440, window.innerHeight / 900);
+    // Give three quarters of the extra room to UI growth, capped at 200%.
+    const growth = Math.max(0, Math.min(1, (room - 1) * 0.75));
+    const scale = 1 + Math.round(growth * 20) / 20;
+    root.style.setProperty('--ui-window-scale', String(scale));
+  }
+  fitWindow();
+  window.addEventListener('resize', fitWindow, { signal });
+
   /** Publishes scale and typography in the shared interface tokens. */
   function apply(): void {
     for (const target of targets)

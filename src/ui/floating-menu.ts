@@ -24,13 +24,10 @@ export function createMenuHeading(label: string): HTMLHeadingElement {
   return heading;
 }
 
-/** Reads a shared spacing token as screen pixels for top-layer positioning. */
-export function uiSpacing(size: 8 | 12): number {
-  return Number.parseFloat(
-    getComputedStyle(document.documentElement).getPropertyValue(
-      `--space-${size}`,
-    ),
-  );
+/** Converts a base UI dimension to CSS pixels for top-layer positioning. */
+export function uiSpacing(size: number): number {
+  const style = getComputedStyle(document.documentElement);
+  return size * (Number(style.getPropertyValue('--ui-window-scale')) || 1);
 }
 
 /** Connects a menu to its trigger and returns a function that closes it. */

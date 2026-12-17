@@ -331,14 +331,13 @@ function createLayersContents(
         const menuScale =
           Number.parseFloat(style.getPropertyValue('--ui-menus-scale')) || 1;
         // Match the CSS row's minimum and text-scaled height when virtualizing.
+        const scale = Number(style.getPropertyValue('--ui-window-scale')) || 1;
         virtualRowHeight =
           Math.max(
-            (Number.parseFloat(style.getPropertyValue('--space-26')) || 26) *
-              menuScale,
-            Number.parseFloat(style.fontSize) * 1.5 +
-              (Number.parseFloat(style.getPropertyValue('--space-8')) || 8),
+            26 * scale * menuScale,
+            Number.parseFloat(style.fontSize) * 1.5 + 8 * scale,
           ) +
-          2 * menuScale;
+          2 * scale * menuScale;
         virtualPaddingTop = Number.parseFloat(style.paddingTop) || 0;
       }
       if (
@@ -1005,6 +1004,7 @@ function createLayersContents(
       views.forEach((view) => view.refresh());
     });
   }
+  window.addEventListener('resize', refreshVisibleRows, { signal });
   document.addEventListener(
     'scroll',
     (event) => {
@@ -1498,7 +1498,7 @@ function createSearchControl(
     const edge = uiSpacing(12);
     const buttonSize = button.getBoundingClientRect().width;
     const width = Math.min(
-      240,
+      uiSpacing(240),
       Math.max(buttonSize, window.innerWidth - buttonSize - gap - 2 * edge),
     );
     results.style.width = `${width}px`;
