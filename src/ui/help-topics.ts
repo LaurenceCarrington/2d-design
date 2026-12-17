@@ -1,4 +1,7 @@
 // Illustrated editor guides. Diagram coordinates belong only to the 360 × 108 viewBox.
+import { generatorGuides } from './help-generators';
+import type { Family } from '../geometry/generators/catalog';
+import wand from '@phosphor-icons/core/regular/magic-wand.svg?raw';
 import file from '@phosphor-icons/core/regular/file.svg?raw';
 import cube from '@phosphor-icons/core/regular/cube.svg?raw';
 import {
@@ -19,7 +22,7 @@ import { TOOL_CATALOG as tools, type ToolDefinition } from './tool-catalog';
 export interface HelpTopic {
   title: string;
   icon: string;
-  diagram: string;
+  diagram: string | { family: Family };
   caption: string;
   steps: [
     subject: string | ToolDefinition,
@@ -383,6 +386,65 @@ export const helpTopics: HelpTopic[] = [
     tip: 'A gap left after removing a segment can prevent a fill. Undo with Ctrl+Z or Command+Z if you meant to remove only the colour.',
   },
   {
+    title: 'Generators',
+    icon: wand,
+    diagram:
+      '<rect x="18" y="16" width="90" height="76"/><path d="M28 30h40m8 0h22M28 45h22m8 0h40M28 60h40m8 0h22M28 75h22m8 0h40M136 20h88v68h-88zM140 24h35l-8 28-27 10zM180 24h40v22l-25 14-23-8zM140 67l29-11 25 9 8 19h-62zM220 52v32h-13l-8-20z"/><circle cx="295" cy="54" r="40"/><circle cx="295" cy="54" r="5"/><path class="accent" d="M295 20v10m0 48v10m-34-34h10m48 0h10"/>',
+    caption:
+      'Use Generators or Search to choose a design. Change dimensions in millimetres and check the live preview before inserting.',
+    steps: [
+      [
+        'Using the workbench',
+        'Select a visible, unlocked layer. Choose a profile where available. Guides show construction details only. Reset parameters restores defaults. Insert paths places the design at the centre of the view. Undo removes the entire insertion.',
+      ],
+      [
+        tools['generator-box'],
+        'Choose a five-panel open box or a six-panel closed box. Set the outside dimensions, material thickness and fit before inserting the flat panels.',
+      ],
+      [
+        tools['generator-hinge'],
+        'Choose staggered, paired or chevron slots. Set the border, cut length, uncut bridge length and row spacing. At 100% flexibility the row pitch equals the spacing. Higher values pack rows closer together. Test a sample before committing to a bend.',
+      ],
+      [
+        tools['generator-gear'],
+        'Choose the number of teeth and module. Enter a bore diameter or zero for a solid centre. For a pair, match the module and add the pitch diameters, then halve the result for the shaft spacing.',
+      ],
+      [
+        tools['generator-kerf'],
+        'Cut the frame and strips with compensation disabled. Push all strips to one side inside the frame. Divide the gap by the strip count plus one. For ten strips, a 1.65 mm gap means a 0.15 mm kerf.',
+      ],
+      [
+        tools['generator-compartment'],
+        'Set the outside dimensions and sheet thickness as for Box Joint. Choose rows and columns. Test the divider clearance, then interlock the strips at their half-depth slots and lower the grid into the tray.',
+      ],
+      [
+        tools['generator-jigsaw'],
+        'Choose rows and columns. Tab depth is a percentage of the shorter piece dimension. Change Random seed for another arrangement. Keep the outside rectangle and each shared seam together.',
+      ],
+      [
+        tools['generator-qr'],
+        'Enter text or a URL. Select medium or high error correction and check module size. Use filled SVG artwork on a light background. Leave four clear modules around the code and try scanning a full-size sample.',
+      ],
+      [
+        tools['generator-voronoi'],
+        'Set the frame border and the web between openings. Change the seed to rearrange cells. If the design is too dense, reduce the count or enlarge the panel.',
+      ],
+      [
+        tools['generator-thickness'],
+        'Choose a nominal thickness, slot count and increment. Cut the comb and try the material in each slot from the notched end. Use the first slot width plus one increment for each step to the right.',
+      ],
+      [
+        tools['generator-clock'],
+        'Set the face diameter, centre hole and mark length. Choose hour marks alone or add numerals and minute ticks. Move open lines to Score and leave the circles on Cut.',
+      ],
+      [
+        tools['generator-sliding'],
+        'Measure the sheet and set slide clearance separately from joint clearance. Fit the five body panels. Bond narrow spacers above the side walls, then add the rear stop and wider retaining rails. Allow vertical play and slide the lid in from the front.',
+      ],
+    ],
+    tip: 'See Box Joint for finger spacing, panel layout and assembly. Move artwork to the correct operation layers before previewing fabrication.',
+  },
+  {
     title: 'Box Joint',
     icon: tools['generator-box'].icon,
     diagram: `<path d="M30 20h30v8h20v-8h30v25h8v18h-8v25H80v-8H60v8H30V63h-8V45h8zM130 20v25h8v18h-8v25" />${arrow}
@@ -420,6 +482,7 @@ export const helpTopics: HelpTopic[] = [
     ],
     tip: 'A larger Layout gap separates the flat parts on the sheet. It has no effect on how tightly the assembled parts fit.',
   },
+  ...generatorGuides,
   layerGuide,
   {
     title: '3D Visualiser',

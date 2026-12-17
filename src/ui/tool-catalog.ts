@@ -26,6 +26,16 @@ import type { ToolMode } from '../app/tool-state';
 
 import type { Family } from '../geometry/generators/catalog';
 import boxGeneratorIcon from './icons/custom/box-joint.svg?raw';
+import hingeGeneratorIcon from '@phosphor-icons/core/regular/wave-sine.svg?raw';
+import compartmentGeneratorIcon from '@phosphor-icons/core/regular/squares-four.svg?raw';
+import slidingGeneratorIcon from '@phosphor-icons/core/regular/package.svg?raw';
+import gearGeneratorIcon from '@phosphor-icons/core/regular/gear.svg?raw';
+import jigsawGeneratorIcon from '@phosphor-icons/core/regular/puzzle-piece.svg?raw';
+import voronoiGeneratorIcon from '@phosphor-icons/core/regular/polygon.svg?raw';
+import clockGeneratorIcon from '@phosphor-icons/core/regular/clock.svg?raw';
+import kerfGeneratorIcon from '@phosphor-icons/core/regular/arrows-in-line-horizontal.svg?raw';
+import thicknessGeneratorIcon from '@phosphor-icons/core/regular/ruler.svg?raw';
+import qrGeneratorIcon from '@phosphor-icons/core/regular/qr-code.svg?raw';
 /** Menu and Search commands share the same generator family and initial profile. */
 export const GENERATOR_TOOLS = {
   'generator-box': {
@@ -33,10 +43,111 @@ export const GENERATOR_TOOLS = {
     label: 'Box Joint',
     group: 'generators',
     family: 'box',
+    category: 'Boxes & Construction',
     profile: 'finger-box',
     icon: boxGeneratorIcon,
     keywords: 'enclosure finger joint panels open top',
     hint: 'Creates interlocking joints for assembling boxes.',
+  },
+  'generator-hinge': {
+    id: 'generator-hinge',
+    label: 'Living Hinge',
+    group: 'generators',
+    family: 'hinge',
+    category: 'Boxes & Construction',
+    icon: hingeGeneratorIcon,
+    keywords: 'flexible bend slots',
+    hint: 'Cut staggered, paired or chevron hinge slots.',
+  },
+  'generator-compartment': {
+    id: 'generator-compartment',
+    label: 'Compartment Box',
+    group: 'generators',
+    family: 'compartment',
+    category: 'Boxes & Construction',
+    icon: compartmentGeneratorIcon,
+    keywords: 'divider organiser tray',
+    hint: 'Create a divided finger-jointed tray.',
+  },
+  'generator-sliding': {
+    id: 'generator-sliding',
+    label: 'Finger-jointed Sliding Lid Box',
+    group: 'generators',
+    family: 'sliding',
+    category: 'Boxes & Construction',
+    icon: slidingGeneratorIcon,
+    keywords: 'slide rails cover',
+    hint: 'Build a finger-jointed box with a sliding cover.',
+  },
+  'generator-gear': {
+    id: 'generator-gear',
+    label: 'Gear',
+    group: 'generators',
+    family: 'gear',
+    category: 'Mechanical',
+    icon: gearGeneratorIcon,
+    keywords: 'pinion cog teeth involute',
+    hint: 'Generate a spur gear with a central bore.',
+  },
+  'generator-jigsaw': {
+    id: 'generator-jigsaw',
+    label: 'Jigsaw Puzzle',
+    group: 'generators',
+    family: 'jigsaw',
+    category: 'Patterns & Decorative',
+    icon: jigsawGeneratorIcon,
+    keywords: 'tabs pieces',
+    hint: 'Draw interlocking puzzle pieces.',
+  },
+  'generator-voronoi': {
+    id: 'generator-voronoi',
+    label: 'Voronoi',
+    group: 'generators',
+    family: 'voronoi',
+    category: 'Patterns & Decorative',
+    icon: voronoiGeneratorIcon,
+    keywords: 'cells lattice',
+    hint: 'Generate a cellular cut-out panel.',
+  },
+  'generator-clock': {
+    id: 'generator-clock',
+    label: 'Clock Face',
+    group: 'generators',
+    family: 'clock',
+    category: 'Everyday Products',
+    icon: clockGeneratorIcon,
+    keywords: 'dial numbers time',
+    hint: 'Create a dial, markers and centre hole.',
+  },
+  'generator-kerf': {
+    id: 'generator-kerf',
+    label: 'Kerf Test',
+    group: 'generators',
+    family: 'kerf',
+    category: 'Technical & Workshop',
+    icon: kerfGeneratorIcon,
+    keywords: 'cut width compensation',
+    hint: 'Measure the width removed by a cut.',
+  },
+  'generator-thickness': {
+    id: 'generator-thickness',
+    label: 'Material Thickness Test',
+    group: 'generators',
+    family: 'thickness',
+    category: 'Technical & Workshop',
+    icon: thicknessGeneratorIcon,
+    keywords: 'gauge slots fit',
+    hint: 'Create a graduated slot gauge.',
+  },
+  'generator-qr': {
+    id: 'generator-qr',
+    label: 'QR Code',
+    group: 'generators',
+    family: 'qr',
+    category: 'Technical & Workshop',
+    icon: qrGeneratorIcon,
+    keywords: 'link url barcode engraving',
+    hint: 'Encode text or a link as vector artwork.',
   },
 } as const satisfies Record<
   string,
@@ -45,6 +156,7 @@ export const GENERATOR_TOOLS = {
     label: string;
     group: 'generators';
     family: Family;
+    category: string;
     profile?: string;
     icon: string;
     keywords: string;
@@ -91,7 +203,8 @@ export const TOOL_CATALOG: {
     label: 'Fill Pattern',
     icon: patternIcon,
     group: 'fill',
-    keywords: 'hatch crosshatch pattern engrave dashed brick zigzag basket honeycomb diamonds crosses',
+    keywords:
+      'hatch crosshatch pattern engrave dashed brick zigzag basket honeycomb diamonds crosses',
     hint: 'Click inside a closed shape to fill it with a repeating line pattern',
   },
   'fill-colour': {

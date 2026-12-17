@@ -18,7 +18,7 @@ Open the editor from the repository’s GitHub Pages deployment. The editor runs
 - **Fill** offers solid colour, patterns and two-colour linear or radial gradients. Hover over an enclosed region to preview the fill and click to apply it. The fill respects interior holes and can be selected and moved separately from its outlines. Use **Delete → Delete Fill** to remove it.
 - **Pattern fills** include hatch, crosshatch, dashed lines, staggered dashes, zigzag, brickwork, basket weave, honeycomb, diamonds and crosses. Adjust spacing, direction, line width, colour and opacity.
 - **Images** can be embedded in a project or traced into editable outlines or centre lines using **Raster to Vector**.
-- **Generators → Box Joint** lays out the panels for open-top and closed finger-jointed boxes. Set the box dimensions, material thickness and joint clearance before adding the editable panels to the canvas.
+- **Generators** builds living hinges, involute gears, kerf and thickness tests, compartment and sliding lid boxes, jigsaw puzzles, QR codes, Voronoi panels and clock faces. Box Joint also makes open and closed boxes. Open a generator from the menu or Search, adjust the live preview and choose **Insert paths**. Each layout is editable and can be undone in one step. See **Help → Generators** for setup, fit and assembly tips.
 
 The 3D Visualiser shows cut pieces, holes and grooves with adjustable material and thickness previews. Set material, kerf and machine parameters separately in your laser software.
 

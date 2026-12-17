@@ -1661,6 +1661,7 @@ function createSearchControl(
 
 /** A menu label, trusted SVG source, and optional implemented action. */
 interface MenuEntry {
+  readonly category?: string;
   readonly label: string;
   readonly icon: string;
   readonly description?: string;
@@ -1732,7 +1733,16 @@ function createMenuControl(
     movable,
   );
   onCreate?.(closeMenu);
+  let category: string | undefined;
   for (const entry of entries) {
+    if (entry.category && entry.category !== category) {
+      category = entry.category;
+      menu.classList.add('generator-menu');
+      const heading = document.createElement('div');
+      heading.className = 'menu-heading';
+      heading.textContent = category;
+      menu.append(heading);
+    }
     const item = createMenuEntry(entry.label, entry.icon);
     if (entry.description) item.title = entry.description;
     if (!entry.onActivate) item.setAttribute('aria-disabled', 'true');
@@ -1920,7 +1930,12 @@ export function createPlaceholderButtons(
     try {
       const { openGenerator: open } = await import('./generator-dialog');
       if (request === generatorRequest && !signal.aborted)
-        closeGenerator = open(spec.family, spec.profile, generatorHost, signal);
+        closeGenerator = open(
+          spec.family,
+          'profile' in spec ? spec.profile : undefined,
+          generatorHost,
+          signal,
+        );
     } catch (error) {
       if (!signal.aborted && request === generatorRequest)
         window.alert(
@@ -2159,6 +2174,7 @@ export function createPlaceholderButtons(
       generatorsIcon,
       'generators-menu',
       Object.values(GENERATOR_TOOLS).map((tool) => ({
+        category: tool.category,
         label: tool.label,
         icon: tool.icon,
         description: tool.hint,

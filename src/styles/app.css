@@ -5139,3 +5139,71 @@ textarea {
   grid-area: 1 / 2 / 3;
   border-radius: var(--control-radius);
 }
+
+/* Group long generator names without truncating larger interface fonts. */
+.floating-menu.generator-menu {
+  max-height: calc(100dvh - var(--tool-button-size) - 3 * var(--space-12) - var(--space-8));
+  overscroll-behavior: contain;
+  width: min(calc(288px * var(--ui-menus-scale)), calc(100vw - 24px));
+}
+.generator-menu .menu-heading {
+  padding: var(--space-12) var(--space-12) var(--space-4);
+  color: var(--ui-muted);
+  font: var(--font-compact);
+}
+.generator-menu .menu-entry {
+  white-space: normal;
+  height: auto;
+  min-height: var(--menu-row-height);
+  overflow-wrap: anywhere;
+}
+.generator-preview > svg .generator-solid path {
+  shape-rendering: crispEdges;
+  fill: #000;
+  stroke: none;
+}
+.generator-preview > svg:has(.generator-solid) {
+  background: white;
+  border-radius: var(--control-radius);
+}
+
+/* The default generator examples use millimetre view boxes with screen-size strokes. */
+.help-dialog figure .help-generator {
+  height: clamp(145px, 24dvh, 220px);
+}
+
+.help-generator :is(path, circle) {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.2px;
+}
+
+.help-dialog figure .help-qr {
+  background: white;
+  color: black;
+  border-radius: var(--control-radius);
+}
+
+.help-qr > path {
+  fill: black;
+  stroke: none;
+  shape-rendering: crispEdges;
+}
+
+.help-guide-link {
+  display: inline-flex;
+  gap: var(--space-8);
+  align-items: center;
+  padding: var(--space-4) 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.help-guide-link:focus-visible {
+  outline: 2px solid var(--ui-focus);
+}

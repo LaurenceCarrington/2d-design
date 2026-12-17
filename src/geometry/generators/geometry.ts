@@ -1,15 +1,26 @@
-// Generates box joint contours and validates millimetre geometry. Ported from Vectora.
+// Validates workbench parameters and measures the generated millimetre contours.
+import { livingHinge, kerfTest, thicknessTest } from './workshop';
+import { compartmentBox, slidingBox } from './boxes';
+import { gear, clock } from './mechanical';
+import { jigsaw, qrCode, voronoi } from './patterns';
+import type { Draft } from './profiles';
 import { boxJoint } from './structural';
 import { CATALOG, type Family, type Values } from './catalog';
 /** A coordinate pair in the units of its containing geometry. */
 export type Point = [number, number];
-/** One editable open or closed polyline, or an exact circle in millimetres. */
+/** One editable path with optional cubic controls indexed by outgoing segment, or an exact circle in millimetres. */
 export type Contour =
-  { points: Point[]; closed: boolean } | { center: Point; radius: number };
+  | {
+      points: Point[];
+      closed: boolean;
+      curves?: Record<number, [Point, Point]>;
+    }
+  | { center: Point; radius: number };
 /** Contours sharing one physical part. */
 export interface Part {
   name: string;
   contours: Contour[];
+  solid?: boolean;
 }
 /** Validated contours, independent construction guides and physical measurements. */
 export interface Generated {
@@ -18,6 +29,8 @@ export interface Generated {
   guides: Contour[];
   metrics: Record<string, string>;
   notes: string[];
+  /** Empty space around a code, included for preview and centring only. */
+  margin?: number;
   bounds: { x: number; y: number; width: number; height: number };
 }
 /** Rejects an invalid parameter combination before generating further geometry. */
@@ -45,18 +58,37 @@ export function generate(
     );
     v[f.key] = x;
   }
-  const { parts, guides, notes, metrics } = boxJoint(id, v);
+  const builders: Record<Family, () => Draft> = {
+    box: () => boxJoint(id, v),
+    hinge: () => livingHinge(id, v),
+    gear: () => gear(v),
+    kerf: () => kerfTest(v),
+    compartment: () => compartmentBox(v),
+    sliding: () => slidingBox(v),
+    qr: () =>
+      qrCode(id, v, typeof values.content === 'string' ? values.content : ''),
+    jigsaw: () => jigsaw(v),
+    voronoi: () => voronoi(v),
+    thickness: () => thicknessTest(v),
+    clock: () => clock(id, v),
+  };
+  const { parts, guides, notes, metrics, margin = 0 } = builders[family]();
   // Remove shared sample endpoints and closing duplicates before creating editable paths.
   for (const part of parts)
     for (const contour of part.contours)
-      if ('points' in contour) {
+      if ('points' in contour && !contour.curves) {
         contour.points = contour.points.filter(
           (p, i, all) =>
             !i || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > 1e-8,
         );
         const a = contour.points[0],
           b = contour.points.at(-1)!;
-        if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-8) contour.points.pop();
+        if (contour.closed && Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-8)
+          contour.points.pop();
+        check(
+          contour.points.length >= (contour.closed ? 3 : 2),
+          'A generated edge is too small.',
+        );
       }
   const all = parts.flatMap((p) =>
     p.contours.flatMap((c) =>
@@ -85,12 +117,17 @@ export function generate(
     guides,
     metrics,
     notes,
-    bounds: { x, y, width, height },
+    bounds: {
+      x: x - margin,
+      y: y - margin,
+      width: width + 2 * margin,
+      height: height + 2 * margin,
+    },
   };
 }
 /** Serializes trusted numeric preview geometry, preserving open cuts and exact circles. */
 export function contourSVG(c: Contour): string {
   if ('radius' in c)
     return `<circle cx="${c.center[0]}" cy="${c.center[1]}" r="${c.radius}"/>`;
-  return `<path d="${c.points.map((p, i) => `${i ? 'L' : 'M'}${p[0]},${p[1]}`).join(' ')}${c.closed ? 'Z' : ''}"/>`;
+  return `<path d="${c.points.map((p, i) => (c.curves?.[i - 1] ? `C${c.curves[i - 1].join(' ')} ${p}` : `${i ? 'L' : 'M'}${p}`)).join(' ')}${c.closed ? 'Z' : ''}"/>`;
 }

@@ -5,6 +5,7 @@ import type {
   DesignDocument,
   DocumentLayer,
   DocumentPoint,
+  PathNode,
   RectangleObject,
 } from './document';
 
@@ -14,11 +15,11 @@ export interface GeneratedArtwork {
   objects: RectangleObject[];
 }
 
-/** Constructs a straight-segment path in its immutable local frame. */
+/** Constructs an editable path in its immutable local frame. */
 export function generatedPath(
   name: string,
   layerId: string,
-  nodes: DocumentPoint[],
+  nodes: PathNode[],
   closed: boolean,
 ): RectangleObject {
   const basis = pathBasis({ nodes, closed });
@@ -69,12 +70,25 @@ export function prepareGeneratedArtwork(
           height: 2 * contour.radius,
           rotation: 0,
         };
-      return generatedPath(
-        name,
-        layerId,
-        contour.points.map(([x, y]) => ({ x: x + dx, y: y + dy })),
-        contour.closed,
-      );
+      /** Translate anchors and Bézier controls together into the document frame. */
+      const move = ([x, y]: [number, number]) => ({ x: x + dx, y: y + dy });
+      const nodes = contour.points.map((point, index) => {
+        const incoming = contour.curves?.[index - 1],
+          outgoing = contour.curves?.[index];
+        return {
+          ...move(point),
+          ...(incoming ? { in: move(incoming[1]) } : {}),
+          ...(outgoing ? { out: move(outgoing[0]) } : {}),
+        };
+      });
+      const object = generatedPath(name, layerId, nodes, contour.closed);
+      return part.solid
+        ? {
+            ...object,
+            fill: { color: '#000000', opacity: 1 },
+            stroke: { width: 0.01, pattern: 'solid' },
+          }
+        : object;
     }),
   );
   return { objects, layers: [] };

@@ -17,7 +17,7 @@ export interface GeneratorHost {
 }
 
 /** Creates a labelled control and returns its caption for accessible association. */
-function generatorField(
+export function generatorField(
   parent: HTMLElement,
   label: string,
   control: HTMLElement,

@@ -12,7 +12,7 @@ for (const width of [1100, 375]) {
     await expect(
       dialog.getByRole('heading', { name: 'Getting started' }),
     ).toBeVisible();
-    await expect(topics).toHaveCount(24);
+    await expect(topics).toHaveCount(35);
     for (const button of await topics.all()) {
       await button.click();
       await expect(button).toHaveAttribute('aria-current', 'page');
@@ -113,5 +113,47 @@ test('keeps Help usable with maximum interface scales on a narrow screen', async
     );
     await pane.locator('p').last().scrollIntoViewIfNeeded();
     await expect(pane.locator('p').last()).toBeInViewport();
+  }
+});
+
+test('opens each illustrated generator guide from the overview and by name', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Help', exact: true });
+  const overview = dialog
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Generators', exact: true });
+  const pane = dialog.getByRole('region');
+  const search = dialog.getByRole('searchbox');
+  await overview.click();
+  const names = [
+    'Box Joint',
+    'Living Hinge',
+    'Gear',
+    'Kerf Test',
+    'Compartment Box',
+    'Jigsaw Puzzle',
+    'QR Code',
+    'Voronoi',
+    'Material Thickness Test',
+    'Clock Face',
+    'Finger-jointed Sliding Lid Box',
+  ];
+  await expect(pane.getByRole('button')).toHaveCount(names.length);
+  for (const name of names) {
+    await search.clear();
+    await overview.click();
+    await pane.getByRole('button', { name, exact: true }).click();
+    await expect(pane.locator('h2')).toHaveText(name);
+    await expect(
+      pane.locator('figure svg > :is(path,circle)').first(),
+    ).toBeVisible();
+    if (name !== 'Box Joint')
+      await expect(pane.locator('.help-step')).toHaveCount(4);
+    await search.fill(name);
+    await search.press('Enter');
+    await expect(pane.locator('h2')).toHaveText(name);
   }
 });

@@ -115,6 +115,39 @@ const toolExamples: Record<ToolDefinition['id'], string> = {
   'delete-fill':
     '<path class="solid" d="M6 12h38v32H6z"/>' +
     drawing('M50 28h20m-6-6 6 6-6 6M76 12h38v32H76z'),
+  'generator-hinge': drawing(
+    region +
+      'M26 15h42m6 0h20M26 22h20m6 0h42M26 29h42m6 0h20M26 36h20m6 0h42M26 43h42m6 0h20',
+  ),
+  'generator-gear': drawing(
+    'M53 5h14v7l6 3 6-4 7 12-7 4v5l7 4-7 11-6-4-6 3v6H53v-6l-6-3-6 4-7-11 7-4v-5l-7-4 7-12 6 4 6-3zM53 28a7 7 0 1 0 14 0a7 7 0 1 0-14 0',
+  ),
+  'generator-kerf': drawing(
+    region + 'M28 14h64v28H28zM44 14v28M60 14v28M76 14v28',
+  ),
+  'generator-compartment': drawing(
+    sampleBox + 'M40 11l38 13M43 24l34-13M62 18v11',
+  ),
+  'generator-sliding': drawing(
+    sampleBox + 'M34 20l34-12M42 23l34-12M55 27l34-12',
+  ),
+  'generator-clock': drawing(
+    'M38 28a22 22 0 1 0 44 0a22 22 0 1 0-44 0M60 10v5M60 41v5M42 28h5M73 28h5M58 28h4',
+  ),
+  'generator-jigsaw': drawing(
+    region +
+      'M60 8v6c0 6 10-4 10 4s-10-2-10 5v25M20 28h14c8 0-4 9 5 9s-3-9 6-9h55',
+  ),
+  'generator-voronoi': drawing(
+    region +
+      'M25 14h28l-7 16-21 8zM57 14h35L72 32l-22-2zM28 43l20-9 22 2 4 7zM95 17v26H79l-4-9z',
+  ),
+  'generator-thickness': drawing(
+    'M14 44V12h10v18h5V12h10v18h7V12h10v18h9V12h10v18h11V12h10v32z',
+  ),
+  'generator-qr': drawing(
+    'M38 6h16v16H38zM66 6h16v16H66zM38 34h16v16H38zM44 12h4v4h-4zM72 12h4v4h-4zM44 40h4v4h-4zM60 6v22H38M60 50V34h14v16h8V28H70',
+  ),
   'generator-box': drawing(sampleBox, 'M24 39l34-12 38 12M58 27V5'),
 };
 

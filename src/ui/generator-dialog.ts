@@ -13,6 +13,7 @@ import {
   generatorSurface,
   generatorDropdown,
   generatorNumber,
+  generatorField,
   type GeneratorHost,
 } from './generator-surface';
 
@@ -67,11 +68,15 @@ export function openGenerator(
     (id) => {
       saved.set(profile.id, values);
       profile = familyInfo.profiles.find((p) => p.id === id)!;
-      values = saved.get(id) ?? defaults(profile);
+      // Changing the error correction level must preserve the user's payload and size.
+      if (family !== 'qr') values = saved.get(id) ?? defaults(profile);
       fields();
       render();
     },
   );
+  const multiple = familyInfo.profiles.length > 1;
+  if (!multiple)
+    dropdown.element.closest<HTMLElement>('.export-field')!.hidden = true;
   const description = document.createElement('p');
   description.className = 'generator-description';
   ui.controls.append(description);
@@ -91,6 +96,19 @@ export function openGenerator(
   function fields() {
     grid.replaceChildren();
     description.textContent = profile.description;
+    if (profile.text) {
+      const { key, label } = profile.text;
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = String(values[key]);
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      generatorField(grid, label, input).style.gridColumn = '1 / -1';
+      input.oninput = () => {
+        values[key] = input.value;
+        queue();
+      };
+    }
     for (const f of profile.fields) {
       const input = generatorNumber(
         grid,
@@ -134,28 +152,53 @@ export function openGenerator(
         parts
           .map(
             (p) =>
-              `<g class="generator-cuts">${p.contours.map(contourSVG).join('')}</g>`,
+              `<g class="generator-cuts${p.solid ? ' generator-solid' : ''}">${p.contours.map(contourSVG).join('')}</g>`,
           )
           .join('');
       const construction = svg.querySelector('g')!;
-      for (const part of parts) {
-        const pts = part.contours.flatMap((c) =>
-          'points' in c ? c.points : [c.center],
-        );
-        const xs = pts.map((p) => p[0]),
-          ys = pts.map((p) => p[1]);
-        const text = document.createElementNS(
-          'http://www.w3.org/2000/svg',
-          'text',
-        );
-        text.setAttribute('x', String((Math.min(...xs) + Math.max(...xs)) / 2));
-        text.setAttribute('y', String((Math.min(...ys) + Math.max(...ys)) / 2));
-        text.textContent = part.name;
-        construction.append(text);
-      }
+      guides.parentElement!.hidden =
+        !result.guides.length && parts.length === 1;
+      if (parts.length > 1)
+        for (const part of parts) {
+          const pts = part.contours.flatMap((c) =>
+            'points' in c ? c.points : [c.center],
+          );
+          const xs = pts.map((p) => p[0]),
+            ys = pts.map((p) => p[1]);
+          const text = document.createElementNS(
+            'http://www.w3.org/2000/svg',
+            'text',
+          );
+          text.setAttribute(
+            'x',
+            String((Math.min(...xs) + Math.max(...xs)) / 2),
+          );
+          text.setAttribute(
+            'y',
+            String((Math.min(...ys) + Math.max(...ys)) / 2),
+          );
+          // Use short labels on thin dividers and rotate long rail labels along their length.
+          const width = Math.max(...xs) - Math.min(...xs),
+            height = Math.max(...ys) - Math.min(...ys);
+          if (height > 2 * width)
+            text.setAttribute(
+              'transform',
+              `rotate(-90 ${text.getAttribute('x')} ${text.getAttribute('y')})`,
+            );
+          text.textContent = part.name
+            .replace('Row divider ', 'R')
+            .replace('Column divider ', 'C');
+          construction.append(text);
+        }
       scaleLabels();
       svg.classList.toggle('hide-guides', !guides.checked);
-      size.textContent = `${b.width.toFixed(2)} × ${b.height.toFixed(2)} mm · ${parts.length} ${parts.length === 1 ? 'part' : 'parts'}`;
+      const count =
+        parts.length > 1
+          ? parts.length + ' parts'
+          : parts[0].contours.length === 1
+            ? '1 path'
+            : parts[0].contours.length + ' paths';
+      size.textContent = `${b.width.toFixed(2)} × ${b.height.toFixed(2)} mm · ${count}`;
       for (const [key, value] of Object.entries(result.metrics)) {
         const dt = document.createElement('dt'),
           dd = document.createElement('dd');
@@ -206,6 +249,7 @@ export function openGenerator(
   });
   fields();
   render();
-  dropdown.button.focus();
+  if (multiple) dropdown.button.focus();
+  else grid.querySelector('input')?.focus({ preventScroll: true });
   return ui.close;
 }

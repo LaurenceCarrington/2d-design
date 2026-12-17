@@ -1,4 +1,5 @@
 // Presents illustrated tool instructions in the same two-pane layout as Settings.
+import type { Family } from '../geometry/generators/catalog';
 import question from '@phosphor-icons/core/regular/question.svg?raw';
 import cross from '@phosphor-icons/core/regular/x.svg?raw';
 import type { KeyboardControls } from '../app/keyboard-controls';
@@ -33,8 +34,51 @@ function shortcutTable(
   return table;
 }
 
+/** Draw the default profile without opening the workbench or reading the current drawing. */
+async function illustrateGenerator(
+  svg: SVGSVGElement,
+  family: Family,
+): Promise<void> {
+  try {
+    const [{ CATALOG, defaults }, { generate, contourSVG }] = await Promise.all(
+      [
+        import('../geometry/generators/catalog'),
+        import('../geometry/generators/geometry'),
+      ],
+    );
+    if (!svg.isConnected) return;
+    const profile = CATALOG[family].profiles[0];
+    const { bounds, parts, guides } = generate(
+      family,
+      profile.id,
+      defaults(profile),
+    );
+    const { x, y, width, height } = bounds;
+    const pad = Math.max(width, height) * 0.04;
+    svg.setAttribute(
+      'viewBox',
+      [x - pad, y - pad, width + 2 * pad, height + 2 * pad].join(' '),
+    );
+    // Only fixed numeric contours from the bundled profiles enter SVG markup.
+    svg.innerHTML =
+      '<g class="guide">' +
+      guides.map(contourSVG).join('') +
+      '</g>' +
+      parts.map((part) => part.contours.map(contourSVG).join('')).join('');
+    if (family === 'qr') svg.classList.add('help-qr');
+  } catch {
+    // An unavailable lazy module must not block access to the written steps.
+    svg.replaceWith('The example preview could not load.');
+  }
+}
+
 /** Replace the reading pane, leaving navigation and its scroll position intact. */
-function renderTopic(content: HTMLElement, topic: HelpTopic, match = -1): void {
+function renderTopic(
+  content: HTMLElement,
+  topic: HelpTopic,
+  openGuide: (name: string) => void,
+  match = -1,
+): void {
   const header = document.createElement('header');
   header.className = 'settings-section-header';
   const title = document.createElement('h2');
@@ -42,8 +86,16 @@ function renderTopic(content: HTMLElement, topic: HelpTopic, match = -1): void {
   header.append(title);
 
   const figure = document.createElement('figure');
-  // Only bundled SVG geometry from help-topics is inserted as markup.
-  figure.innerHTML = `<svg viewBox="0 0 360 108" aria-hidden="true">${topic.diagram}</svg>`;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  figure.append(svg);
+  if (typeof topic.diagram === 'string') {
+    svg.setAttribute('viewBox', '0 0 360 108');
+    svg.innerHTML = topic.diagram;
+  } else {
+    svg.classList.add('help-generator');
+    void illustrateGenerator(svg, topic.diagram.family);
+  }
   const caption = document.createElement('figcaption');
   caption.textContent = topic.caption;
   figure.append(caption);
@@ -59,7 +111,15 @@ function renderTopic(content: HTMLElement, topic: HelpTopic, match = -1): void {
     if (example) block.append(example);
     const heading = document.createElement('h3');
     if (typeof subject === 'string') heading.textContent = subject;
-    else heading.append(createIcon(subject.icon, { size: 18 }), subject.label);
+    else if (subject.group === 'generators' && topic.title !== subject.label) {
+      const link = document.createElement('button');
+      link.type = 'button';
+      link.className = 'help-guide-link';
+      link.append(createIcon(subject.icon, { size: 18 }), subject.label);
+      link.addEventListener('click', () => openGuide(subject.label));
+      heading.append(link);
+    } else
+      heading.append(createIcon(subject.icon, { size: 18 }), subject.label);
     const paragraph = document.createElement('p');
     paragraph.textContent = instructions;
     block.append(heading, paragraph);
@@ -142,11 +202,19 @@ function populateHelp(dialog: HTMLDialogElement): void {
       const match = words.length
         ? steps.findIndex((step) => words.every((word) => step.includes(word)))
         : -1;
-      renderTopic(content, topic, heading >= 0 ? heading : match);
+      renderTopic(content, topic, openGuide, heading >= 0 ? heading : match);
       content.focus({ preventScroll: true });
     });
     return { button, name, text, headings };
   });
+  /** Show the full guide even if a search has filtered it out of navigation. */
+  function openGuide(name: string): void {
+    search.value = '';
+    filterTopics();
+    const entry = entries.find((item) => item.name === name.toLowerCase());
+    entry?.button.click();
+    entry?.button.scrollIntoView({ block: 'nearest' });
+  }
   /** Keep direct title matches first and let Enter open the first result. */
   function filterTopics(): void {
     const words = search.value.trim().toLowerCase().split(/\s+/);
@@ -179,7 +247,7 @@ function populateHelp(dialog: HTMLDialogElement): void {
   filterTopics();
   current = entries[0].button;
   current.setAttribute('aria-current', 'page');
-  renderTopic(content, helpTopics[0]);
+  renderTopic(content, helpTopics[0], openGuide);
   dialog.prepend(navigation, content);
 }
 
