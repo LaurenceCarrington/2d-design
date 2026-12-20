@@ -42,7 +42,7 @@ test('File New opens an independent document in the same window', async ({
 
   expect(context.pages()).toHaveLength(1);
   await expect(
-    page.getByRole('button', { name: 'Current document: Untitled 2' }),
+    page.getByRole('region', { name: 'Untitled 2', exact: true }),
   ).toBeVisible();
   const current = page.getByRole('region', { name: 'Untitled 2' });
   await expect(current.locator('.artwork rect')).toHaveCount(0);
@@ -66,13 +66,10 @@ test('File New opens an independent document in the same window', async ({
   await page.keyboard.press('ControlOrMeta+z');
   await expect(current.locator('.artwork rect')).toHaveCount(0);
 
-  await page
-    .getByRole('button', { name: 'Current document: Untitled 2' })
-    .click();
-  const menu = page.getByRole('region', { name: 'Open documents' });
+  const menu = await openDocuments(page);
   await expect(
     menu.getByRole('button', { name: 'Untitled 2', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  ).toHaveAttribute('aria-current', 'true');
   await menu.getByRole('button', { name: 'Untitled 1', exact: true }).click();
   await expect(original.locator('.artwork rect')).toHaveAttribute(
     'data-object-id',
@@ -88,74 +85,44 @@ test('File New opens an independent document in the same window', async ({
     page.getByRole('button', { name: 'Rename Original layer' }),
   ).toBeVisible();
   await page.keyboard.press('Escape');
-  const switcher = page.getByRole('button', {
-    name: 'Current document: Untitled 1',
-  });
-  await switcher.focus();
-  await page.keyboard.press('Enter');
-  await expect(switcher).toHaveAttribute('aria-expanded', 'true');
-  await page.keyboard.press('Escape');
-  await expect(switcher).toBeFocused();
-  await expect(switcher).toHaveAttribute('aria-expanded', 'false');
-  await page.keyboard.press('Enter');
+  await openDocuments(page);
   await menu.getByRole('button', { name: 'Untitled 2', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(
-    page.getByRole('button', { name: 'Current document: Untitled 2' }),
-  ).toBeFocused();
+    page.getByRole('region', { name: 'Untitled 2', exact: true }),
+  ).toBeVisible();
   await expect(current.locator('.artwork rect')).toHaveCount(0);
   await page.getByRole('button', { name: 'Redo' }).click();
   await expect(current.locator('.artwork rect')).toHaveCount(1);
 });
 
-test('the document dropdown lists open documents and dismisses with other menus', async ({
+test('Settings lists the active project and dismisses without switching', async ({
   page,
 }) => {
   await page.goto('/');
-  const initial = page.getByRole('button', {
-    name: 'Current document: Untitled 1',
-  });
-  await expect(page.locator('.document-switcher-button')).toHaveCount(1);
-  await initial.click();
-  const menu = page.getByRole('region', { name: 'Open documents' });
-  expect((await initial.boundingBox())?.width).toBe(200);
-  expect((await menu.boundingBox())?.width).toBe(200);
+  const menu = await openDocuments(page);
   await expect(
     menu.getByRole('button', { name: 'Untitled 1', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
-  await expect(
-    menu.locator(
-      '.document-row[data-active="true"] .document-selected-indicator',
-    ),
-  ).toBeVisible();
-  await page.getByRole('button', { name: 'File' }).click();
-  await expect(initial).toHaveAttribute('aria-expanded', 'false');
-  await page.getByRole('button', { name: 'New', exact: true }).click();
-  await page.getByRole('button', { name: 'File' }).click();
-  await page.getByRole('button', { name: 'New', exact: true }).click();
+  ).toHaveAttribute('aria-current', 'true');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  for (let n = 0; n < 2; n++) {
+    await page.getByRole('button', { name: 'File', exact: true }).click();
+    await page.getByRole('button', { name: 'New', exact: true }).click();
+  }
   await page.setViewportSize({ width: 480, height: 600 });
-  const current = page.getByRole('button', {
-    name: 'Current document: Untitled 3',
-  });
-  await current.click();
-  await expect(menu.locator('.document-option')).toHaveCount(3);
-  await expect(menu.locator('.document-delete')).toHaveCount(3);
+  await openDocuments(page);
+  await expect(menu.locator('.recovery-project-row')).toHaveCount(3);
   await expect(
-    menu.getByRole('button', { name: 'Untitled 1', exact: true }).locator('..'),
-  ).toHaveAttribute('data-active', 'false');
-  await expect(
-    menu.getByRole('button', { name: 'Untitled 3', exact: true }).locator('..'),
-  ).toHaveAttribute('data-active', 'true');
-  const bounds = await menu.boundingBox();
-  expect(bounds).not.toBeNull();
-  expect(bounds!.x).toBeGreaterThanOrEqual(0);
-  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(480);
-  expect(bounds!.width).toBe((await current.boundingBox())!.width);
-  await page.setViewportSize({ width: 160, height: 600 });
-  await expect.poll(async () => (await menu.boundingBox())?.width).toBe(136);
-  expect((await current.boundingBox())?.width).toBe(136);
-  await page.mouse.click(150, 300);
-  await expect(current).toHaveAttribute('aria-expanded', 'false');
+    menu.getByRole('button', { name: /^Close Untitled/ }),
+  ).toHaveCount(3);
+  await expect(menu.locator('[aria-current=true]')).toHaveText('Untitled 3');
+  await menu.scrollIntoViewIfNeeded();
+  const bounds = (await menu.boundingBox())!;
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(480);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('region', { name: 'Untitled 3' })).toBeVisible();
 });
 
 test('closing projects releases the editor, preserves its neighbours and leaves one open', async ({

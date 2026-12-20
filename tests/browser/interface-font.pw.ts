@@ -9,9 +9,9 @@ test('uses system sans for interface text and monospace for numeric values and h
   const body = page.locator('body');
   await expect(body).toHaveCSS('font-family', /ui-sans-serif/);
   await expect(body).toHaveCSS('font-weight', '300');
-  const project = page.getByRole('button', {
-    name: 'Current document: Untitled 1',
-  });
+  const project = page
+    .getByRole('region', { name: 'Untitled 1' })
+    .locator('.recovery-project-row button:first-child');
   await expect(project).toHaveCSS('font-size', '13px');
   await expect(project).toHaveCSS('font-weight', '400');
   await page.getByRole('button', { name: 'Shapes', exact: true }).click();
