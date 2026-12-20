@@ -2,6 +2,8 @@
 import { exportSvg, snapshotForExport } from '../src/io/export-svg';
 import { describe, it, expect } from 'vitest';
 import { CATALOG, defaults } from '../src/geometry/generators/catalog';
+import { detachLegacyFills } from '../src/document/detach-legacy-fills';
+import { exportDxf } from '../src/io/export-dxf';
 import { generate } from '../src/geometry/generators/geometry';
 import { createDocument } from '../src/document/document';
 import { prepareGeneratedArtwork } from '../src/document/generated-artwork';
@@ -199,3 +201,21 @@ it('varies the Voronoi design by seed and spaces openings inside the border', ()
     ).toBe(true);
   }
 });
+
+it.each(CATALOG.qr.profiles)(
+  'keeps filled $id modules attached after reopening',
+  (profile) => {
+    const doc = createDocument();
+    const generated = generate('qr', profile.id, defaults(profile));
+    doc.insertGeneratedArtwork(
+      prepareGeneratedArtwork(doc, generated, { x: 10, y: 10 }),
+    );
+    const reopened = createDocument(
+      detachLegacyFills(parseProject(serializeProject(doc, 'QR'))),
+    );
+    expect(reopened.objects).toEqual(doc.objects);
+    expect(exportDxf(snapshotForExport(reopened))).toEqual(
+      exportDxf(snapshotForExport(doc)),
+    );
+  },
+);

@@ -4,7 +4,12 @@ import { buildFillRegion } from '../geometry/fill-region';
 import { isClosedFillShape } from '../geometry/shape-geometry';
 
 /** Converts a legacy fill only when its complete visible area can be preserved. */
-export function detachLegacyFills(project: DocumentSeed): DocumentSeed {
+export function detachLegacyFills(
+  project: DocumentSeed & { readonly version?: number },
+): DocumentSeed {
+  // Version 20 introduced independent fills. Modern attached fills (such as
+  // solid QR modules) must stay with their paths when the project reopens.
+  if (project.version !== undefined && project.version >= 20) return project;
   const byId = new Map(project.objects.map((object) => [object.id, object]));
   const visible = new Set(
     project.layers
