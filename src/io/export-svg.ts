@@ -19,6 +19,7 @@ import { isClosedFillShape } from '../geometry/shape-geometry';
 import { fillGradientSvgMarkup } from '../rendering/fill-gradient-svg';
 import { isBasicFillPattern } from '../document/fill-pattern';
 import { patternFillSegments } from '../geometry/pattern-fill';
+import { strokeMargin } from '../geometry/stroke-margin';
 import { strokeDash } from '../document/stroke-style';
 
 /** An immutable export snapshot, including its padded world-coordinate bounds in millimetres. */
@@ -77,10 +78,7 @@ export function snapshotForExport(document: DesignDocument): ExportSnapshot {
   // Wide strokes need enough additional room to avoid clipping the export.
   const margin = Math.max(
     0.5,
-    objects.reduce(
-      (max, object) => Math.max(max, (object.stroke?.width ?? 0) / 2),
-      0,
-    ),
+    objects.reduce((max, object) => Math.max(max, strokeMargin(object)), 0),
   );
   const bounds = {
     x: left - margin,
