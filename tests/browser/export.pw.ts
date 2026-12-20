@@ -1,5 +1,6 @@
 // Exercises real SVG, DXF and PNG downloads from the export dialog.
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openDocuments } from './project-list-helper';
 import { activateSelect } from './select-tool-helper';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
@@ -207,11 +208,8 @@ test('exports the active document independently of other open documents', async 
   expect(second.filename).toBe('Untitled 2.svg');
   expect(second.bytes.toString('utf8')).toContain('viewBox="49.5 34.5 5 4"');
   expect(second.bytes.toString('utf8')).not.toContain('x="300"');
-  await page
-    .getByRole('button', { name: 'Current document: Untitled 2' })
-    .click();
-  await page
-    .getByRole('region', { name: 'Open documents' })
+  const projects = await openDocuments(page);
+  await projects
     .getByRole('button', { name: 'Untitled 1', exact: true })
     .click();
   const first = await download(page, 'SVG');
