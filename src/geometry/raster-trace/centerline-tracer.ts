@@ -415,8 +415,11 @@ export function traceCenterlines(
     .sort(
       (left, right) =>
         right.length - left.length || left.id.localeCompare(right.id),
-    )
-    .slice(0, maximumPaths);
+    );
+  if (paths.length > maximumPaths)
+    throw new Error(
+      `Trace found ${paths.length} paths (limit ${maximumPaths}). Increase despeckle or crop the image and try again.`,
+    );
   return Object.freeze({
     mode: 'centerline',
     width,

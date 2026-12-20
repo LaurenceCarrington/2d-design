@@ -376,8 +376,11 @@ export function traceBinaryImage(
       (left, right) =>
         Math.abs(right.signedArea) - Math.abs(left.signedArea) ||
         left.id.localeCompare(right.id),
-    )
-    .slice(0, maximumPaths);
+    );
+  if (loops.length > maximumPaths)
+    throw new Error(
+      `Trace found ${loops.length} paths (limit ${maximumPaths}). Increase despeckle or crop the image and try again.`,
+    );
   return Object.freeze({
     mode: 'outline',
     width,

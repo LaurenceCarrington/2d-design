@@ -4,6 +4,8 @@ import {
   commandsToNodes,
   tracedObjects,
 } from '../src/geometry/raster-trace/trace';
+import { traceBinaryImage } from '../src/geometry/raster-trace/auto-tracer';
+import { traceCenterlines } from '../src/geometry/raster-trace/centerline-tracer';
 import { createDocument } from '../src/document/document';
 import { parseProject, serializeProject } from '../src/io/project-json';
 
@@ -125,4 +127,16 @@ it('allocates distinct pasted IDs even for ambiguous source IDs', () => {
   expect(
     parseProject(serializeProject(document, 'Trace')).objects,
   ).toHaveLength(2);
+});
+
+it('rejects an incomplete trace and reports the full number of paths in either mode', () => {
+  const mask = new Uint8Array(16 * 14);
+  for (let y = 1; y <= 12; y++)
+    for (const x of [1, 9]) mask.fill(1, y * 16 + x, y * 16 + x + 3);
+  for (const trace of [traceBinaryImage, traceCenterlines]) {
+    expect(() => trace(mask, 16, 14, { maximumPaths: 1 })).toThrow(
+      '2 paths (limit 1)',
+    );
+    expect(() => trace(mask, 16, 14, { maximumPaths: 2 })).not.toThrow();
+  }
 });
