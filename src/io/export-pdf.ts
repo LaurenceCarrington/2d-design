@@ -367,7 +367,11 @@ export function exportPdf(snapshot: ExportSnapshot): string {
           `/Fill${opacities.indexOf(shape.fill.opacity)} gs`,
           `${rgb.join(' ')} rg`,
           ...path.filter((command) => command !== 'S'),
-          regionIndex === 0 && shape.type !== 'fill-region' ? 'B*' : 'f*',
+          regionIndex === 0 &&
+          shape.type !== 'fill-region' &&
+          shape.type !== 'text'
+            ? 'B*'
+            : 'f*',
           'Q',
           ...(regionIndex === 0 &&
           (shape.fill.exclusions?.length || shape.fill.inclusions?.length) &&

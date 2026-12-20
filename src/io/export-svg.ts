@@ -1,5 +1,6 @@
 // Builds a standalone millimetre SVG from committed visible document geometry.
 import {
+  DEFAULT_LAYER_COLOR,
   objectsInPaintOrder,
   type DesignDocument,
   type DocumentLayer,
@@ -37,10 +38,22 @@ export function snapshotForExport(document: DesignDocument): ExportSnapshot {
   const layers = document.layers
     .filter((layer) => document.isLayerVisible(layer.id))
     .map((layer) => ({ ...layer }));
-  const visibleLayers = new Set(layers.map((layer) => layer.id));
+  const visibleLayers = new Map(layers.map((layer) => [layer.id, layer]));
   const objects = objectsInPaintOrder(document)
     .filter((object) => visibleLayers.has(object.layerId))
-    .map((object) => ({ ...object }));
+    .map((object) => {
+      // Text inherits its layer colour until the user explicitly removes the fill.
+      if (object.type === 'text' && object.fill === undefined)
+        return {
+          ...object,
+          fill: {
+            color:
+              visibleLayers.get(object.layerId)?.color ?? DEFAULT_LAYER_COLOR,
+            opacity: 1,
+          },
+        };
+      return { ...object };
+    });
   if (!objects.length)
     throw new Error('There is no visible artwork to export.');
   // Aggregate bounds incrementally to avoid argument limits on large documents.
@@ -132,7 +145,7 @@ function svgShape(
     : '';
   return svgGeometry(
     shape,
-    `transform="${rectangleSvgTransform(shape)}"${fill}${strokeAttributes(shape)}${shape.type === 'fill-region' ? ' stroke="none"' : ''}${maskId ? ` mask="url(#${maskId})"` : ''}`,
+    `transform="${rectangleSvgTransform(shape)}"${fill}${strokeAttributes(shape)}${shape.type === 'fill-region' || (shape.type === 'text' && shape.fill) ? ' stroke="none"' : ''}${maskId ? ` mask="url(#${maskId})"` : ''}`,
   );
 }
 
