@@ -408,8 +408,10 @@ export function createRasterToVectorDialog(
     'change',
     () => {
       const chosen = file.files?.[0];
-      if (chosen) void load(chosen);
       file.value = '';
+      if (!chosen) return;
+      if (!dialog.open) showTraceDialog();
+      void load(chosen);
     },
     { signal },
   );
@@ -516,46 +518,50 @@ export function createRasterToVectorDialog(
     { signal },
   );
   signal.addEventListener('abort', stop, { once: true });
+  /** Initialise tracing only once a file is chosen, so cancelling leaves the canvas alone. */
+  function showTraceDialog(): void {
+    workspace.cancelGesture();
+    stop();
+    source = undefined;
+    result = undefined;
+    settings = { ...DEFAULT_TRACE_SETTINGS };
+    selectMode('outline');
+    scale.value = '0.25';
+    get<HTMLInputElement>('[data-invert]').checked = false;
+    for (const [key] of sliders) {
+      const field = get<HTMLElement>(`[data-setting="${key}"]`);
+      field.hidden = false;
+      const input = field.querySelector('input')!;
+      input.value = String(settings[key]);
+      field.querySelector('output')!.textContent = input.value;
+      input.style.setProperty(
+        '--slider-progress',
+        `${((Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100}%`,
+      );
+    }
+    original.width = 0;
+    binary.width = 0;
+    output.setAttribute('hidden', '');
+    get<HTMLElement>('[data-output-empty]').hidden = false;
+    get<HTMLElement>('[data-count]').textContent = '';
+    status.textContent = '';
+    error.hidden = true;
+    view = 'binary';
+    updateView();
+    updateAdd();
+    unregister = keyboard.pushEscapeOverlay({
+      dismiss: close,
+      ownsEditableEscape: () => true,
+    });
+    dialog.showModal();
+    get<HTMLButtonElement>('[data-upload]').focus();
+  }
+
   return {
     element: dialog,
     close,
     open() {
-      if (dialog.open) return;
-      workspace.cancelGesture();
-      stop();
-      source = undefined;
-      result = undefined;
-      settings = { ...DEFAULT_TRACE_SETTINGS };
-      selectMode('outline');
-      scale.value = '0.25';
-      get<HTMLInputElement>('[data-invert]').checked = false;
-      for (const [key] of sliders) {
-        const field = get<HTMLElement>(`[data-setting="${key}"]`);
-        field.hidden = false;
-        const input = field.querySelector('input')!;
-        input.value = String(settings[key]);
-        field.querySelector('output')!.textContent = input.value;
-        input.style.setProperty(
-          '--slider-progress',
-          `${((Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100}%`,
-        );
-      }
-      original.width = 0;
-      binary.width = 0;
-      output.setAttribute('hidden', '');
-      get<HTMLElement>('[data-output-empty]').hidden = false;
-      get<HTMLElement>('[data-count]').textContent = '';
-      status.textContent = '';
-      error.hidden = true;
-      view = 'binary';
-      updateView();
-      updateAdd();
-      unregister = keyboard.pushEscapeOverlay({
-        dismiss: close,
-        ownsEditableEscape: () => true,
-      });
-      dialog.showModal();
-      get<HTMLButtonElement>('[data-upload]').focus();
+      if (!dialog.open) file.click();
     },
   };
 }

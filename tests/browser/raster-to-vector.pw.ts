@@ -1,24 +1,41 @@
 // Exercises tracing, selection and undo through the image tool's real dialog.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
   installMockFileSystem,
   saveAndRead,
   type MockFileState,
 } from './file-system-helper';
 
-test('traces a raster into editable paths with undo and redo', async ({
-  page,
-}) => {
-  await page.goto('/');
+/** Capture the native picker directly from the Images menu. */
+async function chooseRaster(page: Page) {
+  const pending = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Images', exact: true }).click();
   await page
     .getByRole('button', { name: 'Raster to Vector', exact: true })
     .click();
+  return pending;
+}
+
+test('cancelling the file picker leaves the tracing dialog closed', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const chooser = await chooseRaster(page);
+  await chooser.element().dispatchEvent('cancel');
+  await expect(
+    page.getByRole('dialog', { name: 'Raster to Vector' }),
+  ).toBeHidden();
+  await (await chooseRaster(page)).setFiles([]);
+  await expect(page.locator('.trace-dialog')).not.toHaveAttribute('open', '');
+});
+
+test('traces a raster into editable paths with undo and redo', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const chooser = await chooseRaster(page);
   const dialog = page.getByRole('dialog', { name: 'Raster to Vector' });
-  await expect(dialog).toBeVisible();
-  const before = await dialog.boundingBox();
-  expect(before?.width).toBeCloseTo(750);
-  expect(before?.height).toBeCloseTo(525);
+  await expect(dialog).toBeHidden();
   const image = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 80;
@@ -30,7 +47,7 @@ test('traces a raster into editable paths with undo and redo', async ({
     ctx.fillRect(10, 10, 45, 35);
     return canvas.toDataURL('image/png').split(',')[1];
   });
-  await dialog.locator('input[type=file]').setInputFiles({
+  await chooser.setFiles({
     name: 'sample.png',
     mimeType: 'image/png',
     buffer: Buffer.from(image, 'base64'),
@@ -39,6 +56,8 @@ test('traces a raster into editable paths with undo and redo', async ({
     dialog.getByRole('button', { name: 'Add to canvas' }),
   ).toBeEnabled();
   await expect(dialog.locator('[data-size]')).toHaveText('20 × 15 mm');
+  const before = await dialog.boundingBox();
+  expect(before?.width).toBeCloseTo(750);
   await page.setViewportSize({ width: 1000, height: 1000 });
   const after = await dialog.boundingBox();
   expect(after?.width).toBeCloseTo(before!.width);
@@ -73,11 +92,11 @@ test('opens from Search and traces a centre line', async ({ page }) => {
   await page
     .getByRole('combobox', { name: 'Search tools' })
     .fill('raster to vector');
+  const pending = page.waitForEvent('filechooser');
   await page.getByRole('option', { name: 'Raster to Vector' }).click();
+  const chooser = await pending;
   const dialog = page.getByRole('dialog', { name: 'Raster to Vector' });
-  await expect(
-    dialog.getByRole('button', { name: /choose an image/i }),
-  ).toBeFocused();
+  await expect(dialog).toBeHidden();
   const image = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 100;
@@ -89,7 +108,7 @@ test('opens from Search and traces a centre line', async ({ page }) => {
     ctx.fillRect(10, 20, 80, 15);
     return canvas.toDataURL('image/png').split(',')[1];
   });
-  await dialog.locator('input[type=file]').setInputFiles({
+  await chooser.setFiles({
     name: 'line.png',
     mimeType: 'image/png',
     buffer: Buffer.from(image, 'base64'),
@@ -109,10 +128,13 @@ test('opens from Search and traces a centre line', async ({ page }) => {
   await expect(
     page.locator('.artwork [data-object-type="path"]'),
   ).not.toHaveCount(0);
-  await page.getByRole('button', { name: 'Images', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'Raster to Vector', exact: true })
-    .click();
+  const reopened = await chooseRaster(page);
+  await reopened.setFiles({
+    name: 'line.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(image, 'base64'),
+  });
+  await expect(dialog.getByRole('tab', { name: 'Outline' })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 740 });
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
@@ -122,25 +144,10 @@ test('accepts dropped images and recovers from an invalid upload', async ({
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Images', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'Raster to Vector', exact: true })
-    .click();
+  const chooser = await chooseRaster(page);
   const dialog = page.getByRole('dialog', { name: 'Raster to Vector' });
   const upload = dialog.getByRole('button', { name: 'Choose an image' });
-  await expect(upload).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Cancel' })).toHaveCount(0);
-  await page.mouse.click(2, 2);
-  await expect(dialog).toBeHidden();
-  await page.getByRole('button', { name: 'Images', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'Raster to Vector', exact: true })
-    .click();
-  await expect(upload).toBeVisible();
-  await expect(
-    dialog.getByRole('tablist', { name: 'Trace mode' }),
-  ).toBeHidden();
-  await dialog.locator('input[type=file]').setInputFiles({
+  await chooser.setFiles({
     name: 'bad.png',
     mimeType: 'image/png',
     buffer: Buffer.from('invalid'),
@@ -219,10 +226,7 @@ test('keeps multiple traced outlines and holes as distinct editable paths', asyn
 }) => {
   await installMockFileSystem(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Images', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'Raster to Vector', exact: true })
-    .click();
+  const chooser = await chooseRaster(page);
   const dialog = page.getByRole('dialog', { name: 'Raster to Vector' });
   const image = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
@@ -238,7 +242,7 @@ test('keeps multiple traced outlines and holes as distinct editable paths', asyn
     ctx.fillRect(30, 30, 20, 20);
     return canvas.toDataURL('image/png').split(',')[1];
   });
-  await dialog.locator('input[type=file]').setInputFiles({
+  await chooser.setFiles({
     name: 'multiple.png',
     mimeType: 'image/png',
     buffer: Buffer.from(image, 'base64'),
@@ -300,10 +304,7 @@ test('keeps multiple traced outlines and holes as distinct editable paths', asyn
 
 test('keeps separated centre lines as distinct paths', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Images', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'Raster to Vector', exact: true })
-    .click();
+  const chooser = await chooseRaster(page);
   const dialog = page.getByRole('dialog', { name: 'Raster to Vector' });
   const image = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
@@ -317,7 +318,7 @@ test('keeps separated centre lines as distinct paths', async ({ page }) => {
     ctx.fillRect(10, 65, 100, 12);
     return canvas.toDataURL('image/png').split(',')[1];
   });
-  await dialog.locator('input[type=file]').setInputFiles({
+  await chooser.setFiles({
     name: 'lines.png',
     mimeType: 'image/png',
     buffer: Buffer.from(image, 'base64'),

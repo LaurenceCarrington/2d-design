@@ -333,7 +333,7 @@ export const helpTopics: HelpTopic[] = [
       ],
       [
         tools['raster-to-vector'],
-        'Choose or drop an image into the tracing window. Compare Original and Binary to check which details the trace will keep. Adjust the threshold if details disappear or join together.',
+        'Choose an image from your device to open the tracing window. Click the source preview or drop another image onto it to replace it. Compare Original and Binary to check which details the trace will keep. Adjust the threshold if details disappear or join together.',
       ],
       [
         'Choose a tracing method',
