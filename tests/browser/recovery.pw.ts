@@ -1,4 +1,5 @@
 // Exercises opt-in recovery, completed edits, failures, and multiple documents.
+import { installMockFileSystem, saveAndRead } from './file-system-helper';
 import { expect, test, type Page } from '@playwright/test';
 
 /** Draws one rectangle through the normal canvas interaction. */
@@ -484,4 +485,30 @@ test('reuses a closed workspace on restart without duplicating its recovery hist
   expect(await restarted.evaluate((k) => sessionStorage.getItem(k), key)).toBe(
     id,
   );
+});
+
+test('warns on reload only while a project has unprotected edits', async ({
+  page,
+}) => {
+  await installMockFileSystem(page);
+  await page.goto('/');
+  /** Inspect the warning request without dismissing an actual browser prompt. */
+  const warned = () =>
+    page.evaluate(
+      () =>
+        !window.dispatchEvent(new Event('beforeunload', { cancelable: true })),
+    );
+  await expect(page.getByRole('region', { name: 'Untitled 1' })).toBeVisible();
+  expect(await warned()).toBe(false);
+  await drawRectangle(page);
+  expect(await warned()).toBe(true);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  expect(await warned()).toBe(false);
+  await page.getByRole('button', { name: 'Redo', exact: true }).click();
+  await saveAndRead(page);
+  expect(await warned()).toBe(false);
+  await drawRectangle(page, 500);
+  await page.getByRole('button', { name: 'File', exact: true }).click();
+  await page.getByRole('button', { name: 'New', exact: true }).click();
+  expect(await warned()).toBe(true);
 });

@@ -33,6 +33,7 @@ export function createExportDialog(
   restoreFocus: () => void,
   signal: AbortSignal,
   mode: 'export' | 'save-as' = 'export',
+  onProjectDownload?: () => void,
 ): ExportDialog {
   const isSaveAs = mode === 'save-as';
   const title = isSaveAs ? 'Save As' : 'Export';
@@ -241,6 +242,7 @@ export function createExportDialog(
         }
         if (ticket !== run || !dialog.open) return;
         downloadBlob(blob, outputName);
+        if (kind === 'json') onProjectDownload?.();
         close();
       } catch (problem) {
         if (ticket !== run || !dialog.open) return;

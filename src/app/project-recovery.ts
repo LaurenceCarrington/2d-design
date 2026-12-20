@@ -33,6 +33,7 @@ export interface ProjectRecovery {
   >;
   setEnabled(enabled: boolean): Promise<void>;
   isEnabled(): boolean;
+  isBackedUp(): boolean;
   hasChoice(): boolean;
   changed(): void;
   subscribe(listener: () => void): () => void;
@@ -304,6 +305,7 @@ export function createProjectRecovery(
       listeners.forEach((listener) => listener());
     },
     isEnabled: () => enabled,
+    isBackedUp: () => enabled && !!db && !dirty && !writing,
     hasChoice: () => choice === 'enabled' || choice === 'disabled',
     changed,
     /** Subscribes to preference changes for the Settings view. */

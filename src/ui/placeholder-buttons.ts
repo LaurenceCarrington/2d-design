@@ -1783,6 +1783,7 @@ export function createPlaceholderButtons(
   openDocument: () => void,
   getProjectName: () => string,
   recovery: ProjectRecovery,
+  onProjectDownload: () => void,
 ): {
   controls: DocumentFragment;
   closeAll: () => void;
@@ -1826,6 +1827,7 @@ export function createPlaceholderButtons(
         .querySelector<HTMLButtonElement>('[aria-label="File"]')
         ?.focus(),
     signal,
+    onProjectDownload,
   );
   const layerPropertiesDialog = createLayerPropertiesDialog(
     design,

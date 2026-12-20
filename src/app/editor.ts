@@ -41,6 +41,7 @@ interface DocumentEditor {
   readonly keyboard: KeyboardControls;
   readonly closeAll: () => void;
   readonly recoverySnapshot: () => string;
+  readonly hasUnsavedChanges: () => boolean;
 }
 
 /** File handle and last-seen contents for safe subsequent saves. */
@@ -270,6 +271,15 @@ export function mountEditor(root: HTMLElement): () => void {
       };
     }
     let committed = committedState();
+    let saved = committed;
+    /** Compare only on navigation or close so undoing to the saved design clears the warning. */
+    function hasUnsavedChanges(): boolean {
+      return (
+        saved !== committed &&
+        serializeProject(saved, projectName) !==
+          serializeProject(committed, projectName)
+      );
+    }
     let recoveryContents: string | undefined;
     const unsubscribeRecovery = design.subscribeCommitted(() => {
       committed = committedState();
@@ -330,11 +340,13 @@ export function mountEditor(root: HTMLElement): () => void {
         const nextName = chooseLocation
           ? handle.name.replace(/\.json$/i, '').trim() || projectName
           : projectName;
-        const contents = serializeProject(design, nextName);
+        const writing = committed;
+        const contents = serializeProject(writing, nextName);
         if (documentLifetime.signal.aborted) return false;
         await writeProjectFile(handle, contents);
         if (documentLifetime.signal.aborted) return false;
         file = { handle, contents };
+        saved = writing;
         if (chooseLocation) {
           projectName = nextName;
           recoveryContents = undefined;
@@ -369,6 +381,9 @@ export function mountEditor(root: HTMLElement): () => void {
       chooseProject,
       () => projectName,
       recovery,
+      () => {
+        saved = committed;
+      },
     );
     namespaceControls(ui.controls, number);
     panel.append(workspace.element, ui.controls);
@@ -378,6 +393,7 @@ export function mountEditor(root: HTMLElement): () => void {
       lifetime: documentLifetime,
       keyboard,
       closeAll: ui.closeAll,
+      hasUnsavedChanges,
       recoverySnapshot: () =>
         (recoveryContents ??= serializeProject(committed, projectName)),
     };
@@ -425,6 +441,20 @@ export function mountEditor(root: HTMLElement): () => void {
     lifetime.abort();
     root.replaceChildren();
   }
+  // Check hidden projects too. A queued or failed recovery write cannot protect them yet.
+  window.addEventListener(
+    'beforeunload',
+    (event) => {
+      if (
+        recovery.isBackedUp() ||
+        !editors.some((editor) => editor.hasUnsavedChanges())
+      )
+        return;
+      event.preventDefault();
+      event.returnValue = true;
+    },
+    { signal: lifetime.signal },
+  );
   // Keep the editor alive when the browser puts the page in the back-forward cache.
   window.addEventListener(
     'pagehide',

@@ -12,6 +12,7 @@ export function createSaveAsDialog(
   getName: () => string,
   restoreFocus: () => void,
   signal: AbortSignal,
+  onProjectDownload: () => void,
 ): ExportDialog {
   return createExportDialog(
     document,
@@ -21,5 +22,6 @@ export function createSaveAsDialog(
     restoreFocus,
     signal,
     'save-as',
+    onProjectDownload,
   );
 }
