@@ -786,7 +786,8 @@ export function createSelectionBar(
     const openPaths = editable.filter((item) => openPathEndpoints(item));
     const closable =
       openPaths.length > 1
-        ? pendingEndpointConnections(openPaths, document.objects).length > 0
+        ? pendingEndpointConnections(openPaths, document.objects, true).length >
+          0
         : openPaths.some(canClosePath);
     // Text has its own controls; retain Close path for selections containing shapes.
     closePath.hidden =

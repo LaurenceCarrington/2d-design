@@ -1,7 +1,11 @@
 // Checks atomic path closure, exact arc geometry, persistence and fabrication exports.
 import { describe, expect, it } from 'vitest';
 import { createDocument } from '../src/document/document';
-import { closePath, canClosePath } from '../src/geometry/close-path';
+import {
+  closePath,
+  canClosePath,
+  pendingEndpointConnections,
+} from '../src/geometry/close-path';
 import { shapePath, findShapeAtPoint } from '../src/geometry/shape-geometry';
 import { previewContour } from '../src/geometry/preview-contours';
 import { findDissectSection } from '../src/geometry/dissect';
@@ -172,4 +176,19 @@ describe('close selected paths', () => {
     doc.undo();
     expect(doc.objects[0].closed).toBe(true);
   });
+});
+
+it('uses selection order to break equal distances and returns the same first bridge for the toolbar', () => {
+  const doc = createDocument();
+  for (const y of [9, 6, 3, 0])
+    doc.addShape('line', { x: 0, y, width: 100, height: 0, rotation: 0 });
+  const all = pendingEndpointConnections(doc.objects, doc.objects);
+  expect(all).toHaveLength(4);
+  expect(all[0].map((e) => e.point)).toEqual([
+    { x: 0, y: 9 },
+    { x: 0, y: 6 },
+  ]);
+  expect(pendingEndpointConnections(doc.objects, doc.objects, true)).toEqual(
+    all.slice(0, 1),
+  );
 });
