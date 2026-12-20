@@ -165,3 +165,28 @@ describe('JSON project loading', () => {
     ).toThrow();
   });
 });
+
+it('rejects arrays that coerce to valid layer, shape or stroke names', () => {
+  const doc = createDocument();
+  const id = doc.addRectangle({
+    x: 0,
+    y: 0,
+    width: 40,
+    height: 20,
+    rotation: 0,
+  });
+  doc.updateObject(id, {
+    ...doc.objects[0],
+    stroke: { width: 2, pattern: 'solid' },
+  });
+  const saved = serializeProject(doc, 'Check types');
+  const project = JSON.parse(saved);
+  project.layers[0].type = ['engrave'];
+  expect(() => parseProject(JSON.stringify(project))).toThrow(/layers/);
+  project.layers[0].type = 'engrave';
+  project.objects[0].type = ['rectangle'];
+  expect(() => parseProject(JSON.stringify(project))).toThrow(/Object 1/);
+  project.objects[0].type = 'rectangle';
+  project.objects[0].stroke.pattern = ['solid'];
+  expect(() => parseProject(JSON.stringify(project))).toThrow(/Object 1/);
+});

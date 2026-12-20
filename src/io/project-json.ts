@@ -289,11 +289,12 @@ export function parseProject(contents: string): ProjectJson {
       (Object.hasOwn(value, 'visible') && typeof value.visible !== 'boolean') ||
       (Object.hasOwn(value, 'locked') && typeof value.locked !== 'boolean') ||
       (Object.hasOwn(value, 'type') &&
-        !(
-          version >= 10
-            ? ['artwork', 'cut', 'engrave', 'score']
-            : ['cut', 'engrave', 'score']
-        ).includes(String(value.type))) ||
+        (typeof value.type !== 'string' ||
+          !(
+            version >= 10
+              ? ['artwork', 'cut', 'engrave', 'score']
+              : ['cut', 'engrave', 'score']
+          ).includes(value.type))) ||
       (Object.hasOwn(value, 'color') &&
         (typeof value.color !== 'string' ||
           !/^#[0-9a-f]{6}$/i.test(value.color)))
@@ -358,17 +359,17 @@ export function parseProject(contents: string): ProjectJson {
         ) ||
         !isText(object.id) ||
         ids.has(object.id) ||
+        typeof object.type !== 'string' ||
         (Object.hasOwn(object, 'stroke') &&
           (version < 24 ||
-            ['image', 'text', 'fill-region'].includes(String(object.type)) ||
+            ['image', 'text', 'fill-region'].includes(object.type) ||
             !isRecord(object.stroke) ||
             !hasFields(object.stroke, ['width', 'pattern']) ||
             !isFiniteNumber(object.stroke.width) ||
             object.stroke.width < MIN_STROKE_WIDTH ||
             object.stroke.width > MAX_STROKE_WIDTH ||
-            !['solid', 'dashed', 'dotted'].includes(
-              String(object.stroke.pattern),
-            ))) ||
+            typeof object.stroke.pattern !== 'string' ||
+            !['solid', 'dashed', 'dotted'].includes(object.stroke.pattern))) ||
         (object.type === 'image'
           ? version < 22 ||
             !isRecord(object.image) ||
@@ -430,7 +431,7 @@ export function parseProject(contents: string): ProjectJson {
           'text',
           'fill-region',
           'image',
-        ].includes(String(object.type)) ||
+        ].includes(object.type) ||
         (object.type === 'arc'
           ? !isFiniteNumber(object.arcStart) ||
             !isFiniteNumber(object.arcSweep) ||
