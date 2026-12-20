@@ -253,6 +253,13 @@ test('keeps duplicated tabs from overwriting each other', async ({ page }) => {
   await expect(other.locator('.artwork rect')).toHaveCount(1);
   await drawRectangle(other, 500);
   await waitForSaved(other, 2);
+  const [third] = await Promise.all([
+    other.waitForEvent('popup'),
+    other.evaluate(() => window.open(location.href, '_blank')),
+  ]);
+  await expect(third.locator('.artwork rect')).toHaveCount(2);
+  await drawRectangle(third, 650);
+  await waitForSaved(third, 3);
   await page.reload();
   await expect(page.locator('.artwork rect')).toHaveCount(1);
   await other.reload();

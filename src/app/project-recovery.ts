@@ -81,23 +81,31 @@ export function createProjectRecovery(
     sourceId = sessionStorage.getItem(SESSION_KEY) ?? '';
     id = sourceId || crypto.randomUUID();
     if (navigator.locks) {
-      await new Promise<void>((resolve, reject) => {
-        void navigator.locks
-          .request(
-            `2d-design-recovery-${id}`,
-            { ifAvailable: true },
-            async (lock) => {
-              if (!lock) id = crypto.randomUUID();
-              sessionStorage.setItem(SESSION_KEY, id);
-              resolve();
-              if (lock && !disposed)
-                await new Promise<void>((done) => {
-                  releaseLock = done;
-                });
-            },
-          )
-          .catch(reject);
-      });
+      while (
+        !(await new Promise<boolean>((resolve, reject) => {
+          void navigator.locks
+            .request(
+              `2d-design-recovery-${id}`,
+              { ifAvailable: true },
+              async (lock) => {
+                if (!lock) {
+                  resolve(false);
+                  return;
+                }
+                sessionStorage.setItem(SESSION_KEY, id);
+                resolve(true);
+                if (!disposed)
+                  await new Promise<void>((done) => {
+                    releaseLock = done;
+                  });
+              },
+            )
+            .catch(reject);
+        }))
+      ) {
+        // A duplicate of this tab will inherit the new ID too. Lock it before writing.
+        id = crypto.randomUUID();
+      }
     } else {
       // A fresh key avoids overwriting another tab when Web Locks are unavailable.
       id = crypto.randomUUID();
@@ -111,9 +119,15 @@ export function createProjectRecovery(
       throw error;
     }
     db.onversionchange = () => {
-      db?.close();
-      db = undefined;
+      releaseStore();
     };
+  }
+  /** Force a new lock before any write to the replacement workspace. */
+  function releaseStore(): void {
+    db?.close();
+    db = undefined;
+    releaseLock?.();
+    releaseLock = undefined;
   }
   /** Shares one database-opening operation across simultaneous controls. */
   function prepare(): Promise<void> {
@@ -243,6 +257,7 @@ export function createProjectRecovery(
         prepareOffline();
         return { projects, activeIndex: saved.activeIndex };
       } catch {
+        releaseStore();
         // A damaged record is retained under its original key for possible recovery.
         id = crypto.randomUUID();
         sessionStorage.setItem(SESSION_KEY, id);
@@ -287,6 +302,7 @@ export function createProjectRecovery(
         if (timer !== undefined) clearTimeout(timer);
         timer = undefined;
         previous = undefined;
+        releaseStore();
         // Keep previous copies intact if recovery is later enabled for different work.
         id = crypto.randomUUID();
         sessionStorage.setItem(SESSION_KEY, id);
@@ -303,6 +319,7 @@ export function createProjectRecovery(
     },
     /** Ensures a later retry cannot overwrite a recovery record that failed to load. */
     protectExisting() {
+      releaseStore();
       id = crypto.randomUUID();
       try {
         sessionStorage.setItem(SESSION_KEY, id);
