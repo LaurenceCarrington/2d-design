@@ -83,7 +83,7 @@ test('downloads an editable JSON copy without opening a picker or changing the s
   expect(state.savePickerCalls).toBe(1);
   expect(state.files[original.filename]).toBe(original.contents);
   await expect(
-    page.getByRole('button', { name: 'Current document: Untitled 1' }),
+    page.getByRole('region', { exact: true, name: 'Untitled 1' }),
   ).toBeVisible();
   const next = await saveAndRead(page);
   expect(next.filename).toBe(original.filename);

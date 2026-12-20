@@ -82,9 +82,11 @@ test('Save chooses a file once, then updates it with precise document data', asy
   expect(first.project).not.toHaveProperty('selection');
   await expect(page.locator('.artwork rect')).toHaveCount(1);
   await expect(
-    page.getByRole('button', { name: 'Current document: laser-part' }),
+    page.getByRole('region', { exact: true, name: 'laser-part' }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Properties' }).click();
+  await expect(
+    page.getByRole('region', { name: 'Properties menu' }),
+  ).toBeVisible();
   await page.getByLabel('X', { exact: true }).fill('42.125');
   await page.getByLabel('X', { exact: true }).blur();
   const again = await save(page);
@@ -139,7 +141,7 @@ test('opening a project keeps its file association and guards external changes',
   await page.getByRole('button', { name: 'File' }).click();
   await page.getByRole('button', { name: 'Open', exact: true }).click();
   await expect(
-    page.getByRole('button', { name: 'Current document: Part' }),
+    page.getByRole('region', { exact: true, name: 'Part' }),
   ).toBeVisible();
   await page.mouse.click(320, 250);
   await page.getByRole('button', { name: 'Properties' }).click();
@@ -210,7 +212,7 @@ test('cancelling the save picker keeps the document available and unsaved', asyn
     .toBe(1);
   expect((await fileState(page)).writes).toBe(0);
   await expect(
-    page.getByRole('button', { name: 'Current document: Untitled 1' }),
+    page.getByRole('region', { exact: true, name: 'Untitled 1' }),
   ).toBeVisible();
   const saved = await save(page);
   expect(saved.filename).toBe('Untitled 1.json');
