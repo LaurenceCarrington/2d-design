@@ -1,5 +1,6 @@
 // Exercises the Line tool, selection, and project persistence in a browser.
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { disableGridSnap } from './grid-helper';
 import { activateSelect } from './select-tool-helper';
 import {
   installMockFileSystem,
@@ -85,6 +86,7 @@ test('draws and selects lines, constrains Shift, and cancels a preview', async (
 test('single-line handles follow endpoints and support movement, rotation and zoom', async ({
   page,
 }) => {
+  await disableGridSnap(page);
   await page.goto('/');
   await activateLine(page);
   await drag(page, 300, 250, 400, 310);
@@ -186,6 +188,7 @@ test('single-line handles follow endpoints and support movement, rotation and zo
 
 test('drawing and saving preserve an editable line', async ({ page }) => {
   await installMockFileSystem(page);
+  await disableGridSnap(page);
   await page.goto('/');
   await activateLine(page);
   await drag(page, 220.5, 200.25, 300.5, 200.25);
@@ -218,6 +221,7 @@ test('drawing and saving preserve an editable line', async ({ page }) => {
 });
 
 test('draws at the pointer after panning and zooming', async ({ page }) => {
+  await disableGridSnap(page);
   await page.goto('/');
   await activateLine(page);
   await page.mouse.move(650, 400);

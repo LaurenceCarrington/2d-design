@@ -1,5 +1,6 @@
 // Exercises shape creation and canvas-aligned transformations in a real browser.
 import { expect, test, type Page } from '@playwright/test';
+import { disableGridSnap } from './grid-helper';
 import { activateSelect } from './select-tool-helper';
 
 /** Activates a named Shapes menu tool. */
@@ -26,6 +27,7 @@ async function centre(page: Page, selector: string): Promise<[number, number]> {
 }
 
 test('Shift drawing and polygon properties', async ({ page }) => {
+  await disableGridSnap(page);
   await page.goto('/');
   await tool(page, 'Ellipse');
   await page.mouse.move(300, 250);
@@ -42,7 +44,7 @@ test('Shift drawing and polygon properties', async ({ page }) => {
   await expect(page.locator('.artwork ellipse')).toHaveCount(1);
   await tool(page, 'Polygon');
   await page.keyboard.press('ArrowUp');
-  await page.getByRole('button', { name: 'Properties' }).click();
+  await page.getByRole('button', { name: 'Properties', exact: true }).click();
   await expect(page.getByText('No object selected')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add to canvas' })).toHaveCount(
     0,
@@ -51,12 +53,16 @@ test('Shift drawing and polygon properties', async ({ page }) => {
   await expect(page.locator('.artwork path')).toHaveCount(1);
   await activateSelect(page);
   await page.mouse.click(270, 145);
-  await page.getByRole('button', { name: 'Properties' }).click();
+  await expect(
+    page.getByRole('region', { name: 'Properties menu' }),
+  ).toBeVisible();
   await expect(page.getByLabel('Sides / points')).toHaveValue('7');
   await page.getByLabel('Sides / points').fill('8');
   await page.getByLabel('Sides / points').blur();
   await page.getByRole('button', { name: 'Undo' }).click();
-  await page.getByRole('button', { name: 'Properties' }).click();
+  await expect(
+    page.getByRole('region', { name: 'Properties menu' }),
+  ).toBeVisible();
   await expect(page.getByLabel('Sides / points')).toHaveValue('7');
 });
 
@@ -246,9 +252,10 @@ test('Shift selection and Escape restore a shared live transform', async ({
 test('circle properties appear after selecting the drawn circle', async ({
   page,
 }) => {
+  await disableGridSnap(page);
   await page.goto('/');
   await tool(page, 'Circle');
-  await page.getByRole('button', { name: 'Properties' }).click();
+  await page.getByRole('button', { name: 'Properties', exact: true }).click();
   await expect(page.getByText('No object selected')).toBeVisible();
   await drag(page, [360, 250], [396, 250]);
   expect(
@@ -259,7 +266,9 @@ test('circle properties appear after selecting the drawn circle', async ({
   ).toBeCloseTo(3.6, 10);
   await activateSelect(page);
   await page.mouse.click(396, 250);
-  await page.getByRole('button', { name: 'Properties' }).click();
+  await expect(
+    page.getByRole('region', { name: 'Properties menu' }),
+  ).toBeVisible();
   await expect
     .poll(async () =>
       Number(await page.getByLabel('Width', { exact: true }).inputValue()),

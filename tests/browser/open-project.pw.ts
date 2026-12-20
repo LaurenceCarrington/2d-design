@@ -1,6 +1,7 @@
 // Exercises real JSON save/open round trips and invalid-file handling.
 import { expect, test, type Page } from '@playwright/test';
 import { openDocuments } from './project-list-helper';
+import { disableGridSnap } from './grid-helper';
 import { activateSelect } from './select-tool-helper';
 import { rectangleHandles } from '../../src/geometry/rectangle-transform';
 import { installMockFileSystem, saveAndRead } from './file-system-helper';
@@ -160,6 +161,7 @@ test('a reopened rectangle can be selected, transformed, and edited immediately'
   page,
 }) => {
   await installMockFileSystem(page, false);
+  await disableGridSnap(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Shapes' }).click();
   await page.getByRole('button', { name: 'Rectangle', exact: true }).click();
@@ -217,6 +219,7 @@ test('a reopened rotated and sheared rectangle remains selectable and movable', 
   page,
 }) => {
   await installMockFileSystem(page, false);
+  await disableGridSnap(page);
   await page.goto('/');
   const shape = {
     id: 'affine-rectangle',
