@@ -1,5 +1,6 @@
 // Ensures drawing does not show selection boxes until Select explicitly selects artwork.
-import { expect, test, type Page } from '@playwright/test';
+import { test } from './editor-test';
+import { expect, type Page } from '@playwright/test';
 import { activateSelect } from './select-tool-helper';
 
 /** Draws between two screen coordinates. */

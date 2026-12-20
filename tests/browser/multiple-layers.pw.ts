@@ -1,5 +1,6 @@
 // Exercises adding, selecting, and persisting multiple ordered layers.
-import { expect, test, type Page } from '@playwright/test';
+import { test } from './editor-test';
+import { expect, type Page } from '@playwright/test';
 import { activateSelect } from './select-tool-helper';
 import {
   installMockFileSystem,
