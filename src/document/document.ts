@@ -1364,6 +1364,7 @@ export function createDocument(seed?: DocumentSeed): DesignDocument {
           width,
           height,
           rotation: 0,
+          ...(section.object.stroke ? { stroke: section.object.stroke } : {}),
           basis: { x, y, width, height },
           vertices: points.map((point) => ({ ...point })),
         };

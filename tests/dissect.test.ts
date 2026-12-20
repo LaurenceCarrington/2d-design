@@ -295,3 +295,23 @@ it.each([10, 30, 60])(
     expect(doc.objects[0].nodes![1].out).toEqual({ x: 100, y: 15 });
   },
 );
+
+it('retains the original stroke on both pieces after a straight cut', () => {
+  const doc = createDocument();
+  const id = line(doc, [0, 0], [40, 0]);
+  const stroke = { width: 2, pattern: 'dashed' as const };
+  doc.updateObject(id, { ...doc.objects[0], stroke });
+  line(doc, [10, -5], [10, 5]);
+  line(doc, [20, -5], [20, 5]);
+  const section = findDissectSection(
+    doc.objects,
+    doc.objects,
+    { x: 15, y: 0 },
+    0.01,
+  )!;
+  expect(doc.deleteDissectSection(section)).toBe(true);
+  expect(doc.objects.slice(0, 2).map((o) => o.stroke)).toEqual([
+    stroke,
+    stroke,
+  ]);
+});
