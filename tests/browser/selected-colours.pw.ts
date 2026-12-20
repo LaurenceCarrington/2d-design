@@ -7,7 +7,10 @@ test('uses dark grey selected surfaces with readable labels and row actions', as
   await page.goto('/');
   const file = page.getByRole('button', { name: 'File', exact: true });
   await file.click();
-  await expect(file).toHaveCSS('background-color', 'rgb(51, 51, 51)');
+  await expect(file).toHaveCSS(
+    'background-color',
+    'color(srgb 0.15 0.15 0.15)',
+  );
   await expect(file).toHaveCSS('color', 'rgb(255, 255, 255)');
   await page.keyboard.press('Escape');
 
@@ -19,7 +22,7 @@ test('uses dark grey selected surfaces with readable labels and row actions', as
     await row.evaluate(
       (element) => getComputedStyle(element, '::before').backgroundColor,
     ),
-  ).toBe('rgb(51, 51, 51)');
+  ).toBe('color(srgb 0.15 0.15 0.15)');
   await expect(name).toHaveCSS('color', 'rgb(255, 255, 255)');
   const visibility = page.getByRole('button', { name: 'Hide Layer 1' });
   await visibility.hover();
@@ -33,9 +36,17 @@ test('uses dark grey selected surfaces with readable labels and row actions', as
 
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   const grid = page.getByRole('button', { name: 'Grid', exact: true });
-  await expect(grid).toHaveCSS('background-color', 'rgb(51, 51, 51)');
+  await expect(grid).toHaveCSS(
+    'background-color',
+    'color(srgb 0.15 0.15 0.15)',
+  );
   await expect(grid).toHaveCSS('color', 'rgb(255, 255, 255)');
-  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
-  await expect(grid).toHaveCSS('background-color', 'rgb(80, 80, 80)');
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'dark';
+  });
+  await expect(grid).toHaveCSS(
+    'background-color',
+    'color(srgb 0.235294 0.235294 0.235294)',
+  );
   await expect(grid).toHaveCSS('color', 'rgb(255, 255, 255)');
 });
