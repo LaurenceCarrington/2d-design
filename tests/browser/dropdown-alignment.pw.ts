@@ -16,12 +16,16 @@ async function checkAlignment(trigger: Locator, list: Locator): Promise<void> {
   await expect(list).toBeVisible();
   const triggerBox = (await trigger.boundingBox())!;
   const listBox = (await list.boundingBox())!;
-  const gap = listBox.y >= triggerBox.y + triggerBox.height
-    ? listBox.y - (triggerBox.y + triggerBox.height)
-    : triggerBox.y - (listBox.y + listBox.height);
+  const gap =
+    listBox.y >= triggerBox.y + triggerBox.height
+      ? listBox.y - (triggerBox.y + triggerBox.height)
+      : triggerBox.y - (listBox.y + listBox.height);
   expect(gap).toBeCloseTo(8, 1);
   await expect(list).toHaveCSS('border-radius', '12px');
-  await expect(trigger).toHaveCSS('border-radius', '12px');
+  const compact = await trigger.evaluate(
+    (element) => !!element.closest('.selection-bar'),
+  );
+  await expect(trigger).toHaveCSS('border-radius', compact ? '8px' : '12px');
   const valueLeft = await textLeft(trigger.locator('span'));
   for (const option of await list.getByRole('option').all()) {
     expect(await textLeft(option)).toBeCloseTo(valueLeft, 1);
@@ -90,12 +94,17 @@ test('aligns the selection-bar font value and options', async ({ page }) => {
   const input = page.getByRole('textbox', { name: 'Canvas text' });
   await input.fill('Label');
   await input.press('Enter');
-  const point = await page.locator('.artwork [data-object-type="text"]').evaluate((node) => {
-    const path = node as SVGPathElement;
-    const point = path.getPointAtLength(0);
-    const matrix = path.getScreenCTM()!;
-    return { x: matrix.a * point.x + matrix.c * point.y + matrix.e, y: matrix.b * point.x + matrix.d * point.y + matrix.f };
-  });
+  const point = await page
+    .locator('.artwork [data-object-type="text"]')
+    .evaluate((node) => {
+      const path = node as SVGPathElement;
+      const point = path.getPointAtLength(0);
+      const matrix = path.getScreenCTM()!;
+      return {
+        x: matrix.a * point.x + matrix.c * point.y + matrix.e,
+        y: matrix.b * point.x + matrix.d * point.y + matrix.f,
+      };
+    });
   await page.mouse.click(point.x, point.y);
   const bar = page.getByRole('group', { name: 'Selection bar' });
   const font = bar.getByRole('button', { name: 'Font: Lato' });
