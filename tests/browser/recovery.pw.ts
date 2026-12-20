@@ -465,3 +465,23 @@ test('keeps the latest project when an additional history checkpoint exceeds sto
   await page.reload();
   await expect(page.locator('.artwork rect')).toHaveCount(2);
 });
+
+test('reuses a closed workspace on restart without duplicating its recovery history', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Enable local recovery' }).click();
+  await drawRectangle(page);
+  await waitForSaved(page, 1);
+  const key = '2d-design-local-recovery-session-v1';
+  const id = await page.evaluate((k) => sessionStorage.getItem(k), key);
+  expect(id).toBeTruthy();
+  await page.close();
+  const restarted = await context.newPage();
+  await restarted.goto('/');
+  await expect(restarted.locator('.artwork rect')).toHaveCount(1);
+  expect(await restarted.evaluate((k) => sessionStorage.getItem(k), key)).toBe(
+    id,
+  );
+});

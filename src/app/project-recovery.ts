@@ -2,7 +2,8 @@
 import { parseProject, type ProjectJson } from '../io/project-json';
 import {
   openRecoveryStore,
-  readRecoveryWorkspaces,
+  readWorkspace,
+  visitWorkspaces,
   writeRecoveryWorkspace,
   type RecoveryWorkspace,
   type RecoveryVersion,
@@ -79,6 +80,11 @@ export function createProjectRecovery(
   /** Acquires a tab-specific lock or forks a duplicate tab's recovery key. */
   async function prepareStore(): Promise<void> {
     sourceId = sessionStorage.getItem(SESSION_KEY) ?? '';
+    db = await openRecoveryStore();
+    db.onversionchange = releaseStore;
+    // Reuse an idle workspace on browser restart. Live tabs still fork via Web Locks.
+    if (!sourceId && choice === 'enabled' && navigator.locks)
+      sourceId = (await readWorkspace(db))?.id ?? '';
     id = sourceId || crypto.randomUUID();
     if (navigator.locks) {
       while (
@@ -111,16 +117,6 @@ export function createProjectRecovery(
       id = crypto.randomUUID();
       sessionStorage.setItem(SESSION_KEY, id);
     }
-    try {
-      db = await openRecoveryStore();
-    } catch (error) {
-      releaseLock?.();
-      releaseLock = undefined;
-      throw error;
-    }
-    db.onversionchange = () => {
-      releaseStore();
-    };
   }
   /** Force a new lock before any write to the replacement workspace. */
   function releaseStore(): void {
@@ -131,9 +127,14 @@ export function createProjectRecovery(
   }
   /** Shares one database-opening operation across simultaneous controls. */
   function prepare(): Promise<void> {
+    if (preparation) return preparation;
     if (db) return Promise.resolve();
-    if (!preparation)
-      preparation = prepareStore().finally(() => {
+    preparation = prepareStore()
+      .catch((error) => {
+        releaseStore();
+        throw error;
+      })
+      .finally(() => {
         preparation = undefined;
       });
     return preparation;
@@ -228,16 +229,9 @@ export function createProjectRecovery(
     async initialize() {
       if (choice !== 'enabled') return;
       await prepare();
-      const records = await readRecoveryWorkspaces(db!);
-      const validRecords = records.filter(
-        (item) =>
-          item &&
-          Array.isArray(item.projects) &&
-          typeof item.updatedAt === 'number',
-      );
       const saved =
-        validRecords.find((item) => item.id === sourceId) ??
-        validRecords.sort((a, b) => b.updatedAt - a.updatedAt)[0];
+        (sourceId ? await readWorkspace(db!, sourceId) : undefined) ??
+        (await readWorkspace(db!));
       if (!saved) {
         enabled = true;
         prepareOffline();
@@ -348,9 +342,8 @@ export function createProjectRecovery(
     /** Lists saved projects across previous workspace copies without modifying them. */
     async listVersions() {
       await prepare();
-      const records = await readRecoveryWorkspaces(db!);
       const entries: RecoveryVersionEntry[] = [];
-      for (const record of records) {
+      await visitWorkspaces(db!, (record) => {
         const snapshots: RecoveryVersion[] = [
           {
             id: `latest:${record.id}`,
@@ -379,7 +372,7 @@ export function createProjectRecovery(
               };
               if (typeof data.name === 'string' && Array.isArray(data.objects))
                 entries.push({
-                  key: version.id,
+                  key: JSON.stringify([record.id, version.id]),
                   index,
                   name: data.name,
                   updatedAt: version.updatedAt,
@@ -390,20 +383,18 @@ export function createProjectRecovery(
             }
           });
         }
-      }
+      });
       return entries.sort((a, b) => b.updatedAt - a.updatedAt);
     },
     /** Validates a chosen version and opens it as a separate, unsaved project. */
     async openVersion(key, index) {
       await prepare();
-      const records = await readRecoveryWorkspaces(db!);
-      const selected = key.startsWith('latest:')
-        ? records.find((record) => `latest:${record.id}` === key)
-        : records
-            .flatMap((record) =>
-              Array.isArray(record.versions) ? record.versions : [],
-            )
-            .find((version) => version && version.id === key);
+      const [workspaceId, versionId] = JSON.parse(key) as [string, string];
+      const record = await readWorkspace(db!, workspaceId);
+      const selected =
+        versionId === `latest:${workspaceId}`
+          ? record
+          : record?.versions?.find((version) => version?.id === versionId);
       const contents = selected?.projects[index];
       if (typeof contents !== 'string')
         throw new Error('This recovery version is no longer available.');
