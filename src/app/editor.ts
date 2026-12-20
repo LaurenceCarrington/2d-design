@@ -260,15 +260,20 @@ export function mountEditor(root: HTMLElement): () => void {
     const design = createDocument(
       project ? detachLegacyFills(project) : undefined,
     );
-    // Capture only completed edits; live transformation previews are not recovery data.
-    // Capture a baseline before any live gesture can change the document.
-    let recoveryContents: string | undefined = recovery.isEnabled()
-      ? serializeProject(design, projectName)
-      : undefined;
+    /** Retain immutable records so a later timer cannot capture a live pointer gesture. */
+    function committedState() {
+      return {
+        unit: design.unit,
+        objects: design.objects.slice(),
+        layers: design.layers.slice(),
+        activeLayerId: design.activeLayerId,
+      };
+    }
+    let committed = committedState();
+    let recoveryContents: string | undefined;
     const unsubscribeRecovery = design.subscribeCommitted(() => {
-      recoveryContents = recovery.isEnabled()
-        ? serializeProject(design, projectName)
-        : undefined;
+      committed = committedState();
+      recoveryContents = undefined;
       if (!restoring) recovery.changed();
     });
     documentLifetime.signal.addEventListener('abort', unsubscribeRecovery, {
@@ -374,7 +379,7 @@ export function mountEditor(root: HTMLElement): () => void {
       keyboard,
       closeAll: ui.closeAll,
       recoverySnapshot: () =>
-        (recoveryContents ??= serializeProject(design, projectName)),
+        (recoveryContents ??= serializeProject(committed, projectName)),
     };
     editors.push(editor);
     root.append(panel);

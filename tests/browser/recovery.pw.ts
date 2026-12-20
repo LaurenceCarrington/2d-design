@@ -344,8 +344,14 @@ test('saves at the selected interval and remembers the preference', async ({
   await drawRectangle(page);
   await page.clock.runFor(9000);
   await waitForSaved(page, 0);
+  // A second, uncommitted gesture must not enter the scheduled snapshot.
+  await page.mouse.move(500, 250);
+  await page.mouse.down();
+  await page.mouse.move(580, 340);
   await page.clock.runFor(1000);
   await waitForSaved(page, 1);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
   await page.reload();
   await expect(page.locator('.artwork rect')).toHaveCount(1);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
