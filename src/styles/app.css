@@ -2955,9 +2955,10 @@ textarea {
 .recovery-actions button:disabled { opacity: 0.6; cursor: wait; }
 .recovery-projects h3 { margin: var(--space-16) 0 var(--space-8); font: var(--font-panel-title); }
 .recovery-project-list { display: grid; gap: var(--space-4); }
-.recovery-project-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4); }
+.recovery-project-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-4); }
 .recovery-project-row > button:first-child { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; }
-.recovery-project-row > button:last-child { width: auto; }
+.recovery-project-row > button:not(:first-child) { width: auto; padding: var(--space-8); }
+.recovery-project-row > input { min-width: 0; padding: var(--space-8); border: 1px solid var(--ui-focus); border-radius: var(--control-radius); color: var(--ui-text); background: var(--ui-control-surface); font: var(--font-label); }
 .recovery-project-list .settings-navigation-item[aria-current='true'] {
   background: var(--ui-selected);
   color: var(--ui-selected-text);

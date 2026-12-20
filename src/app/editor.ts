@@ -41,6 +41,7 @@ interface DocumentEditor {
   readonly keyboard: KeyboardControls;
   readonly closeAll: () => void;
   readonly recoverySnapshot: () => string;
+  readonly rename: (name: string) => void;
   readonly hasUnsavedChanges: () => boolean;
 }
 
@@ -125,6 +126,7 @@ export function mountEditor(root: HTMLElement): () => void {
     },
     (project) => addDocument(project),
     closeProject,
+    (index, name) => editors[index]?.rename(name),
   );
   const recoveryPrompt = createRecoveryPrompt(
     () => recovery.setEnabled(true),
@@ -305,12 +307,14 @@ export function mountEditor(root: HTMLElement): () => void {
     }
     let committed = committedState();
     let saved = committed;
+    let savedName = projectName;
     /** Compare only on navigation or close so undoing to the saved design clears the warning. */
     function hasUnsavedChanges(): boolean {
       return (
-        saved !== committed &&
-        serializeProject(saved, projectName) !==
-          serializeProject(committed, projectName)
+        savedName !== projectName ||
+        (saved !== committed &&
+          serializeProject(saved, projectName) !==
+            serializeProject(committed, projectName))
       );
     }
     let recoveryContents: string | undefined;
@@ -380,6 +384,7 @@ export function mountEditor(root: HTMLElement): () => void {
         if (documentLifetime.signal.aborted) return false;
         file = { handle, contents };
         saved = writing;
+        savedName = nextName;
         if (chooseLocation) {
           projectName = nextName;
           recoveryContents = undefined;
@@ -416,6 +421,7 @@ export function mountEditor(root: HTMLElement): () => void {
       recovery,
       () => {
         saved = committed;
+        savedName = projectName;
       },
     );
     namespaceControls(ui.controls, number);
@@ -427,6 +433,14 @@ export function mountEditor(root: HTMLElement): () => void {
       keyboard,
       closeAll: ui.closeAll,
       hasUnsavedChanges,
+      /** Rename the project while preserving its existing disk handle. */
+      rename(requested) {
+        const next = requested.trim();
+        if (!next || next === editor.name || saving) return;
+        projectName = uniqueName(next, editor);
+        recoveryContents = undefined;
+        updateDocumentName(editor, projectName);
+      },
       recoverySnapshot: () =>
         (recoveryContents ??= serializeProject(committed, projectName)),
     };

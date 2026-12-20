@@ -207,11 +207,9 @@ test('long document names truncate within the document row highlight', async ({
   page,
 }) => {
   await page.goto('/');
-  await page
-    .getByRole('button', { name: 'Current document: Untitled 1' })
-    .click();
+  await openDocuments(page);
   await page.getByRole('button', { name: 'Rename Untitled 1' }).click();
-  const name = 'the quick brown fox jumps over the lazy dog';
+  const name = 'the quick brown fox jumps over the lazy dog '.repeat(3).trim();
   const input = page.getByRole('textbox', { name: 'Document name' });
   await input.fill(name);
   await input.press('Enter');
@@ -221,14 +219,13 @@ test('long document names truncate within the document row highlight', async ({
     await page.setViewportSize({ width, height: 700 });
     const metrics = await option.evaluate((element) => {
       const style = getComputedStyle(element);
-      const highlight = getComputedStyle(element, '::before');
+
       return {
         display: style.display,
         overflow: style.overflowX,
         ellipsis: style.textOverflow,
         clipped: element.scrollWidth > element.clientWidth,
         padding: Number.parseFloat(style.paddingRight),
-        highlightInset: Number.parseFloat(highlight.right),
       };
     });
     expect(metrics).toMatchObject({
@@ -237,12 +234,12 @@ test('long document names truncate within the document row highlight', async ({
       ellipsis: 'ellipsis',
       clipped: true,
     });
-    expect(metrics.padding).toBeGreaterThan(metrics.highlightInset);
+    expect(metrics.padding).toBeGreaterThan(0);
     await expect(
       page.getByRole('button', { name: `Rename ${name}` }),
     ).toBeVisible();
     await expect(
-      page.getByRole('button', { name: `Delete ${name}` }),
+      page.getByRole('button', { name: `Close ${name}` }),
     ).toBeVisible();
   }
 });

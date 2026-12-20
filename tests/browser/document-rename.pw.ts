@@ -1,4 +1,4 @@
-// Verifies document renaming, dropdown interactions, and saved-file associations.
+// Verifies document renaming, project list interactions, and saved-file associations.
 import { expect, test, type Page } from '@playwright/test';
 import {
   fileState,
@@ -6,10 +6,8 @@ import {
   saveAndRead,
 } from './file-system-helper';
 
-/** Opens the document list without changing the active project. */
-async function openDocuments(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /^Current document:/ }).click();
-}
+import { openDocuments } from './project-list-helper';
+
 /** Edits a named document using its independent rename action. */
 async function rename(
   page: Page,
@@ -40,14 +38,16 @@ test('renames active and inactive documents and preserves their artwork', async 
   await openDocuments(page);
   await rename(page, 'Untitled 1', 'Laser panel');
   await expect(
-    page.getByRole('button', { name: 'Current document: Untitled 2' }),
+    page
+      .locator('.recovery-project-list:visible [aria-current=true]')
+      .filter({ hasText: 'Untitled 2' }),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Delete Laser panel' }),
+    page.getByRole('button', { name: 'Close Laser panel' }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Laser panel', exact: true }).click();
   await expect(
-    page.getByRole('button', { name: 'Current document: Laser panel' }),
+    page.getByRole('region', { exact: true, name: 'Laser panel' }),
   ).toBeVisible();
   await expect(
     page.getByRole('region', { name: 'Laser panel' }).locator('.artwork rect'),
@@ -55,7 +55,9 @@ test('renames active and inactive documents and preserves their artwork', async 
   await openDocuments(page);
   await rename(page, 'Laser panel', '  Front plate  ');
   await expect(
-    page.getByRole('button', { name: 'Current document: Front plate' }),
+    page
+      .locator('.recovery-project-list:visible [aria-current=true]')
+      .filter({ hasText: 'Front plate' }),
   ).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Rename Front plate' }),
@@ -82,9 +84,7 @@ test('supports F2, Escape, blank names, blur, and duplicate names', async ({
   await expect(
     page.getByRole('button', { name: 'Rename Untitled 1' }),
   ).toBeFocused();
-  await expect(
-    page.getByRole('region', { name: 'Open documents' }),
-  ).toBeVisible();
+  await expect(page.locator('.recovery-project-list:visible')).toBeVisible();
   await page.getByRole('button', { name: 'Rename Untitled 1' }).click();
   await input.fill('  ');
   await input.press('Enter');
@@ -102,11 +102,13 @@ test('supports F2, Escape, blank names, blur, and duplicate names', async ({
     page.getByRole('button', { name: 'Space panel', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Current document: Untitled 2' }),
+    page
+      .locator('.recovery-project-list:visible [aria-current=true]')
+      .filter({ hasText: 'Untitled 2' }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Rename Space panel' }).click();
   await input.fill('Outside saved');
-  await page.mouse.click(700, 450);
+  await page.getByRole('button', { name: 'Close settings' }).click();
   await openDocuments(page);
   await expect(
     page.getByRole('button', { name: 'Outside saved', exact: true }),
@@ -132,6 +134,6 @@ test('uses the renamed project name for saves without changing an existing file'
   expect(JSON.parse(saved.contents).name).toBe('Updated panel');
   expect((await fileState(page)).savePickerCalls).toBe(1);
   await expect(
-    page.getByRole('button', { name: 'Current document: Updated panel' }),
+    page.getByRole('region', { exact: true, name: 'Updated panel' }),
   ).toBeVisible();
 });

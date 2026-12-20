@@ -1,4 +1,5 @@
 // Provides the local recovery preference in the existing Settings window.
+import pencilIcon from '@phosphor-icons/core/regular/pencil.svg?raw';
 import closeIcon from '@phosphor-icons/core/regular/x.svg?raw';
 import databaseIcon from '@phosphor-icons/core/regular/database.svg?raw';
 import type { ProjectRecovery } from '../app/project-recovery';
@@ -274,7 +275,48 @@ export function createRecoverySettings(
         close.setAttribute('aria-label', `Close ${entry.name}`);
         close.append(createIcon(closeIcon, { size: 16 }));
         close.onclick = () => recovery.closeProject(index, close);
-        row.append(project, close);
+        const rename = document.createElement('button');
+        rename.type = 'button';
+        rename.className = 'settings-navigation-item';
+        rename.setAttribute('aria-label', `Rename ${entry.name}`);
+        rename.append(createIcon(pencilIcon, { size: 16 }));
+        /** Edit the name in place, preserving keyboard focus after the list refreshes. */
+        function editName(): void {
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.setAttribute('aria-label', 'Document name');
+          input.value = entry.name;
+          project.replaceWith(input);
+          /** Resolve this edit once, including blur caused by replacing the field. */
+          function finish(commit: boolean, focus: boolean): void {
+            if (!input.isConnected) return;
+            input.onblur = null;
+            input.replaceWith(project);
+            if (commit) recovery.renameProject(index, input.value);
+            if (focus)
+              projectList.children[index]
+                ?.querySelector<HTMLButtonElement>('.project-rename')
+                ?.focus();
+          }
+          input.onblur = () => finish(true, false);
+          input.onkeydown = (event) => {
+            if (event.isComposing || !['Enter', 'Escape'].includes(event.key))
+              return;
+            event.preventDefault();
+            event.stopPropagation();
+            finish(event.key === 'Enter', true);
+          };
+          input.select();
+        }
+        rename.classList.add('project-rename');
+        rename.onclick = editName;
+        project.onkeydown = (event) => {
+          if (event.key === 'F2') {
+            event.preventDefault();
+            editName();
+          }
+        };
+        row.append(project, rename, close);
         return row;
       }),
     );
