@@ -1,5 +1,6 @@
 // Verifies same-window documents retain independent geometry and history.
 import { expect, test, type Page } from '@playwright/test';
+import { openDocuments } from './project-list-helper';
 import { activateSelect } from './select-tool-helper';
 
 /** Draws one rectangle through the active editor controls. */
@@ -157,72 +158,48 @@ test('the document dropdown lists open documents and dismisses with other menus'
   await expect(current).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('document deletion is confirmed, preserves other documents, and keeps an editor open', async ({
+test('closing projects releases the editor, preserves its neighbours and leaves one open', async ({
   page,
 }) => {
   await page.goto('/');
   await drawRectangle(page, 300, 250);
-  const originalId = await page
-    .locator('.artwork rect')
-    .getAttribute('data-object-id');
-  await page.getByRole('button', { name: 'File' }).click();
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('button', { name: 'New', exact: true }).click();
   await drawRectangle(page, 400, 300);
-  const currentId = await page
-    .getByRole('region', { name: 'Untitled 2' })
+  const current = page.getByRole('region', { name: 'Untitled 2' });
+  const id = await current
     .locator('.artwork rect')
     .getAttribute('data-object-id');
-
-  await page
-    .getByRole('button', { name: 'Current document: Untitled 2' })
-    .click();
-  const menu = page.getByRole('region', { name: 'Open documents' });
-  await menu.getByRole('button', { name: 'Delete Untitled 1' }).click();
+  const menu = await openDocuments(page);
   const confirm = page.getByRole('alertdialog', { name: 'Are you sure?' });
+  await menu.getByRole('button', { name: 'Close Untitled 1' }).click();
   await expect(confirm).toContainText('Untitled 1');
   await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
   await confirm.getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.locator('#document-panel-1 .artwork rect')).toHaveAttribute(
-    'data-object-id',
-    originalId!,
-  );
-  await expect(menu.locator('.document-option')).toHaveCount(2);
-
-  await menu.getByRole('button', { name: 'Delete Untitled 1' }).click();
-  await confirm.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.locator('#document-panel-1 .artwork rect')).toHaveCount(1);
+  await expect(menu.locator('.recovery-project-row')).toHaveCount(2);
+  await menu.getByRole('button', { name: 'Close Untitled 1' }).click();
+  await confirm.getByRole('button', { name: 'Close project' }).click();
   await expect(page.locator('#document-panel-1')).toHaveCount(0);
-  await expect(
-    page.getByRole('button', { name: 'Current document: Untitled 2' }),
-  ).toBeFocused();
-  await expect(
-    page.getByRole('region', { name: 'Untitled 2' }).locator('.artwork rect'),
-  ).toHaveAttribute('data-object-id', currentId!);
-
-  await page.getByRole('button', { name: 'File' }).click();
+  await expect(current.locator('.artwork rect')).toHaveAttribute(
+    'data-object-id',
+    id!,
+  );
+  await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('button', { name: 'New', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'Current document: Untitled 3' })
-    .click();
-  await menu.getByRole('button', { name: 'Delete Untitled 3' }).click();
-  await confirm.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(
-    page.getByRole('button', { name: 'Current document: Untitled 2' }),
-  ).toBeFocused();
-  await expect(
-    page.getByRole('region', { name: 'Untitled 2' }).locator('.artwork rect'),
-  ).toHaveAttribute('data-object-id', currentId!);
-
-  await page
-    .getByRole('button', { name: 'Current document: Untitled 2' })
-    .click();
-  await menu.getByRole('button', { name: 'Delete Untitled 2' }).click();
-  await confirm.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(
-    page.getByRole('button', { name: 'Current document: Untitled 4' }),
-  ).toBeFocused();
-  await expect(
-    page.getByRole('region', { name: 'Untitled 4' }).locator('.artwork rect'),
-  ).toHaveCount(0);
+  for (const n of [3, 2]) {
+    await openDocuments(page);
+    await menu.getByRole('button', { name: 'Close Untitled ' + n }).click();
+    await confirm.getByRole('button', { name: 'Close project' }).click();
+    await expect(page.locator('#document-panel-' + n)).toHaveCount(0);
+    if (n === 3)
+      await expect(current.locator('.artwork rect')).toHaveAttribute(
+        'data-object-id',
+        id!,
+      );
+  }
+  await expect(page.getByRole('region', { name: 'Untitled 4' })).toBeVisible();
+  await expect(page.locator('.document-editor')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
 });
 

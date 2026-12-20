@@ -124,6 +124,7 @@ export function mountEditor(root: HTMLElement): () => void {
       if (editor) activate(editor);
     },
     (project) => addDocument(project),
+    closeProject,
   );
   const recoveryPrompt = createRecoveryPrompt(
     () => recovery.setEnabled(true),
@@ -235,6 +236,38 @@ export function mountEditor(root: HTMLElement): () => void {
         recovery.projectsChanged();
       }
     }
+  }
+
+  /** Close a retained editor only after confirmation, leaving its saved file untouched. */
+  function closeProject(index: number, trigger: HTMLButtonElement): void {
+    const editor = editors[index];
+    if (!editor || !active) return;
+    deleteConfirmation.open(
+      trigger,
+      active.keyboard,
+      `Close “${editor.name}”? Unsaved changes will be lost. Saved files will stay on disk.`,
+      () => {
+        const position = editors.indexOf(editor);
+        if (position < 0) return;
+        active?.closeAll();
+        editors.splice(position, 1);
+        editor.lifetime.abort();
+        editor.panel.remove();
+        if (active === editor) {
+          active = undefined;
+          if (editors.length)
+            activate(editors[Math.min(position, editors.length - 1)]);
+          else newDocument();
+        } else {
+          recovery.changed();
+          recovery.projectsChanged();
+        }
+        active?.panel
+          .querySelector<HTMLButtonElement>('[aria-label="File"]')
+          ?.focus();
+      },
+      'Close project',
+    );
   }
 
   /** Creates an editor for a blank or validated project without replacing other documents. */

@@ -40,6 +40,7 @@ export interface ProjectRecovery {
   protectExisting(): void;
   getProjects(): readonly { readonly name: string; readonly active: boolean }[];
   activateProject(index: number): void;
+  closeProject(index: number, trigger: HTMLButtonElement): void;
   projectsChanged(): void;
   getInterval(): number;
   setInterval(milliseconds: number): void;
@@ -55,6 +56,7 @@ export function createProjectRecovery(
   getProjects: () => readonly { name: string; active: boolean }[],
   activateProject: (index: number) => void,
   openCopy: (project: ProjectJson) => void,
+  closeProject: ProjectRecovery['closeProject'],
 ): ProjectRecovery {
   let enabled = false;
   let choice: string | null = null;
@@ -325,6 +327,7 @@ export function createProjectRecovery(
     },
     getProjects,
     activateProject,
+    closeProject,
     /** Refreshes the accessible list after documents open or switch. */
     projectsChanged() {
       listeners.forEach((listener) => listener());

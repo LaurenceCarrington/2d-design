@@ -1,4 +1,5 @@
 // Provides the local recovery preference in the existing Settings window.
+import closeIcon from '@phosphor-icons/core/regular/x.svg?raw';
 import databaseIcon from '@phosphor-icons/core/regular/database.svg?raw';
 import type { ProjectRecovery } from '../app/project-recovery';
 import type { KeyboardControls } from '../app/keyboard-controls';
@@ -241,6 +242,7 @@ export function createRecoverySettings(
   const projectList = document.createElement('div');
   projectList.className = 'recovery-project-list';
   projects.append(projectsHeading, projectList);
+  let renderedProjects = '';
   /** Reflects preference changes made in any open editor. */
   function update(): void {
     toggle.checked = recovery.isEnabled();
@@ -248,7 +250,10 @@ export function createRecoverySettings(
     if (content.isConnected && !content.hidden && dialog.hasAttribute('open'))
       void refresh();
     const entries = recovery.getProjects();
-    projects.hidden = entries.length < 2;
+    // Saving a new history checkpoint must not replace a focused project row.
+    const signature = JSON.stringify(entries);
+    if (signature === renderedProjects) return;
+    renderedProjects = signature;
     projectList.replaceChildren(
       ...entries.map((entry, index) => {
         const project = document.createElement('button');
@@ -261,7 +266,16 @@ export function createRecoverySettings(
           () => recovery.activateProject(index),
           { signal },
         );
-        return project;
+        const row = document.createElement('div');
+        row.className = 'recovery-project-row';
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'settings-navigation-item';
+        close.setAttribute('aria-label', `Close ${entry.name}`);
+        close.append(createIcon(closeIcon, { size: 16 }));
+        close.onclick = () => recovery.closeProject(index, close);
+        row.append(project, close);
+        return row;
       }),
     );
   }
