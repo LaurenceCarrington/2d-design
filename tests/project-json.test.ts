@@ -190,3 +190,25 @@ it('rejects arrays that coerce to valid layer, shape or stroke names', () => {
   project.objects[0].stroke.pattern = ['solid'];
   expect(() => parseProject(JSON.stringify(project))).toThrow(/Object 1/);
 });
+
+it('round-trips engraving strokes without a bundled font ID at version 13', () => {
+  const doc = createDocument();
+  const nodes = [
+    { x: 0, y: 0 },
+    { x: 3, y: 0 },
+    { x: 3, y: 3 },
+  ];
+  doc.addText(
+    { x: 0, y: 0, width: 3, height: 3, rotation: 0 },
+    'L',
+    10,
+    [nodes],
+    undefined,
+    [{ closed: false, nodes }],
+  );
+  const saved = parseProject(serializeProject(doc, 'Letter'));
+  expect(saved.version).toBe(13);
+  expect(
+    parseProject(serializeProject(createDocument(saved), 'Letter')),
+  ).toEqual(saved);
+});

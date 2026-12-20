@@ -714,6 +714,76 @@ export function parseProject(contents: string): ProjectJson {
   };
 }
 
+/** Finds the earliest format that supports all features in a single object. */
+function objectVersion(o: RectangleObject): ProjectJson['version'] {
+  const fills = [o.fill, ...(o.fillRegions ?? [])];
+  if (fills.some((fill) => fill?.gradient)) return 30;
+  if (
+    fills.some(
+      (fill) => fill?.pattern && !isBasicFillPattern(fill.pattern.kind),
+    )
+  )
+    return 29;
+  if (fills.some((fill) => fill?.pattern)) return 28;
+  if (o.textGuidePosition) return 27;
+  if (o.textBaseline) return 26;
+  if (o.nodes?.some((n) => n.weight !== undefined)) return 25;
+  if (o.stroke) return 24;
+  if (o.mirrored) return 23;
+  if (o.type === 'image') return 22;
+  if (
+    o.nodes?.some((n) => n.kind) ||
+    o.contours?.some((nodes) => nodes.some((n) => n.kind)) ||
+    o.strokePaths?.some((path) => path.nodes.some((n) => n.kind))
+  )
+    return 21;
+  if (o.type === 'fill-region') return 20;
+  if (o.fillRegions?.length) return 19;
+  if (o.fill?.inclusions !== undefined) return 18;
+  if (o.fill?.exclusions !== undefined) return 17;
+  if (o.fill === null) return 16;
+  if (o.fill !== undefined) return 15;
+  if (o.type === 'arc' && o.closed) return 14;
+  if (o.type === 'text') return o.fontId || o.strokePaths ? 13 : 12;
+  if (o.type === 'path') return 11;
+  if (o.type === 'arc') return 8;
+  if (o.type === 'freehand') return 5;
+  if (o.type === 'polyline') return 4;
+  if (o.type === 'line') return 3;
+  return o.type === 'rectangle' ? 1 : 2;
+}
+
+/** Chooses the newest requirement across all layers and objects without rounding geometry. */
+function projectVersion({
+  layers,
+  objects,
+}: Pick<DesignDocument, 'objects' | 'layers'>): ProjectJson['version'] {
+  let version: ProjectJson['version'] = layers.length > 1 ? 7 : 1;
+  if (layers.some((layer) => layer.type === 'artwork')) version = 10;
+  else if (
+    layers.some(
+      (layer) => layer.type !== undefined || layer.color !== undefined,
+    )
+  )
+    version = 9;
+  else if (
+    version === 1 &&
+    layers.some(
+      (layer) =>
+        layer.id !== DEFAULT_LAYER_ID ||
+        layer.visible !== undefined ||
+        layer.locked !== undefined,
+    )
+  )
+    version = 6;
+  for (const object of objects) {
+    const required = objectVersion(object);
+    if (required > version) version = required;
+    if (version === 30) break;
+  }
+  return version;
+}
+
 /** Produces readable JSON without rounding coordinates or including editor overlays. */
 export function serializeProject(
   document: Pick<
@@ -724,146 +794,7 @@ export function serializeProject(
 ): string {
   const project: ProjectJson = {
     format: '2d-design',
-    version: document.objects.some(
-      (o) => o.fill?.gradient || o.fillRegions?.some((fill) => fill.gradient),
-    )
-      ? 30
-      : document.objects.some((o) =>
-            [o.fill, ...(o.fillRegions ?? [])].some(
-              (fill) => fill?.pattern && !isBasicFillPattern(fill.pattern.kind),
-            ),
-          )
-        ? 29
-        : document.objects.some(
-              (o) =>
-                o.fill?.pattern || o.fillRegions?.some((fill) => fill.pattern),
-            )
-          ? 28
-          : document.objects.some((o) => o.textGuidePosition)
-            ? 27
-            : document.objects.some((o) => o.textBaseline)
-              ? 26
-              : document.objects.some((o) => o.nodes?.some((n) => n.weight))
-                ? 25
-                : document.objects.some((object) => object.stroke)
-                  ? 24
-                  : document.objects.some((object) => object.mirrored)
-                    ? 23
-                    : document.objects.some((object) => object.type === 'image')
-                      ? 22
-                      : document.objects.some(
-                            (object) =>
-                              object.nodes?.some((node) => node.kind) ||
-                              object.contours?.some((nodes) =>
-                                nodes.some((node) => node.kind),
-                              ) ||
-                              object.strokePaths?.some((path) =>
-                                path.nodes.some((node) => node.kind),
-                              ),
-                          )
-                        ? 21
-                        : document.objects.some(
-                              (object) => object.type === 'fill-region',
-                            )
-                          ? 20
-                          : document.objects.some(
-                                (object) => object.fillRegions?.length,
-                              )
-                            ? 19
-                            : document.objects.some(
-                                  (object) =>
-                                    object.fill?.inclusions !== undefined,
-                                )
-                              ? 18
-                              : document.objects.some(
-                                    (object) =>
-                                      object.fill?.exclusions !== undefined,
-                                  )
-                                ? 17
-                                : document.objects.some(
-                                      (object) => object.fill === null,
-                                    )
-                                  ? 16
-                                  : document.objects.some(
-                                        (object) => object.fill !== undefined,
-                                      )
-                                    ? 15
-                                    : document.objects.some(
-                                          (object) =>
-                                            object.type === 'arc' &&
-                                            object.closed,
-                                        )
-                                      ? 14
-                                      : document.objects.some(
-                                            (object) =>
-                                              object.type === 'text' &&
-                                              object.fontId,
-                                          )
-                                        ? 13
-                                        : document.objects.some(
-                                              (object) =>
-                                                object.type === 'text',
-                                            )
-                                          ? 12
-                                          : document.objects.some(
-                                                (object) =>
-                                                  object.type === 'path',
-                                              )
-                                            ? 11
-                                            : document.layers.some(
-                                                  (layer) =>
-                                                    layer.type === 'artwork',
-                                                )
-                                              ? 10
-                                              : document.layers.some(
-                                                    (layer) =>
-                                                      layer.type !==
-                                                        undefined ||
-                                                      layer.color !== undefined,
-                                                  )
-                                                ? 9
-                                                : document.objects.some(
-                                                      (object) =>
-                                                        object.type === 'arc',
-                                                    )
-                                                  ? 8
-                                                  : document.layers.length > 1
-                                                    ? 7
-                                                    : document.layers.some(
-                                                          (layer) =>
-                                                            layer.id !==
-                                                              DEFAULT_LAYER_ID ||
-                                                            layer.visible !==
-                                                              undefined ||
-                                                            layer.locked !==
-                                                              undefined,
-                                                        )
-                                                      ? 6
-                                                      : document.objects.some(
-                                                            (object) =>
-                                                              object.type ===
-                                                              'freehand',
-                                                          )
-                                                        ? 5
-                                                        : document.objects.some(
-                                                              (object) =>
-                                                                object.type ===
-                                                                'polyline',
-                                                            )
-                                                          ? 4
-                                                          : document.objects.some(
-                                                                (object) =>
-                                                                  object.type ===
-                                                                  'line',
-                                                              )
-                                                            ? 3
-                                                            : document.objects.some(
-                                                                  (object) =>
-                                                                    object.type !==
-                                                                    'rectangle',
-                                                                )
-                                                              ? 2
-                                                              : 1,
+    version: projectVersion(document),
     name,
     unit: document.unit,
     activeLayerId: document.activeLayerId,
