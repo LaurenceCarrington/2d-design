@@ -1,6 +1,7 @@
 // Finds and removes exact elliptical and cubic outline sections.
 import type { DocumentPoint, RectangleObject } from '../document/document';
 import {
+  cubicAt,
   editablePath,
   insertNode,
   nearestSegment,
@@ -44,6 +45,13 @@ export interface CurvedDissectSection {
 function pathCurve(path: EditablePath, index: number): DocumentPoint[] {
   const a = path.nodes[index],
     b = path.nodes[(index + 1) % path.nodes.length];
+  // Straight segments use distance fractions for picking and splitting.
+  // Controls at thirds keep the intersection solver on that same scale.
+  if (!a.out && !b.in) {
+    const dx = (b.x - a.x) / 3,
+      dy = (b.y - a.y) / 3;
+    return [a, { x: a.x + dx, y: a.y + dy }, { x: b.x - dx, y: b.y - dy }, b];
+  }
   return [a, a.out ?? a, b.in ?? b, b];
 }
 /** Presents straight and cubic outlines as exact cubic segments for intersections. */
@@ -206,10 +214,8 @@ export function findCurvedDissectSection(
     cuts.filter((t) => Number.isFinite(t) && t >= 0 && t <= 1),
     at,
   );
-  const preview = ellipse
-    ? ellipseAt(ellipse, from)
-    : pathCurve(path!, segment)[0];
-  const end = ellipse ? ellipseAt(ellipse, to) : pathCurve(path!, segment)[3];
+  const preview = ellipse ? ellipseAt(ellipse, from) : cubicAt(target!, from);
+  const end = ellipse ? ellipseAt(ellipse, to) : cubicAt(target!, to);
   return {
     kind: ellipse && !weighted?.weight ? 'ellipse' : 'cubic',
     object,
