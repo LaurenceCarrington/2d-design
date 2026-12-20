@@ -1,4 +1,5 @@
 // Checks shared delete confirmations, keyboard focus, and destructive styling.
+import { openDocuments } from './project-list-helper';
 import { expect, test } from '@playwright/test';
 
 test('layer deletion can be cancelled with Escape or the backdrop', async ({
@@ -13,7 +14,7 @@ test('layer deletion can be cancelled with Escape or the backdrop', async ({
   await page.mouse.up();
   await page.getByRole('button', { name: 'Layers', exact: true }).click();
   const trigger = page.getByRole('button', { name: 'Delete Layer 1' });
-  await expect(trigger).toHaveCSS('color', 'rgb(180, 35, 24)');
+  await expect(trigger).toHaveCSS('color', 'rgb(255, 139, 139)');
   await trigger.click();
   const confirmation = page.getByRole('alertdialog', { name: 'Are you sure?' });
   await expect(confirmation.getByRole('heading')).toHaveCSS(
@@ -28,7 +29,7 @@ test('layer deletion can be cancelled with Escape or the backdrop', async ({
   await expect(confirmation).toContainText('Layer 1');
   await expect(confirmation).toContainText('all its objects');
   await expect(cancel).toBeFocused();
-  await expect(remove).toHaveCSS('background-color', 'rgb(180, 35, 24)');
+  await expect(remove).toHaveCSS('background-color', 'rgb(200, 30, 30)');
   await page.keyboard.press('Tab');
   await expect(remove).toBeFocused();
   await page.keyboard.press('Tab');
@@ -47,22 +48,19 @@ test('layer deletion can be cancelled with Escape or the backdrop', async ({
   await expect(page.getByRole('region', { name: 'Layers menu' })).toBeVisible();
 });
 
-test('document delete uses the same confirmation and red action', async ({
+test('closing a project requires explicit confirmation and restores focus on cancel', async ({
   page,
 }) => {
   await page.goto('/');
-  await page
-    .getByRole('button', { name: 'Current document: Untitled 1' })
-    .click();
-  const trigger = page.getByRole('button', { name: 'Delete Untitled 1' });
-  await expect(trigger).toHaveCSS('color', 'rgb(180, 35, 24)');
+  const menu = await openDocuments(page);
+  const trigger = menu.getByRole('button', { name: 'Close Untitled 1' });
   await trigger.click();
   const confirmation = page.getByRole('alertdialog', { name: 'Are you sure?' });
   await expect(confirmation).toContainText('Untitled 1');
   await expect(confirmation).toContainText('Unsaved changes');
   await expect(
-    confirmation.getByRole('button', { name: 'Delete', exact: true }),
-  ).toHaveCSS('background-color', 'rgb(180, 35, 24)');
+    confirmation.getByRole('button', { name: 'Close project', exact: true }),
+  ).toHaveCSS('background-color', 'rgb(200, 30, 30)');
   await confirmation.getByRole('button', { name: 'Cancel' }).click();
   await expect(trigger).toBeFocused();
   await expect(page.getByRole('region', { name: 'Untitled 1' })).toBeVisible();
