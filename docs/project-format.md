@@ -16,11 +16,23 @@ Version 13 adds a bundled `fontId` and, for single-line engraving fonts, `stroke
 
 Version 14 stores a `closed: true` flag on an arc when its endpoints are joined by a straight closing edge. The arc remains an exact ellipse segment; the closing edge is part of its outline. Versions 1 through 14 remain readable.
 
+Version 15 adds a solid `fill` with a hexadecimal colour and opacity. Version 16 allows `fill: null` on text to explicitly remove its default fill.
+
+Versions 17 and 18 add `exclusions` and `inclusions` respectively. These arrays reference object IDs that subtract from or constrain the filled area. Version 19 adds `fillRegions` for additional fills on the same outline.
+
+Version 20 introduces independently editable `fill-region` objects with closed contours and their own affine basis. When opening earlier files the editor detaches solid fills where their shape can be preserved. In newer files, attached fills such as QR modules stay attached.
+
+Version 21 adds an optional node `kind` of `smooth` or `symmetric` for linked Bézier handles.
+
 Version 22 adds an `image` object with an embedded PNG data URL and normalized `opacity` and `saturation` values. Its millimetre frame and affine transform remain editable; no external image file is needed to reopen the project. Versions 1 through 22 remain readable.
 
 Version 23 adds an optional `mirrored: true` flag to the affine frame. It represents an exact reflection in the local vertical axis before shear and rotation; primitive, curve, text, and image data remain editable. Versions 1 through 23 remain readable.
 
 Version 24 stores optional visual `stroke` settings: width in millimetres and a solid, dashed, or dotted pattern. Stroke styling does not change the underlying cutting geometry. Versions 1 through 24 remain readable.
+
+Version 25 stores rational quadratic fillets. A path node's `weight` and outgoing control define the conic segment ending at the next anchor.
+
+Version 26 adds `textBaseline`, a polyline in the original text basis. Version 27 adds `textGuidePosition` with the offset along that guide (`start`) and perpendicular clearance (`gap`), both in millimetres.
 
 Version 28 adds an optional `pattern` object within `fill` or a `fillRegions` entry. It stores `kind` (`hatch` or `crosshatch`), `spacing` (0.25–100 mm), `angle` (0 ≤ degrees < 180), and `width` (0.05–10 mm, no greater than spacing). Colour and opacity remain in the parent fill. The pattern is anchored to the object's local frame; the fill contours are still the geometry defining its boundary. No SVG paint definitions or generated hatch segments need to be saved. Previous project versions remain readable.
 
