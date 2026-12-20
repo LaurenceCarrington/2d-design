@@ -488,7 +488,9 @@ export function findShapeAtPoint(
 ): RectangleObject | undefined {
   for (let i = objects.length - 1; i >= 0; i--) {
     const s = objects[i];
-    if (!shapeMayBeNear(s, point, tolerance)) continue;
+    // Independent fills have no editable outline. Selection uses containsFillPoint.
+    if (s.type === 'fill-region' || !shapeMayBeNear(s, point, tolerance))
+      continue;
     let hit = false;
     if (s.type === 'image') {
       // Invert the stored rotation and shear for an exact interior test.

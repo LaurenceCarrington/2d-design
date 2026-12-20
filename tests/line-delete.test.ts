@@ -7,6 +7,7 @@ import {
   straightOutline,
 } from '../src/geometry/line-delete';
 import { shapeVertices, shapeWorldPoint } from '../src/geometry/shape-geometry';
+import { findDissectSection } from '../src/geometry/dissect';
 import { lineFromPoints } from '../src/geometry/line-geometry';
 import { parseProject, serializeProject } from '../src/io/project-json';
 import { exportSvg, snapshotForExport } from '../src/io/export-svg';
@@ -122,4 +123,30 @@ describe('line deletion', () => {
     doc.undo();
     expect(doc.objects[0].id).toBe(id);
   });
+});
+
+it('ignores independent fills when picking outline segments', () => {
+  const doc = createDocument();
+  const bounds = { x: 0, y: 0, width: 40, height: 20, rotation: 0 };
+  const id = doc.addRectangle(bounds);
+  doc.addFillRegion(
+    bounds,
+    [
+      [
+        { x: 0, y: 0 },
+        { x: 40, y: 0 },
+        { x: 40, y: 20 },
+        { x: 0, y: 20 },
+      ],
+    ],
+    { color: '#000000', opacity: 1 },
+    doc.activeLayerId,
+  );
+  expect(
+    findLineDeleteHit(doc.objects, { x: 35, y: 14.33 }, 0.01),
+  ).toBeUndefined();
+  expect(
+    findDissectSection(doc.objects, doc.objects, { x: 40, y: 10 }, 0.01)?.object
+      .id,
+  ).toBe(id);
 });
