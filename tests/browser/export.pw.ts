@@ -232,9 +232,15 @@ test('shows export information on hover and keyboard focus', async ({
   );
   await info.hover();
   await expect(tooltip).toBeVisible();
-  await expect(tooltip).toHaveText(
-    'Visible layers only. SVG, PDF and transparent PNG fit the artwork with a 0.5 mm margin and 0.1 mm black outlines. PDF curves are approximated within 0.01 mm. DXF uses millimetres and the CAD Y axis.',
-  );
+  // Check each current export guarantee independently of sentence layout.
+  for (const detail of [
+    'Visible layers only',
+    'SVG, PDF and transparent PNG show line styles',
+    'at least a 0.5 mm margin',
+    'PDF curves are approximated within 0.01 mm',
+    'DXF uses continuous geometry in millimetres with the CAD Y axis',
+  ])
+    await expect(tooltip).toContainText(detail);
   const menuBox = await dialog.boundingBox(),
     tipBox = await tooltip.boundingBox(),
     iconBox = await info.boundingBox();
