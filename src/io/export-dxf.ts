@@ -312,7 +312,7 @@ function arcClosingLine(shape: RectangleObject, layer: string): DXFEntity {
 }
 /** Exports the original fabrication outline independently of optional hatch lines. */
 function outlineEntities(shape: RectangleObject, layer: string): DXFEntity[] {
-  if (shape.type === 'fill-region' && shape.fill?.pattern) return [];
+  if (shape.type === 'fill-region') return [];
   if (
     shape.type === 'arc' ||
     shape.type === 'circle' ||
