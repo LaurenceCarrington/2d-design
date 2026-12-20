@@ -1229,7 +1229,7 @@ test('dismisses the 3D preview by clicking the backdrop', async ({ page }) => {
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: '3D visualiser' });
   await expect(dialog.locator('.preview-3d-canvas')).toBeVisible();
-  await expect(dialog).toHaveCSS('background-color', 'rgb(245, 245, 247)');
+  await expect(dialog).toHaveCSS('background-color', 'rgb(250, 250, 250)');
   // Sample the actual WebGL image away from the rounded edge and controls.
   await expect
     .poll(async () => {
@@ -1250,7 +1250,7 @@ test('dismisses the 3D preview by clicking the backdrop', async ({ page }) => {
         return colour;
       }, Array.from(screenshot));
     })
-    .toEqual([245, 245, 247]);
+    .toEqual([250, 250, 250]);
   const bounds = await dialog.boundingBox();
   await page.mouse.click(bounds!.x - 4, bounds!.y + 20);
   await expect(dialog).toBeHidden();
