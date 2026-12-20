@@ -627,3 +627,40 @@ export function findShapeAtPoint(
   }
   return undefined;
 }
+
+/** Returns world-space vertices for shapes composed of straight segments. */
+export function straightOutline(
+  object: RectangleObject,
+): { points: WorldPoint[]; closed: boolean } | undefined {
+  const { x, y, width, height, type } = object;
+  let points: WorldPoint[];
+  let closed = false;
+  if (type === 'line')
+    points = [
+      { x, y },
+      { x: x + width, y },
+    ];
+  else if (type === 'rectangle') {
+    points = [
+      { x, y },
+      { x: x + width, y },
+      { x: x + width, y: y + height },
+      { x, y: y + height },
+    ];
+    closed = true;
+  } else if (type === 'polygon' || type === 'star') {
+    points = shapeVertices(object);
+    closed = true;
+  } else if (type === 'path') {
+    const nodes = pathLocalNodes(object);
+    if (nodes.some((node) => node.in || node.out)) return;
+    points = nodes;
+    closed = !!object.closed;
+  } else if (type === 'polyline' || type === 'freehand')
+    points = shapeVertices(object);
+  else return;
+  return {
+    points: points.map((point) => shapeWorldPoint(object, point)),
+    closed,
+  };
+}

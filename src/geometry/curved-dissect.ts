@@ -41,6 +41,19 @@ export interface CurvedDissectSection {
   readonly chord?: DissectSection;
 }
 
+/** Describes the entire segment between two anchors for Line Delete. */
+export function wholePathSegment(
+  object: RectangleObject,
+  segment: number,
+): CurvedDissectSection | undefined {
+  if (object.type !== 'path') return;
+  const path = editablePath(object)!;
+  const start = path.nodes[segment];
+  const end =
+    path.nodes[segment + 1] ?? (path.closed ? path.nodes[0] : undefined);
+  if (!start || !end) return;
+  return { kind: 'cubic', object, path, segment, from: 0, to: 1, start, end };
+}
 /** Extracts one cubic segment in world coordinates, preserving its handles. */
 function pathCurve(path: EditablePath, index: number): DocumentPoint[] {
   const a = path.nodes[index],
