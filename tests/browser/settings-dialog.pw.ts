@@ -295,6 +295,32 @@ test('shows the existing settings in described rows and keeps modal interactions
   await expect(trigger).toBeFocused();
 });
 
+test('keeps canvas focus when the queued Settings close event arrives', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Settings' });
+  await dialog
+    .getByRole('button', { name: 'Close settings' })
+    .evaluate(async (button) => {
+      // Move focus in the same turn, before the browser dispatches close.
+      const closed = new Promise<void>((resolve) =>
+        button.closest('dialog')!.addEventListener('close', () => resolve(), {
+          once: true,
+        }),
+      );
+      (button as HTMLButtonElement).click();
+      document.querySelector<SVGSVGElement>('.workspace')!.focus();
+      await closed;
+    });
+  const canvas = page.locator('.workspace');
+  await expect(canvas).toBeFocused();
+  await page.keyboard.down('Space');
+  await expect(canvas).toHaveClass(/is-pan-ready/);
+  await page.keyboard.up('Space');
+});
+
 test('keeps both settings sections evenly inset at wide and narrow sizes', async ({
   page,
 }) => {
