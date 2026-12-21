@@ -338,6 +338,7 @@ export function createWorkspace(
     const bounds = svg.getBoundingClientRect();
     grid.update(
       gridSettings.get(),
+      guides.get(),
       navigation.getViewport(),
       bounds.width,
       bounds.height,

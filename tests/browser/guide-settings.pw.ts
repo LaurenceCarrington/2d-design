@@ -104,3 +104,43 @@ test('shares the work area across open projects while keeping each view independ
   await expect(active).toHaveAttribute('height', '900');
   await expect(active).toBeInViewport({ ratio: 0.99 });
 });
+
+test('limits both grid patterns to the visible work area and restores the full grid when hidden', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const dialog = await guides(page);
+  await dialog.getByLabel('Show work area').check();
+  await dialog.getByRole('button', { name: 'Grid', exact: true }).click();
+  await dialog.getByRole('button', { name: /^Appearance:/ }).click();
+  await dialog.getByRole('option', { name: 'Lines', exact: true }).click();
+  const fills = page.locator('.canvas-grid > rect');
+  await expect(fills).toHaveCount(2);
+  for (const fill of await fills.all()) {
+    await expect(fill).toHaveAttribute('width', '600');
+    await expect(fill).toHaveAttribute('height', '400');
+  }
+  await dialog.getByRole('button', { name: 'Guides', exact: true }).click();
+  await dialog.getByLabel('Width (mm)').fill('305.25');
+  await dialog.getByLabel('Height (mm)').fill('200');
+  await dialog.getByRole('button', { name: 'Close settings' }).click();
+  await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  for (const fill of await fills.all()) {
+    // Compare document coordinates without the dashed outline's screen-space stroke.
+    const bounds = await fill.evaluate((node) => {
+      const { x, y, width, height } = (node as SVGRectElement).getBBox();
+      return { x, y, width, height };
+    });
+    expect(bounds).toEqual({ x: 0, y: 0, width: 305.25, height: 200 });
+  }
+  await guides(page);
+  await dialog.getByLabel('Show work area').uncheck();
+  const canvas = await page.locator('.workspace').boundingBox();
+  for (const fill of await fills.all()) {
+    const bounds = (await fill.boundingBox())!;
+    expect(bounds.x).toBeCloseTo(canvas!.x);
+    expect(bounds.y).toBeCloseTo(canvas!.y);
+    expect(bounds.width).toBeCloseTo(canvas!.width);
+    expect(bounds.height).toBeCloseTo(canvas!.height);
+  }
+});

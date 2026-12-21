@@ -1,4 +1,5 @@
 // Renders the chosen grid behind artwork in document millimetres.
+import type { GuideSettings } from '../app/guide-settings';
 import type { GridSettings } from '../app/grid-settings';
 import type { Viewport } from './viewport';
 import { gridTile } from '../geometry/grid-geometry';
@@ -22,6 +23,7 @@ export function createGridOverlay(): {
   element: SVGGElement;
   update(
     settings: GridSettings,
+    guides: GuideSettings,
     viewport: Viewport,
     width: number,
     height: number,
@@ -36,6 +38,7 @@ export function createGridOverlay(): {
   /** Refreshes the visible extent and pixel-sized strokes without changing grid spacing. */
   function update(
     settings: GridSettings,
+    guides: GuideSettings,
     viewport: Viewport,
     width: number,
     height: number,
@@ -43,12 +46,15 @@ export function createGridOverlay(): {
     group.replaceChildren();
     if (settings.appearance === 'none' || width <= 0 || height <= 0) return;
     const defs = element('defs', {});
-    const extent = {
-      x: viewport.originX,
-      y: viewport.originY,
-      width: width / viewport.scale,
-      height: height / viewport.scale,
-    };
+    // Limit both grid fills in document space without moving the pattern origin.
+    const extent = guides.visible
+      ? { x: 0, y: 0, width: guides.width, height: guides.height }
+      : {
+          x: viewport.originX,
+          y: viewport.originY,
+          width: width / viewport.scale,
+          height: height / viewport.scale,
+        };
     /** Builds one minor or major tile anchored to document origin (0, 0). */
     function addTile(level: 'minor' | 'major', spacing: number): void {
       const key = `${id}-${level}`;
