@@ -1,5 +1,6 @@
 // Checks the reference's sans and monospace typography roles across the editor.
 import { expect, test } from '@playwright/test';
+import { openPreview } from './preview-3d-helper';
 import { activateSelect } from './select-tool-helper';
 
 test('uses system sans for interface text and monospace for numeric values and hints', async ({
@@ -45,7 +46,7 @@ test('uses system sans for interface text and monospace for numeric values and h
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '';
   });
-  await page.getByRole('button', { name: '3D Visualiser' }).click();
+  await openPreview(page, 'empty');
   const materials = page.getByRole('region', { name: 'Preview materials' });
   await expect(materials).toBeVisible();
   const materialSettings = page.getByRole('region', {

@@ -1,5 +1,6 @@
 // Verifies on-demand 3D rendering, interaction, cleanup and error reporting.
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { openPreview } from './preview-3d-helper';
 import {
   installMockFileSystem,
   type MockFileState,
@@ -76,19 +77,6 @@ const project = {
   ],
 };
 
-/** Waits for a non-empty scene and its material swatches to finish rendering. */
-async function openFixturePreview(
-  trigger: Locator,
-  dialog: Locator,
-): Promise<void> {
-  await trigger.click();
-  await expect(dialog).toBeVisible();
-  // Software WebGL on CI can take several seconds. Surface any renderer error.
-  await expect(dialog.locator('.preview-3d-message')).toHaveText('', {
-    timeout: 20000,
-  });
-}
-
 /** Marks the initial Artwork layer as Cut for fabrication fixtures. */
 async function setInitialCut(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Layers', exact: true }).click();
@@ -102,7 +90,7 @@ async function setInitialCut(page: Page): Promise<void> {
 
 test('renders a distinct sphere for each material preset', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '3D Visualiser' }).click();
+  await openPreview(page, 'empty');
   const palette = page.getByRole('region', { name: 'Preview materials' });
   /** Reads the RGB average of the centre of a rendered material sphere. */
   async function colour(name: string): Promise<number[]> {
@@ -208,7 +196,7 @@ test('offers and applies the additional material presets in each category', asyn
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '3D Visualiser' }).click();
+  await openPreview(page, 'empty');
   const palette = page.getByRole('region', { name: 'Preview materials' });
   await expect(palette).toBeVisible();
   for (const [category, names] of [
@@ -249,6 +237,7 @@ test('offers and applies the additional material presets in each category', asyn
 test('adds uploaded image materials and resets them on close and reload', async ({
   page,
 }) => {
+  test.setTimeout(90000); // Allow for repeated preview initialisation and interaction.
   await page.goto('/');
   await setInitialCut(page);
   await page.getByRole('button', { name: 'Shapes', exact: true }).click();
@@ -257,8 +246,7 @@ test('adds uploaded image materials and resets them on close and reload', async 
   await page.mouse.down();
   await page.mouse.move(400, 310);
   await page.mouse.up();
-  await page.getByRole('button', { name: '3D Visualiser' }).click();
-  const dialog = page.getByRole('dialog', { name: '3D visualiser' });
+  const dialog = await openPreview(page, 'geometry');
   const palette = dialog.getByRole('region', { name: 'Preview materials' });
   await expect(palette).toBeVisible();
   await palette.getByRole('tab', { name: 'Woods' }).click();
@@ -385,7 +373,7 @@ test('adds uploaded image materials and resets them on close and reload', async 
     palette.getByRole('button', { name: 'Custom red', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: '3D Visualiser' }).click();
+  await openPreview(page, 'geometry');
   await expect(palette).toBeVisible();
   await expect(
     palette.getByRole('tab', { name: 'All', exact: true }),
@@ -409,7 +397,7 @@ test('adds uploaded image materials and resets them on close and reload', async 
     palette.getByRole('button', { name: 'Custom red', exact: true }),
   ).toBeVisible();
   await page.reload();
-  await page.getByRole('button', { name: '3D Visualiser' }).click();
+  await openPreview(page, 'empty');
   const restored = page.getByRole('region', { name: 'Preview materials' });
   await expect(restored).toBeVisible();
   await restored.getByRole('tab', { name: 'Woods' }).click();
@@ -434,7 +422,7 @@ test('reports invalid images and allows temporary materials without storage', as
     });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: '3D Visualiser' }).click();
+  await openPreview(page, 'empty');
   const palette = page.getByRole('region', { name: 'Preview materials' });
   await expect(palette).toBeVisible();
   await palette.getByRole('tab', { name: 'Plastics' }).click();
@@ -484,7 +472,7 @@ test('deletes an uploaded material from every tab after confirmation', async ({
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '3D Visualiser' }).click();
+  await openPreview(page, 'empty');
   const palette = page.getByRole('region', { name: 'Preview materials' });
   await expect(palette).toBeVisible();
   await palette.getByRole('tab', { name: 'Woods' }).click();
@@ -569,10 +557,8 @@ test('renders wood, metal and plastic on single and separate engraved pieces', a
         name: multiple ? 'Multiple pieces' : 'Single piece',
       }),
     ).toBeVisible();
-    await page.getByRole('button', { name: '3D Visualiser' }).click();
-    const dialog = page.getByRole('dialog', { name: '3D visualiser' });
+    const dialog = await openPreview(page, 'geometry');
     const canvas = dialog.locator('.preview-3d-canvas');
-    await expect(canvas).toBeVisible();
     const artwork = await page.locator('.artwork:visible').innerHTML();
     const images: Buffer[] = [];
     for (const [tab, name, texture] of [
@@ -662,8 +648,7 @@ test('adjusts preview thickness and engraving depth in millimetres without editi
   ).toBeVisible();
   const artwork = await page.locator('.artwork:visible').innerHTML();
   const trigger = page.getByRole('button', { name: '3D Visualiser' });
-  const dialog = page.getByRole('dialog', { name: '3D visualiser' });
-  await openFixturePreview(trigger, dialog);
+  const dialog = await openPreview(page, 'geometry');
   const properties = dialog.getByRole('region', {
     name: '3D preview properties',
   });
@@ -697,7 +682,7 @@ test('adjusts preview thickness and engraving depth in millimetres without editi
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
-  await openFixturePreview(trigger, dialog);
+  await openPreview(page, 'geometry');
   await expect(properties).toBeVisible();
   await expect(thickness).toHaveAttribute('aria-valuetext', '3.0 mm');
   await expect(depth).toHaveAttribute('aria-valuetext', '0.2 mm');
@@ -720,9 +705,7 @@ test('edits material colour, brightness and transparency without changing artwor
     page.getByRole('region', { name: 'Preview fixture' }),
   ).toBeVisible();
   const artwork = await page.locator('.artwork:visible').innerHTML();
-  const trigger = page.getByRole('button', { name: '3D Visualiser' });
-  const dialog = page.getByRole('dialog', { name: '3D visualiser' });
-  await openFixturePreview(trigger, dialog);
+  const dialog = await openPreview(page, 'geometry');
   const palette = dialog.getByRole('region', { name: 'Preview materials' });
   await expect(palette).toBeVisible();
   await expect(
@@ -834,7 +817,7 @@ test('edits material colour, brightness and transparency without changing artwor
   expect(await page.locator('.artwork:visible').innerHTML()).toBe(artwork);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
-  await openFixturePreview(trigger, dialog);
+  await openPreview(page, 'geometry');
   await expect(palette).toBeVisible();
   await expect(brightness).toHaveValue('100');
   await expect(transparency).toHaveValue('0');
@@ -848,6 +831,7 @@ test('edits material colour, brightness and transparency without changing artwor
 test('loads the current document into a large interactive viewport and releases it on close', async ({
   page,
 }) => {
+  test.setTimeout(60000); // Allow for repeated preview initialisation and interaction.
   const errors: string[] = [];
   const requests: string[] = [];
   const responses = new Map<string, boolean>();
@@ -873,11 +857,8 @@ test('loads the current document into a large interactive viewport and releases 
   ).toBeVisible();
   expect(requests.some((url) => url.includes('clipper2z.wasm'))).toBe(false);
   const trigger = page.getByRole('button', { name: '3D Visualiser' });
-  await trigger.click();
-  const dialog = page.getByRole('dialog', { name: '3D visualiser' });
+  const dialog = await openPreview(page, 'geometry');
   const canvas = dialog.locator('.preview-3d-canvas');
-  await expect(dialog).toBeVisible();
-  await expect(canvas).toBeVisible({ timeout: 20000 });
   expect(requests.some((url) => url.includes('clipper2z.wasm'))).toBe(true);
   await expect(canvas).toBeFocused();
   await expect(
@@ -1243,9 +1224,7 @@ test('loads the current document into a large interactive viewport and releases 
 test('dismisses the 3D preview by clicking the backdrop', async ({ page }) => {
   await page.goto('/');
   const trigger = page.getByRole('button', { name: '3D Visualiser' });
-  await trigger.click();
-  const dialog = page.getByRole('dialog', { name: '3D visualiser' });
-  await expect(dialog.locator('.preview-3d-canvas')).toBeVisible();
+  const dialog = await openPreview(page, 'empty');
   await expect(dialog).toHaveCSS('background-color', 'rgb(250, 250, 250)');
   // Sample the actual WebGL image away from the rounded edge and controls.
   await expect
@@ -1288,9 +1267,7 @@ test('reports a missing texture and keeps the preview usable', async ({
   await page.mouse.down();
   await page.mouse.move(400, 310);
   await page.mouse.up();
-  await page.getByRole('button', { name: '3D Visualiser' }).click();
-  const dialog = page.getByRole('dialog', { name: '3D visualiser' });
-  await expect(dialog.locator('.preview-3d-canvas')).toBeVisible();
+  const dialog = await openPreview(page, 'geometry');
   const palette = dialog.getByRole('region', { name: 'Preview materials' });
   await palette.getByRole('tab', { name: 'Woods' }).click();
   await palette.getByRole('button', { name: 'Birch' }).click();
@@ -1310,12 +1287,7 @@ test('keeps preview controls available on an empty document without constructing
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
   await page.goto('/');
-  await page.getByRole('button', { name: '3D Visualiser' }).click();
-  const dialog = page.getByRole('dialog', { name: '3D visualiser' });
-  await expect(dialog.locator('.preview-3d-message')).toHaveText(
-    'There is no visible cut, engraving or score geometry to preview.',
-  );
-  await expect(dialog.locator('.preview-3d-canvas')).toBeVisible();
+  const dialog = await openPreview(page, 'empty');
   // Vite loads a URL module, but the WebAssembly binary is not fetched for an empty scene.
   expect(
     requests.some(
@@ -1488,10 +1460,8 @@ for (const [label, circles] of [
     await page.getByRole('button', { name: 'File', exact: true }).click();
     await page.getByRole('button', { name: 'Open', exact: true }).click();
     await expect(page.getByRole('region', { name: label })).toBeVisible();
-    await page.getByRole('button', { name: '3D Visualiser' }).click();
-    const dialog = page.getByRole('dialog', { name: '3D visualiser' });
+    const dialog = await openPreview(page, 'geometry');
     const canvas = dialog.locator('.preview-3d-canvas');
-    await expect(canvas).toBeVisible({ timeout: 20000 });
     await page.keyboard.press('Escape');
     await expect(canvas).toHaveCount(0);
   });
