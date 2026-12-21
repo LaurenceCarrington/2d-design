@@ -1,5 +1,5 @@
 // Verifies on-demand 3D rendering, interaction, cleanup and error reporting.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   installMockFileSystem,
   type MockFileState,
@@ -75,6 +75,19 @@ const project = {
     },
   ],
 };
+
+/** Waits for a non-empty scene and its material swatches to finish rendering. */
+async function openFixturePreview(
+  trigger: Locator,
+  dialog: Locator,
+): Promise<void> {
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  // Software WebGL on CI can take several seconds. Surface any renderer error.
+  await expect(dialog.locator('.preview-3d-message')).toHaveText('', {
+    timeout: 20000,
+  });
+}
 
 /** Marks the initial Artwork layer as Cut for fabrication fixtures. */
 async function setInitialCut(page: Page): Promise<void> {
@@ -634,6 +647,7 @@ test('clears the previous material cache without touching other databases', asyn
 test('adjusts preview thickness and engraving depth in millimetres without editing the document', async ({
   page,
 }) => {
+  test.setTimeout(60000); // Two independent scene initialisations.
   await installMockFileSystem(page);
   await page.goto('/');
   await page.evaluate((contents) => {
@@ -648,11 +662,12 @@ test('adjusts preview thickness and engraving depth in millimetres without editi
   ).toBeVisible();
   const artwork = await page.locator('.artwork:visible').innerHTML();
   const trigger = page.getByRole('button', { name: '3D Visualiser' });
-  await trigger.click();
   const dialog = page.getByRole('dialog', { name: '3D visualiser' });
+  await openFixturePreview(trigger, dialog);
   const properties = dialog.getByRole('region', {
     name: '3D preview properties',
   });
+  await expect(properties).toBeVisible();
   await expect(properties.getByRole('heading')).toHaveCount(0);
   const thickness = properties.getByRole('slider', { name: 'Thickness' });
   const depth = properties.getByRole('slider', { name: 'Engrave depth' });
@@ -682,7 +697,7 @@ test('adjusts preview thickness and engraving depth in millimetres without editi
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
-  await trigger.click();
+  await openFixturePreview(trigger, dialog);
   await expect(properties).toBeVisible();
   await expect(thickness).toHaveAttribute('aria-valuetext', '3.0 mm');
   await expect(depth).toHaveAttribute('aria-valuetext', '0.2 mm');
@@ -691,6 +706,7 @@ test('adjusts preview thickness and engraving depth in millimetres without editi
 test('edits material colour, brightness and transparency without changing artwork', async ({
   page,
 }) => {
+  test.setTimeout(60000); // Two independent scene initialisations.
   await installMockFileSystem(page);
   await page.goto('/');
   await page.evaluate((contents) => {
@@ -705,8 +721,8 @@ test('edits material colour, brightness and transparency without changing artwor
   ).toBeVisible();
   const artwork = await page.locator('.artwork:visible').innerHTML();
   const trigger = page.getByRole('button', { name: '3D Visualiser' });
-  await trigger.click();
   const dialog = page.getByRole('dialog', { name: '3D visualiser' });
+  await openFixturePreview(trigger, dialog);
   const palette = dialog.getByRole('region', { name: 'Preview materials' });
   await expect(palette).toBeVisible();
   await expect(
@@ -817,7 +833,8 @@ test('edits material colour, brightness and transparency without changing artwor
   await expect(brightness).toHaveValue('100');
   expect(await page.locator('.artwork:visible').innerHTML()).toBe(artwork);
   await page.keyboard.press('Escape');
-  await trigger.click();
+  await expect(dialog).toBeHidden();
+  await openFixturePreview(trigger, dialog);
   await expect(palette).toBeVisible();
   await expect(brightness).toHaveValue('100');
   await expect(transparency).toHaveValue('0');
