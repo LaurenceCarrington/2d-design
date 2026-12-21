@@ -1,5 +1,6 @@
 // Checks that each shared dropdown aligns its displayed value with its options.
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
+import { test } from './editor-test';
 
 /** Returns the screen-space left edge of a control's visible text. */
 async function textLeft(element: Locator): Promise<number> {
@@ -12,7 +13,7 @@ async function textLeft(element: Locator): Promise<number> {
 
 /** Opens a dropdown and compares its value with every option label. */
 async function checkAlignment(trigger: Locator, list: Locator): Promise<void> {
-  await trigger.click();
+  await trigger.click({ timeout: 5000 });
   await expect(list).toBeVisible();
   const triggerBox = (await trigger.boundingBox())!;
   const listBox = (await list.boundingBox())!;
