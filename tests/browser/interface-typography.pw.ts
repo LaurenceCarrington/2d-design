@@ -1,5 +1,6 @@
 // Checks shared typography and compact spacing at normal and reduced viewports.
-import { expect, test, type Locator } from '@playwright/test';
+import { test } from './editor-test';
+import { expect, type Locator } from '@playwright/test';
 
 /** Ensures a visible control's content fits its box without vertical clipping. */
 async function expectContentFits(control: Locator): Promise<void> {
@@ -34,10 +35,9 @@ test('uses the compact type and spacing roles throughout the interface', async (
     )
     .toBe('solid');
   await page.getByRole('button', { name: 'Layers', exact: true }).click();
-  await expect(page.getByText('Layers', { exact: true })).toHaveCSS(
-    'font-size',
-    '12px',
-  );
+  await expect(
+    page.getByRole('heading', { name: '0 objects', exact: true }),
+  ).toHaveCSS('font-size', '12px');
   await expect(page.getByRole('button', { name: 'Rename Layer 1' })).toHaveCSS(
     'font-size',
     '12px',
@@ -80,7 +80,7 @@ test('uses the compact type and spacing roles throughout the interface', async (
   await expect(settings.getByRole('heading', { name: 'Grid' })).toBeVisible();
   await settings.getByRole('button', { name: 'Snapping' }).click();
   await expect(
-    settings.getByRole('heading', { name: 'Snapping' }),
+    settings.getByRole('heading', { name: 'Snapping', exact: true }),
   ).toBeVisible();
   await expect(
     settings.getByRole('checkbox', { name: 'Snap to grid' }),

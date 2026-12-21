@@ -1,6 +1,7 @@
 // Checks selection highlighting without changing layer colours or exported artwork.
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { test } from './editor-test';
+import { expect, type Page } from '@playwright/test';
 import { activateSelect } from './select-tool-helper';
 
 /** Draws a rectangle using screen coordinates. */

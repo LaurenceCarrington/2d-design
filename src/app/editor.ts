@@ -41,6 +41,8 @@ interface DocumentEditor {
   readonly keyboard: KeyboardControls;
   readonly closeAll: () => void;
   readonly recoverySnapshot: () => string;
+  readonly rename: (name: string) => void;
+  readonly hasUnsavedChanges: () => boolean;
 }
 
 /** File handle and last-seen contents for safe subsequent saves. */
@@ -123,6 +125,8 @@ export function mountEditor(root: HTMLElement): () => void {
       if (editor) activate(editor);
     },
     (project) => addDocument(project),
+    closeProject,
+    (index, name) => editors[index]?.rename(name),
   );
   const recoveryPrompt = createRecoveryPrompt(
     () => recovery.setEnabled(true),
@@ -236,6 +240,38 @@ export function mountEditor(root: HTMLElement): () => void {
     }
   }
 
+  /** Close a retained editor only after confirmation, leaving its saved file untouched. */
+  function closeProject(index: number, trigger: HTMLButtonElement): void {
+    const editor = editors[index];
+    if (!editor || !active) return;
+    deleteConfirmation.open(
+      trigger,
+      active.keyboard,
+      `Close “${editor.name}”? Unsaved changes will be lost. Saved files will stay on disk.`,
+      () => {
+        const position = editors.indexOf(editor);
+        if (position < 0) return;
+        active?.closeAll();
+        editors.splice(position, 1);
+        editor.lifetime.abort();
+        editor.panel.remove();
+        if (active === editor) {
+          active = undefined;
+          if (editors.length)
+            activate(editors[Math.min(position, editors.length - 1)]);
+          else newDocument();
+        } else {
+          recovery.changed();
+          recovery.projectsChanged();
+        }
+        active?.panel
+          .querySelector<HTMLButtonElement>('[aria-label="File"]')
+          ?.focus();
+      },
+      'Close project',
+    );
+  }
+
   /** Creates an editor for a blank or validated project without replacing other documents. */
   function addDocument(
     project?: ProjectJson,
@@ -260,15 +296,31 @@ export function mountEditor(root: HTMLElement): () => void {
     const design = createDocument(
       project ? detachLegacyFills(project) : undefined,
     );
-    // Capture only completed edits; live transformation previews are not recovery data.
-    // Capture a baseline before any live gesture can change the document.
-    let recoveryContents: string | undefined = recovery.isEnabled()
-      ? serializeProject(design, projectName)
-      : undefined;
+    /** Retain immutable records so a later timer cannot capture a live pointer gesture. */
+    function committedState() {
+      return {
+        unit: design.unit,
+        objects: design.objects.slice(),
+        layers: design.layers.slice(),
+        activeLayerId: design.activeLayerId,
+      };
+    }
+    let committed = committedState();
+    let saved = committed;
+    let savedName = projectName;
+    /** Compare only on navigation or close so undoing to the saved design clears the warning. */
+    function hasUnsavedChanges(): boolean {
+      return (
+        savedName !== projectName ||
+        (saved !== committed &&
+          serializeProject(saved, projectName) !==
+            serializeProject(committed, projectName))
+      );
+    }
+    let recoveryContents: string | undefined;
     const unsubscribeRecovery = design.subscribeCommitted(() => {
-      recoveryContents = recovery.isEnabled()
-        ? serializeProject(design, projectName)
-        : undefined;
+      committed = committedState();
+      recoveryContents = undefined;
       if (!restoring) recovery.changed();
     });
     documentLifetime.signal.addEventListener('abort', unsubscribeRecovery, {
@@ -325,11 +377,14 @@ export function mountEditor(root: HTMLElement): () => void {
         const nextName = chooseLocation
           ? handle.name.replace(/\.json$/i, '').trim() || projectName
           : projectName;
-        const contents = serializeProject(design, nextName);
+        const writing = committed;
+        const contents = serializeProject(writing, nextName);
         if (documentLifetime.signal.aborted) return false;
         await writeProjectFile(handle, contents);
         if (documentLifetime.signal.aborted) return false;
         file = { handle, contents };
+        saved = writing;
+        savedName = nextName;
         if (chooseLocation) {
           projectName = nextName;
           recoveryContents = undefined;
@@ -364,6 +419,10 @@ export function mountEditor(root: HTMLElement): () => void {
       chooseProject,
       () => projectName,
       recovery,
+      () => {
+        saved = committed;
+        savedName = projectName;
+      },
     );
     namespaceControls(ui.controls, number);
     panel.append(workspace.element, ui.controls);
@@ -373,8 +432,17 @@ export function mountEditor(root: HTMLElement): () => void {
       lifetime: documentLifetime,
       keyboard,
       closeAll: ui.closeAll,
+      hasUnsavedChanges,
+      /** Rename the project while preserving its existing disk handle. */
+      rename(requested) {
+        const next = requested.trim();
+        if (!next || next === editor.name || saving) return;
+        projectName = uniqueName(next, editor);
+        recoveryContents = undefined;
+        updateDocumentName(editor, projectName);
+      },
       recoverySnapshot: () =>
-        (recoveryContents ??= serializeProject(design, projectName)),
+        (recoveryContents ??= serializeProject(committed, projectName)),
     };
     editors.push(editor);
     root.append(panel);
@@ -420,6 +488,20 @@ export function mountEditor(root: HTMLElement): () => void {
     lifetime.abort();
     root.replaceChildren();
   }
+  // Check hidden projects too. A queued or failed recovery write cannot protect them yet.
+  window.addEventListener(
+    'beforeunload',
+    (event) => {
+      if (
+        recovery.isBackedUp() ||
+        !editors.some((editor) => editor.hasUnsavedChanges())
+      )
+        return;
+      event.preventDefault();
+      event.returnValue = true;
+    },
+    { signal: lifetime.signal },
+  );
   // Keep the editor alive when the browser puts the page in the back-forward cache.
   window.addEventListener(
     'pagehide',

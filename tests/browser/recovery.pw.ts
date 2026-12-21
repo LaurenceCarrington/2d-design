@@ -1,4 +1,5 @@
 // Exercises opt-in recovery, completed edits, failures, and multiple documents.
+import { installMockFileSystem, saveAndRead } from './file-system-helper';
 import { expect, test, type Page } from '@playwright/test';
 
 /** Draws one rectangle through the normal canvas interaction. */
@@ -253,6 +254,13 @@ test('keeps duplicated tabs from overwriting each other', async ({ page }) => {
   await expect(other.locator('.artwork rect')).toHaveCount(1);
   await drawRectangle(other, 500);
   await waitForSaved(other, 2);
+  const [third] = await Promise.all([
+    other.waitForEvent('popup'),
+    other.evaluate(() => window.open(location.href, '_blank')),
+  ]);
+  await expect(third.locator('.artwork rect')).toHaveCount(2);
+  await drawRectangle(third, 650);
+  await waitForSaved(third, 3);
   await page.reload();
   await expect(page.locator('.artwork rect')).toHaveCount(1);
   await other.reload();
@@ -337,8 +345,14 @@ test('saves at the selected interval and remembers the preference', async ({
   await drawRectangle(page);
   await page.clock.runFor(9000);
   await waitForSaved(page, 0);
+  // A second, uncommitted gesture must not enter the scheduled snapshot.
+  await page.mouse.move(500, 250);
+  await page.mouse.down();
+  await page.mouse.move(580, 340);
   await page.clock.runFor(1000);
   await waitForSaved(page, 1);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
   await page.reload();
   await expect(page.locator('.artwork rect')).toHaveCount(1);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
@@ -451,4 +465,50 @@ test('keeps the latest project when an additional history checkpoint exceeds sto
   ).toContainText('latest project was saved');
   await page.reload();
   await expect(page.locator('.artwork rect')).toHaveCount(2);
+});
+
+test('reuses a closed workspace on restart without duplicating its recovery history', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Enable local recovery' }).click();
+  await drawRectangle(page);
+  await waitForSaved(page, 1);
+  const key = '2d-design-local-recovery-session-v1';
+  const id = await page.evaluate((k) => sessionStorage.getItem(k), key);
+  expect(id).toBeTruthy();
+  await page.close();
+  const restarted = await context.newPage();
+  await restarted.goto('/');
+  await expect(restarted.locator('.artwork rect')).toHaveCount(1);
+  expect(await restarted.evaluate((k) => sessionStorage.getItem(k), key)).toBe(
+    id,
+  );
+});
+
+test('warns on reload only while a project has unprotected edits', async ({
+  page,
+}) => {
+  await installMockFileSystem(page);
+  await page.goto('/');
+  /** Inspect the warning request without dismissing an actual browser prompt. */
+  const warned = () =>
+    page.evaluate(
+      () =>
+        !window.dispatchEvent(new Event('beforeunload', { cancelable: true })),
+    );
+  await expect(page.getByRole('region', { name: 'Untitled 1' })).toBeVisible();
+  expect(await warned()).toBe(false);
+  await drawRectangle(page);
+  expect(await warned()).toBe(true);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  expect(await warned()).toBe(false);
+  await page.getByRole('button', { name: 'Redo', exact: true }).click();
+  await saveAndRead(page);
+  expect(await warned()).toBe(false);
+  await drawRectangle(page, 500);
+  await page.getByRole('button', { name: 'File', exact: true }).click();
+  await page.getByRole('button', { name: 'New', exact: true }).click();
+  expect(await warned()).toBe(true);
 });

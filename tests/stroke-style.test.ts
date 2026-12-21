@@ -68,3 +68,14 @@ describe('visual line styles', () => {
     }
   });
 });
+
+it('includes the tips of wide mitred corners on a rotated square', () => {
+  const doc = createDocument();
+  doc.addRectangle({ x: 0, y: 0, width: 40, height: 40, rotation: 45 });
+  doc.replaceObjects([
+    { ...doc.objects[0], stroke: { width: 10, pattern: 'solid' } },
+  ]);
+  const { bounds } = snapshotForExport(doc);
+  expect(bounds.width).toBeCloseTo(50 * Math.SQRT2, 10);
+  expect(bounds.height).toBeCloseTo(50 * Math.SQRT2, 10);
+});

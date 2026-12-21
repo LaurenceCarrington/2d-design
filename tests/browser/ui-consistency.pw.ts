@@ -1,5 +1,7 @@
 // Checks responsive editor surfaces, shared dropdowns, and compact hit targets.
-import { expect, test, type Page } from '@playwright/test';
+import { activateSelect } from './select-tool-helper';
+import { test } from './editor-test';
+import { expect, type Page } from '@playwright/test';
 
 /** Returns whether two visible rectangles intersect. */
 function overlaps(
@@ -45,15 +47,7 @@ for (const [width, height] of [
       overlaps((await file.boundingBox())!, (await select.boundingBox())!),
     ).toBe(false);
     expect((await select.boundingBox())!.height).toBe(40);
-    const documentButton = page.getByRole('button', {
-      name: 'Current document: Untitled 1',
-    });
-    expect(
-      overlaps(
-        (await documentButton.boundingBox())!,
-        (await select.boundingBox())!,
-      ),
-    ).toBe(false);
+    await expect(page.locator('.document-switcher')).toHaveCount(0);
     await deleteButton.scrollIntoViewIfNeeded();
     const deleteBox = await deleteButton.boundingBox();
     expect(deleteBox!.height).toBe(40);
@@ -65,7 +59,7 @@ for (const [width, height] of [
     ).toBeVisible();
     await page.keyboard.press('Escape');
     await select.scrollIntoViewIfNeeded();
-    await select.click();
+    await activateSelect(page);
     await expect(page.locator('.canvas-tool-name')).toHaveText('Select');
     await expect
       .poll(() =>
@@ -111,7 +105,10 @@ test('retains active menu feedback and a single-line arc label at normal text si
   await file.click();
   await page.mouse.move(500, 100);
   await expect(file).toHaveAttribute('aria-expanded', 'true');
-  await expect(file).toHaveCSS('background-color', 'rgb(51, 51, 51)');
+  await expect(file).toHaveCSS(
+    'background-color',
+    'color(srgb 0.15 0.15 0.15)',
+  );
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Arcs', exact: true }).click();
   const rows = page

@@ -2,7 +2,8 @@
 import { parseProject, type ProjectJson } from '../io/project-json';
 import {
   openRecoveryStore,
-  readRecoveryWorkspaces,
+  readWorkspace,
+  visitWorkspaces,
   writeRecoveryWorkspace,
   type RecoveryWorkspace,
   type RecoveryVersion,
@@ -32,12 +33,15 @@ export interface ProjectRecovery {
   >;
   setEnabled(enabled: boolean): Promise<void>;
   isEnabled(): boolean;
+  isBackedUp(): boolean;
   hasChoice(): boolean;
   changed(): void;
   subscribe(listener: () => void): () => void;
   protectExisting(): void;
   getProjects(): readonly { readonly name: string; readonly active: boolean }[];
   activateProject(index: number): void;
+  renameProject(index: number, name: string): void;
+  closeProject(index: number, trigger: HTMLButtonElement): void;
   projectsChanged(): void;
   getInterval(): number;
   setInterval(milliseconds: number): void;
@@ -53,6 +57,8 @@ export function createProjectRecovery(
   getProjects: () => readonly { name: string; active: boolean }[],
   activateProject: (index: number) => void,
   openCopy: (project: ProjectJson) => void,
+  closeProject: ProjectRecovery['closeProject'],
+  renameProject: ProjectRecovery['renameProject'],
 ): ProjectRecovery {
   let enabled = false;
   let choice: string | null = null;
@@ -79,47 +85,61 @@ export function createProjectRecovery(
   /** Acquires a tab-specific lock or forks a duplicate tab's recovery key. */
   async function prepareStore(): Promise<void> {
     sourceId = sessionStorage.getItem(SESSION_KEY) ?? '';
+    db = await openRecoveryStore();
+    db.onversionchange = releaseStore;
+    // Reuse an idle workspace on browser restart. Live tabs still fork via Web Locks.
+    if (!sourceId && choice === 'enabled' && navigator.locks)
+      sourceId = (await readWorkspace(db))?.id ?? '';
     id = sourceId || crypto.randomUUID();
     if (navigator.locks) {
-      await new Promise<void>((resolve, reject) => {
-        void navigator.locks
-          .request(
-            `2d-design-recovery-${id}`,
-            { ifAvailable: true },
-            async (lock) => {
-              if (!lock) id = crypto.randomUUID();
-              sessionStorage.setItem(SESSION_KEY, id);
-              resolve();
-              if (lock && !disposed)
-                await new Promise<void>((done) => {
-                  releaseLock = done;
-                });
-            },
-          )
-          .catch(reject);
-      });
+      while (
+        !(await new Promise<boolean>((resolve, reject) => {
+          void navigator.locks
+            .request(
+              `2d-design-recovery-${id}`,
+              { ifAvailable: true },
+              async (lock) => {
+                if (!lock) {
+                  resolve(false);
+                  return;
+                }
+                sessionStorage.setItem(SESSION_KEY, id);
+                resolve(true);
+                if (!disposed)
+                  await new Promise<void>((done) => {
+                    releaseLock = done;
+                  });
+              },
+            )
+            .catch(reject);
+        }))
+      ) {
+        // A duplicate of this tab will inherit the new ID too. Lock it before writing.
+        id = crypto.randomUUID();
+      }
     } else {
       // A fresh key avoids overwriting another tab when Web Locks are unavailable.
       id = crypto.randomUUID();
       sessionStorage.setItem(SESSION_KEY, id);
     }
-    try {
-      db = await openRecoveryStore();
-    } catch (error) {
-      releaseLock?.();
-      releaseLock = undefined;
-      throw error;
-    }
-    db.onversionchange = () => {
-      db?.close();
-      db = undefined;
-    };
+  }
+  /** Force a new lock before any write to the replacement workspace. */
+  function releaseStore(): void {
+    db?.close();
+    db = undefined;
+    releaseLock?.();
+    releaseLock = undefined;
   }
   /** Shares one database-opening operation across simultaneous controls. */
   function prepare(): Promise<void> {
+    if (preparation) return preparation;
     if (db) return Promise.resolve();
-    if (!preparation)
-      preparation = prepareStore().finally(() => {
+    preparation = prepareStore()
+      .catch((error) => {
+        releaseStore();
+        throw error;
+      })
+      .finally(() => {
         preparation = undefined;
       });
     return preparation;
@@ -214,16 +234,9 @@ export function createProjectRecovery(
     async initialize() {
       if (choice !== 'enabled') return;
       await prepare();
-      const records = await readRecoveryWorkspaces(db!);
-      const validRecords = records.filter(
-        (item) =>
-          item &&
-          Array.isArray(item.projects) &&
-          typeof item.updatedAt === 'number',
-      );
       const saved =
-        validRecords.find((item) => item.id === sourceId) ??
-        validRecords.sort((a, b) => b.updatedAt - a.updatedAt)[0];
+        (sourceId ? await readWorkspace(db!, sourceId) : undefined) ??
+        (await readWorkspace(db!));
       if (!saved) {
         enabled = true;
         prepareOffline();
@@ -243,6 +256,7 @@ export function createProjectRecovery(
         prepareOffline();
         return { projects, activeIndex: saved.activeIndex };
       } catch {
+        releaseStore();
         // A damaged record is retained under its original key for possible recovery.
         id = crypto.randomUUID();
         sessionStorage.setItem(SESSION_KEY, id);
@@ -287,6 +301,7 @@ export function createProjectRecovery(
         if (timer !== undefined) clearTimeout(timer);
         timer = undefined;
         previous = undefined;
+        releaseStore();
         // Keep previous copies intact if recovery is later enabled for different work.
         id = crypto.randomUUID();
         sessionStorage.setItem(SESSION_KEY, id);
@@ -294,6 +309,7 @@ export function createProjectRecovery(
       listeners.forEach((listener) => listener());
     },
     isEnabled: () => enabled,
+    isBackedUp: () => enabled && !!db && !dirty && !writing,
     hasChoice: () => choice === 'enabled' || choice === 'disabled',
     changed,
     /** Subscribes to preference changes for the Settings view. */
@@ -303,6 +319,7 @@ export function createProjectRecovery(
     },
     /** Ensures a later retry cannot overwrite a recovery record that failed to load. */
     protectExisting() {
+      releaseStore();
       id = crypto.randomUUID();
       try {
         sessionStorage.setItem(SESSION_KEY, id);
@@ -312,6 +329,8 @@ export function createProjectRecovery(
     },
     getProjects,
     activateProject,
+    closeProject,
+    renameProject,
     /** Refreshes the accessible list after documents open or switch. */
     projectsChanged() {
       listeners.forEach((listener) => listener());
@@ -331,9 +350,8 @@ export function createProjectRecovery(
     /** Lists saved projects across previous workspace copies without modifying them. */
     async listVersions() {
       await prepare();
-      const records = await readRecoveryWorkspaces(db!);
       const entries: RecoveryVersionEntry[] = [];
-      for (const record of records) {
+      await visitWorkspaces(db!, (record) => {
         const snapshots: RecoveryVersion[] = [
           {
             id: `latest:${record.id}`,
@@ -362,7 +380,7 @@ export function createProjectRecovery(
               };
               if (typeof data.name === 'string' && Array.isArray(data.objects))
                 entries.push({
-                  key: version.id,
+                  key: JSON.stringify([record.id, version.id]),
                   index,
                   name: data.name,
                   updatedAt: version.updatedAt,
@@ -373,20 +391,18 @@ export function createProjectRecovery(
             }
           });
         }
-      }
+      });
       return entries.sort((a, b) => b.updatedAt - a.updatedAt);
     },
     /** Validates a chosen version and opens it as a separate, unsaved project. */
     async openVersion(key, index) {
       await prepare();
-      const records = await readRecoveryWorkspaces(db!);
-      const selected = key.startsWith('latest:')
-        ? records.find((record) => `latest:${record.id}` === key)
-        : records
-            .flatMap((record) =>
-              Array.isArray(record.versions) ? record.versions : [],
-            )
-            .find((version) => version && version.id === key);
+      const [workspaceId, versionId] = JSON.parse(key) as [string, string];
+      const record = await readWorkspace(db!, workspaceId);
+      const selected =
+        versionId === `latest:${workspaceId}`
+          ? record
+          : record?.versions?.find((version) => version?.id === versionId);
       const contents = selected?.projects[index];
       if (typeof contents !== 'string')
         throw new Error('This recovery version is no longer available.');

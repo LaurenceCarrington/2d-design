@@ -1,4 +1,5 @@
 // Loads Vectora's bundled text fonts and optional single-line engraving data on demand.
+import paper from 'paper';
 import type { Font } from 'opentype.js';
 
 /** Locally bundled font and, where available, its original single-line source. */
@@ -107,22 +108,19 @@ export function loadTextFont(id: string): Promise<LoadedTextFont> {
     window.location.href,
   ).href;
   const request = (async () => {
-    const [opentype, response, face, strokeResponse, paper] = await Promise.all(
-      [
-        import('opentype.js'),
-        fetch(url),
-        new FontFace(`2D Design ${id}`, `url("${url}")`).load(),
-        definition.strokeFile
-          ? fetch(
-              new URL(
-                `${import.meta.env.BASE_URL}fonts/${definition.strokeFile}`,
-                window.location.href,
-              ),
-            )
-          : undefined,
-        definition.strokeFile ? import('paper') : undefined,
-      ],
-    );
+    const [opentype, response, face, strokeResponse] = await Promise.all([
+      import('opentype.js'),
+      fetch(url),
+      new FontFace(`2D Design ${id}`, `url("${url}")`).load(),
+      definition.strokeFile
+        ? fetch(
+            new URL(
+              `${import.meta.env.BASE_URL}fonts/${definition.strokeFile}`,
+              window.location.href,
+            ),
+          )
+        : undefined,
+    ]);
     if (!response.ok || (strokeResponse && !strokeResponse.ok))
       throw new Error('Could not load the selected text font.');
     window.document.fonts.add(face);
@@ -130,9 +128,8 @@ export function loadTextFont(id: string): Promise<LoadedTextFont> {
       font: opentype.parse(await response.arrayBuffer()),
       definition,
       ...(strokeResponse
-        ? { strokes: (await strokeResponse.json()) as StrokeFont }
+        ? { strokes: (await strokeResponse.json()) as StrokeFont, paper }
         : {}),
-      ...(paper ? { paper: paper.default } : {}),
     };
   })().catch((error: unknown) => {
     pending.delete(id);

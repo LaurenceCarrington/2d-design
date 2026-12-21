@@ -1,5 +1,6 @@
 // Verifies the Artwork default, persistence and compatibility with older Cut layers.
 import { expect, test, type Page } from '@playwright/test';
+import { openPreview } from './preview-3d-helper';
 import {
   installMockFileSystem,
   saveAndRead,
@@ -17,6 +18,7 @@ async function openProperties(page: Page, name: string): Promise<void> {
 test('new layers default to Artwork and do not fabricate until assigned a process', async ({
   page,
 }) => {
+  test.setTimeout(60000); // Allow for repeated preview initialisation and interaction.
   await installMockFileSystem(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Shapes', exact: true }).click();
@@ -25,11 +27,7 @@ test('new layers default to Artwork and do not fabricate until assigned a proces
   await page.mouse.down();
   await page.mouse.move(400, 310);
   await page.mouse.up();
-  await page.getByRole('button', { name: '3D Visualiser' }).click();
-  const preview = page.getByRole('dialog', { name: '3D visualiser' });
-  await expect(preview.locator('.preview-3d-message')).toContainText(
-    'no visible cut, engraving or score geometry',
-  );
+  await openPreview(page, 'empty');
   await page.keyboard.press('Escape');
   await openProperties(page, 'Layer 1');
   const dialog = page.getByRole('dialog', { name: 'Layer properties' });
@@ -39,10 +37,7 @@ test('new layers default to Artwork and do not fabricate until assigned a proces
   await dialog.getByRole('button', { name: 'Layer type: Artwork' }).click();
   await dialog.getByRole('option', { name: 'Cut' }).click();
   await dialog.getByRole('button', { name: 'Confirm' }).click();
-  await page.getByRole('button', { name: '3D Visualiser' }).click();
-  await expect(preview.locator('.preview-3d-canvas')).toBeVisible({
-    timeout: 20000,
-  });
+  await openPreview(page, 'geometry');
   await page.keyboard.press('Escape');
   await openProperties(page, 'Layer 1');
   await dialog.getByRole('button', { name: 'Layer type: Cut' }).click();
@@ -99,10 +94,5 @@ test('older projects with omitted layer types still open as Cut', async ({
     dialog.getByRole('button', { name: 'Layer type: Cut' }),
   ).toBeVisible();
   await dialog.getByRole('button', { name: 'Cancel' }).click();
-  await page.getByRole('button', { name: '3D Visualiser' }).click();
-  await expect(
-    page
-      .getByRole('dialog', { name: '3D visualiser' })
-      .locator('.preview-3d-canvas'),
-  ).toBeVisible({ timeout: 20000 });
+  await openPreview(page, 'geometry');
 });

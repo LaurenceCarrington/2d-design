@@ -8,14 +8,17 @@ test('keeps titles on panels and search, while other menus have none', async ({
   for (const name of ['File', 'Shapes', 'Lines', 'Arcs', 'Delete']) {
     await page.getByRole('button', { name, exact: true }).click();
     const menu = page.getByRole('region', { name: `${name} menu` });
-    await expect(menu).toHaveCSS('padding', '8px');
+    await expect(menu).toHaveCSS('padding', '0px 8px');
     await expect(menu.getByRole('heading')).toHaveCount(0);
     await page.keyboard.press('Escape');
   }
   for (const name of ['Layers', 'Properties']) {
     await page.getByRole('button', { name, exact: true }).click();
     const menu = page.getByRole('region', { name: `${name} menu` });
-    await expect(menu).toHaveCSS('padding', '8px');
+    await expect(menu).toHaveCSS(
+      'padding',
+      name === 'Layers' ? '8px 8px 0px' : '8px 8px 10px',
+    );
     const heading = menu.getByRole('heading', {
       name: name === 'Layers' ? '0 objects' : name,
       exact: true,
@@ -24,13 +27,6 @@ test('keeps titles on panels and search, while other menus have none', async ({
     await expect(heading).toHaveCSS('font-size', '12px');
     await page.keyboard.press('Escape');
   }
-  await page.getByRole('button', { name: /^Current document:/ }).click();
-  await expect(
-    page
-      .getByRole('region', { name: 'Open documents' })
-      .getByRole('heading', { name: 'Documents' }),
-  ).toHaveCount(0);
-  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Search results' }),

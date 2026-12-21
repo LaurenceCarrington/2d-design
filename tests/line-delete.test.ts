@@ -7,6 +7,8 @@ import {
   straightOutline,
 } from '../src/geometry/line-delete';
 import { shapeVertices, shapeWorldPoint } from '../src/geometry/shape-geometry';
+import { findDissectSection } from '../src/geometry/dissect';
+import { generatedPath } from '../src/document/generated-artwork';
 import { lineFromPoints } from '../src/geometry/line-geometry';
 import { parseProject, serializeProject } from '../src/io/project-json';
 import { exportSvg, snapshotForExport } from '../src/io/export-svg';
@@ -122,4 +124,57 @@ describe('line deletion', () => {
     doc.undo();
     expect(doc.objects[0].id).toBe(id);
   });
+});
+
+it('ignores independent fills when picking outline segments', () => {
+  const doc = createDocument();
+  const bounds = { x: 0, y: 0, width: 40, height: 20, rotation: 0 };
+  const id = doc.addRectangle(bounds);
+  doc.addFillRegion(
+    bounds,
+    [
+      [
+        { x: 0, y: 0 },
+        { x: 40, y: 0 },
+        { x: 40, y: 20 },
+        { x: 0, y: 20 },
+      ],
+    ],
+    { color: '#000000', opacity: 1 },
+    doc.activeLayerId,
+  );
+  expect(
+    findLineDeleteHit(doc.objects, { x: 35, y: 14.33 }, 0.01),
+  ).toBeUndefined();
+  expect(
+    findDissectSection(doc.objects, doc.objects, { x: 40, y: 10 }, 0.01)?.object
+      .id,
+  ).toBe(id);
+});
+
+it('deletes only the hovered line or Bézier from a mixed path', () => {
+  const doc = createDocument();
+  const original = generatedPath(
+    'Mixed',
+    doc.activeLayerId,
+    [
+      { x: 0, y: 0 },
+      { x: 100, y: 0, out: { x: 100, y: 20 } },
+      { x: 120, y: 20, in: { x: 120, y: 0 } },
+    ],
+    false,
+  );
+  doc.insertGeneratedArtwork({ objects: [original], layers: [] });
+  const first = findLineDeleteHit(doc.objects, { x: 20, y: 0 }, 0.01)!;
+  expect(first.segment).toBe(0);
+  expect(doc.deleteLineSegment(original.id, first.segment)).toBe(true);
+  expect(doc.objects[0].nodes).toEqual(original.nodes!.slice(1));
+  doc.undo();
+  const second = findLineDeleteHit(doc.objects, { x: 110, y: 10 }, 0.01)!;
+  expect(second.segment).toBe(1);
+  expect(doc.deleteLineSegment(original.id, second.segment)).toBe(true);
+  expect(doc.objects[0].nodes).toEqual([
+    { x: 0, y: 0 },
+    { x: 100, y: 0 },
+  ]);
 });

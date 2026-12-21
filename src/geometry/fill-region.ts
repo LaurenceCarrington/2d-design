@@ -1,4 +1,5 @@
 // Derives independent, bounded-precision fill geometry from editable outlines.
+import { disposePaperScope } from './paper-scope';
 import paper from 'paper';
 import type {
   DocumentPoint,
@@ -26,7 +27,6 @@ export function buildFillRegion(
   point?: DocumentPoint,
 ): FillRegionGeometry | undefined {
   const scope = new paper.PaperScope();
-  scope.setup(new scope.Size(1, 1));
   /** Flattens curves with an explicit millimetre error bound for boolean operations. */
   function polygon(shape: RectangleObject): paper.CompoundPath {
     const paths =
@@ -52,8 +52,9 @@ export function buildFillRegion(
     }
     return result;
   }
-  let result: paper.PathItem = polygon(target);
   try {
+    scope.setup(new scope.Size(1, 1));
+    let result: paper.PathItem = polygon(target);
     for (const boundary of inclusions) {
       const clip = polygon(boundary);
       const next = result.intersect(clip, { insert: false });
@@ -176,7 +177,6 @@ export function buildFillRegion(
       contours,
     };
   } finally {
-    result.remove();
-    scope.project.remove();
+    disposePaperScope(scope);
   }
 }

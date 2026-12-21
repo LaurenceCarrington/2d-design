@@ -18,6 +18,7 @@ import {
   type DissectSection,
 } from '../geometry/dissect';
 import {
+  wholePathSegment,
   remainingCurvedParts,
   type CurvedDissectSection,
 } from '../geometry/curved-dissect';
@@ -1269,6 +1270,14 @@ export function createDocument(seed?: DocumentSeed): DesignDocument {
       const index = objects.findIndex((object) => object.id === id);
       const original = objects[index];
       if (!original || !canEditLayer(original.layerId)) return false;
+      if (
+        original.type === 'path' &&
+        original.nodes?.some((node) => node.in || node.out)
+      ) {
+        if (segment === null) return false;
+        const section = wholePathSegment(original, segment);
+        return !!section && this.deleteDissectSection(section);
+      }
       const paths = remainingLinePaths(original, segment);
       if (!paths) return false;
       const replacements: RectangleObject[] = [];
@@ -1364,6 +1373,7 @@ export function createDocument(seed?: DocumentSeed): DesignDocument {
           width,
           height,
           rotation: 0,
+          ...(section.object.stroke ? { stroke: section.object.stroke } : {}),
           basis: { x, y, width, height },
           vertices: points.map((point) => ({ ...point })),
         };

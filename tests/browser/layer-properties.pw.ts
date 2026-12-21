@@ -114,7 +114,7 @@ test('layer properties cancel, commit, undo, and survive saving and reopening', 
   await expect(shape).toHaveCSS('stroke', 'rgb(48, 48, 48)');
   await expect(
     page.getByRole('button', { name: 'Properties for Layer 1' }),
-  ).toHaveCount(0);
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Redo', exact: true }).click();
   await expect(shape).toHaveCSS('stroke', 'rgb(51, 102, 204)');
   const { filename, contents } = await saveAndRead(page);
@@ -200,7 +200,7 @@ test('layer type options open below the field and support keyboard dismissal', a
     menuBox = await menu.boundingBox();
   expect(menuBox!.x).toBeCloseTo(fieldBox!.x, 2);
   expect(menuBox!.width).toBeCloseTo(fieldBox!.width, 2);
-  expect(menuBox!.y - (fieldBox!.y + fieldBox!.height)).toBeCloseTo(0, 2);
+  expect(menuBox!.y - (fieldBox!.y + fieldBox!.height)).toBeCloseTo(8, 2);
   await expect(trigger).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await page.setViewportSize({ width: 620, height: 500 });
   await expect
@@ -210,7 +210,7 @@ test('layer type options open below the field and support keyboard dismissal', a
       return (
         Math.abs(popup!.x - field!.x) +
         Math.abs(popup!.width - field!.width) +
-        Math.abs(popup!.y - field!.y - field!.height)
+        Math.abs(popup!.y - field!.y - field!.height - 8)
       );
     })
     .toBeLessThan(0.1);

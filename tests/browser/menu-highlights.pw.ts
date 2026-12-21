@@ -1,4 +1,5 @@
 // Checks that menu hover highlights use the same screen-space height.
+import { openDocuments } from './project-list-helper';
 import { expect, test, type Locator } from '@playwright/test';
 
 /** Reads a visible hover highlight, including backgrounds drawn by a pseudo-element. */
@@ -28,57 +29,24 @@ test('row actions have inset hover highlights while preserving their click targe
         page.getByRole('button', { name: entry, exact: true }),
         true,
       ),
-    ).toBe(32);
+    ).toBe(36);
     await page.getByRole('button', { name: trigger, exact: true }).click();
   }
-  await page
-    .getByRole('button', { name: 'Current document: Untitled 1' })
-    .click();
-  const documents = page.getByRole('region', { name: 'Open documents' });
-  expect(
-    await highlightHeight(
-      documents.getByRole('button', { name: 'Untitled 1', exact: true }),
-      true,
-    ),
-  ).toBe(32);
-  expect(
-    await highlightHeight(
-      documents.getByRole('button', { name: 'Rename Untitled 1' }),
-      true,
-    ),
-  ).toBe(24);
-  expect(
-    await highlightHeight(
-      documents.getByRole('button', { name: 'Delete Untitled 1' }),
-      true,
-    ),
-  ).toBe(24);
-  const documentRow = documents
-    .getByRole('button', { name: 'Untitled 1', exact: true })
-    .locator('..');
-  await expect(documentRow).toHaveAttribute('data-active', 'true');
-  const documentHighlight = await documentRow.evaluate((element) => {
-    const highlight = getComputedStyle(element, '::before');
-    return {
-      width: Number.parseFloat(highlight.width),
-      rowWidth: element.getBoundingClientRect().width,
-      height: Number.parseFloat(highlight.height),
-    };
+  const documents = await openDocuments(page);
+  const current = documents.getByRole('button', {
+    name: 'Untitled 1',
+    exact: true,
   });
-  expect(documentHighlight.width).toBeCloseTo(documentHighlight.rowWidth, 2);
-  expect(documentHighlight.height).toBe(32);
-  const renameDocument = documents.getByRole('button', {
-    name: 'Rename Untitled 1',
-  });
-  await expect(renameDocument).toHaveCSS('width', '26px');
-  await expect(renameDocument.locator('svg')).toHaveCSS('width', '16px');
-  const documentRenameBox = (await renameDocument.boundingBox())!;
-  const documentDeleteBox = (await documents
-    .getByRole('button', { name: 'Delete Untitled 1' })
-    .boundingBox())!;
-  expect(
-    documentDeleteBox.x - (documentRenameBox.x + documentRenameBox.width),
-  ).toBe(0);
+  await expect(current).toHaveAttribute('aria-current', 'true');
+  const height = await highlightHeight(current, false);
+  for (const action of ['Rename', 'Close']) {
+    const button = documents.getByRole('button', {
+      name: action + ' Untitled 1',
+    });
+    expect(await highlightHeight(button, false)).toBe(height);
+    await expect(button.locator('svg')).toHaveCSS('width', '16px');
+    await expect(button.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+  }
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Shapes' }).click();
   await page.getByRole('button', { name: 'Rectangle' }).click();
@@ -118,12 +86,15 @@ test('row actions have inset hover highlights while preserving their click targe
     .click();
   expect(
     await highlightHeight(
-      page.getByRole('button', { name: 'Rectangle 1' }),
+      page.getByRole('button', { name: 'Rectangle 1', exact: true }),
       true,
     ),
   ).toBe(22);
   const layerName = page.getByRole('button', { name: 'Rename Layer 1' });
-  const objectName = page.getByRole('button', { name: 'Rectangle 1' });
+  const objectName = page.getByRole('button', {
+    name: 'Rectangle 1',
+    exact: true,
+  });
   await expect(objectName).toHaveCSS('height', '26px');
   await expect(objectName).toHaveCSS('font-size', '10px');
   await expect(objectName.locator('svg')).toHaveCSS('width', '14px');

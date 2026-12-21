@@ -488,7 +488,9 @@ export function findShapeAtPoint(
 ): RectangleObject | undefined {
   for (let i = objects.length - 1; i >= 0; i--) {
     const s = objects[i];
-    if (!shapeMayBeNear(s, point, tolerance)) continue;
+    // Independent fills have no editable outline. Selection uses containsFillPoint.
+    if (s.type === 'fill-region' || !shapeMayBeNear(s, point, tolerance))
+      continue;
     let hit = false;
     if (s.type === 'image') {
       // Invert the stored rotation and shear for an exact interior test.
@@ -624,4 +626,41 @@ export function findShapeAtPoint(
     if (hit) return s;
   }
   return undefined;
+}
+
+/** Returns world-space vertices for shapes composed of straight segments. */
+export function straightOutline(
+  object: RectangleObject,
+): { points: WorldPoint[]; closed: boolean } | undefined {
+  const { x, y, width, height, type } = object;
+  let points: WorldPoint[];
+  let closed = false;
+  if (type === 'line')
+    points = [
+      { x, y },
+      { x: x + width, y },
+    ];
+  else if (type === 'rectangle') {
+    points = [
+      { x, y },
+      { x: x + width, y },
+      { x: x + width, y: y + height },
+      { x, y: y + height },
+    ];
+    closed = true;
+  } else if (type === 'polygon' || type === 'star') {
+    points = shapeVertices(object);
+    closed = true;
+  } else if (type === 'path') {
+    const nodes = pathLocalNodes(object);
+    if (nodes.some((node) => node.in || node.out)) return;
+    points = nodes;
+    closed = !!object.closed;
+  } else if (type === 'polyline' || type === 'freehand')
+    points = shapeVertices(object);
+  else return;
+  return {
+    points: points.map((point) => shapeWorldPoint(object, point)),
+    closed,
+  };
 }

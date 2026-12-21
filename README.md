@@ -59,7 +59,7 @@ Run `npm run typecheck` and `npm test` to check the code. For the browser suite,
 
 ## GitHub Pages
 
-Under **Settings → Pages**, set **Source** to **GitHub Actions**. The [deployment workflow](.github/workflows/deploy.yml) installs dependencies, checks TypeScript, builds the static editor and publishes `dist/` on pushes to `main`. It can also be run manually from the **Actions** tab. Vite uses relative asset paths so the site works under a repository subpath.
+Under **Settings → Pages**, set **Source** to **GitHub Actions**. The [deployment workflow](.github/workflows/deploy.yml) runs TypeScript checks, unit tests, the production build, browser tests and the offline recovery test on pushes to `main` and `fix/**` branches and on pull requests to `main`. Only a passing `main` build publishes `dist/`. The workflow can also run manually from the **Actions** tab. Vite uses relative asset paths so the site works under a repository subpath.
 
 ## Project documentation
 

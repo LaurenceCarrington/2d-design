@@ -1,5 +1,6 @@
 // Exercises real SVG, DXF and PNG downloads from the export dialog.
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openDocuments } from './project-list-helper';
 import { activateSelect } from './select-tool-helper';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
@@ -207,11 +208,8 @@ test('exports the active document independently of other open documents', async 
   expect(second.filename).toBe('Untitled 2.svg');
   expect(second.bytes.toString('utf8')).toContain('viewBox="49.5 34.5 5 4"');
   expect(second.bytes.toString('utf8')).not.toContain('x="300"');
-  await page
-    .getByRole('button', { name: 'Current document: Untitled 2' })
-    .click();
-  await page
-    .getByRole('region', { name: 'Open documents' })
+  const projects = await openDocuments(page);
+  await projects
     .getByRole('button', { name: 'Untitled 1', exact: true })
     .click();
   const first = await download(page, 'SVG');
@@ -234,9 +232,15 @@ test('shows export information on hover and keyboard focus', async ({
   );
   await info.hover();
   await expect(tooltip).toBeVisible();
-  await expect(tooltip).toHaveText(
-    'Visible layers only. SVG, PDF and transparent PNG fit the artwork with a 0.5 mm margin and 0.1 mm black outlines. PDF curves are approximated within 0.01 mm. DXF uses millimetres and the CAD Y axis.',
-  );
+  // Check each current export guarantee independently of sentence layout.
+  for (const detail of [
+    'Visible layers only',
+    'SVG, PDF and transparent PNG show line styles',
+    'at least a 0.5 mm margin',
+    'PDF curves are approximated within 0.01 mm',
+    'DXF uses continuous geometry in millimetres with the CAD Y axis',
+  ])
+    await expect(tooltip).toContainText(detail);
   const menuBox = await dialog.boundingBox(),
     tipBox = await tooltip.boundingBox(),
     iconBox = await info.boundingBox();

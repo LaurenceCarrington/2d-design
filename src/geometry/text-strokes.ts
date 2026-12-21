@@ -1,4 +1,5 @@
 // Converts Vectora's original single-line glyph paths to exact millimetre Béziers.
+import { disposePaperScope } from './paper-scope';
 import type { Font } from 'opentype.js';
 import type { StrokeFont } from '../app/text-fonts';
 import type { PathNode, TextStrokePath } from '../document/document';
@@ -14,10 +15,10 @@ export function textStrokes(
   size: number,
 ): TextStrokePath[] {
   const scope = new paper.PaperScope();
-  scope.setup(new scope.Size(1, 1));
   const result: TextStrokePath[] = [];
   const baseline = y + (font.ascender / font.unitsPerEm) * size;
   try {
+    scope.setup(new scope.Size(1, 1));
     for (const [lineIndex, line] of text
       .replace(/\r\n?/g, '\n')
       .replace(/\t/g, '    ')
@@ -74,7 +75,7 @@ export function textStrokes(
       }
     }
   } finally {
-    scope.project.remove();
+    disposePaperScope(scope);
   }
   return result;
 }

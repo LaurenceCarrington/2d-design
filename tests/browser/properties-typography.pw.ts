@@ -30,7 +30,7 @@ test('properties fields use menu tokens and vertically centre their contents', a
   const fileHighlight = await fileOption.evaluate(
     (element) => getComputedStyle(element, '::before').height,
   );
-  expect(shapeHighlight).toBe('32px');
+  expect(shapeHighlight).toBe('36px');
   expect(fileHighlight).toBe(shapeHighlight);
   await page.getByRole('button', { name: 'Properties', exact: true }).click();
   const menu = page.getByRole('region', { name: 'Properties menu' });
@@ -42,8 +42,8 @@ test('properties fields use menu tokens and vertically centre their contents', a
   await expect(input).toHaveCSS('font-size', '12px');
   await expect(input).toHaveCSS('line-height', '18px');
   await expect(field).toHaveCSS('box-sizing', 'border-box');
-  await expect(field).toHaveCSS('height', shapeHighlight);
-  await expect(input).toHaveCSS('height', shapeHighlight);
+  await expect(field).toHaveCSS('height', '32px');
+  await expect(input).toHaveCSS('height', '32px');
 
   // Exercise placeholders and a possible unit suffix without adding either to the UI.
   const appearance = await input.evaluate((element) => {
@@ -74,7 +74,7 @@ test('properties fields use menu tokens and vertically centre their contents', a
     unitCentreOffset: 0,
   });
 
-  // Labels and numeric values keep independent typography roles.
+  // The compact typography setting scales labels and numeric values together.
   await page.evaluate(() => {
     const style = document.documentElement.style;
     style.setProperty('--type-compact', '0.875rem');
@@ -83,8 +83,8 @@ test('properties fields use menu tokens and vertically centre their contents', a
     style.setProperty('--menu-highlight-height', '28px');
   });
   await expect(label).toHaveCSS('font-size', '14px');
-  await expect(input).toHaveCSS('font-size', '12px');
-  await expect(input).toHaveCSS('line-height', '18px');
+  await expect(input).toHaveCSS('font-size', '14px');
+  await expect(input).toHaveCSS('line-height', '21px');
   await expect(field).toHaveCSS('height', '28px');
   await page.getByRole('button', { name: 'File', exact: true }).click();
   await fileOption.hover();
@@ -92,5 +92,5 @@ test('properties fields use menu tokens and vertically centre their contents', a
     await fileOption.evaluate(
       (element) => getComputedStyle(element, '::before').height,
     ),
-  ).toBe('28px');
+  ).toBe('32px');
 });

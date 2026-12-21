@@ -1,9 +1,13 @@
 // Defines editable path nodes and exact Bézier splitting in document millimetres.
 import type { PathNode, RectangleObject } from '../document/document';
 import type { WorldPoint } from '../rendering/viewport';
-import { heartCurves, pathLocalNodes, shapeWorldPoint } from './shape-geometry';
+import {
+  straightOutline,
+  heartCurves,
+  pathLocalNodes,
+  shapeWorldPoint,
+} from './shape-geometry';
 import { conicPoint } from './path-conic';
-import { straightOutline } from './line-delete';
 
 /** A node-editable outline in world coordinates, independent of its object frame. */
 export interface EditablePath {

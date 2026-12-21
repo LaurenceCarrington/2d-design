@@ -113,7 +113,15 @@ it('round-trips explicitly unfilled text while retaining legacy text defaults', 
   expect(
     parseProject(serializeProject(doc, 'Text')).objects[0].fill,
   ).toBeUndefined();
+  const filled = snapshotForExport(doc);
+  expect(exportSvg(filled)).toContain(
+    'fill="#303030" fill-opacity="1" fill-rule="evenodd" stroke="none"',
+  );
+  expect(exportPdf(filled)).toContain('f*');
   doc.updateObject(id, { ...doc.objects[0], fill: null });
+  const hollow = snapshotForExport(doc);
+  expect(exportSvg(hollow)).not.toContain('fill="#303030"');
+  expect(exportPdf(hollow)).not.toContain('f*');
   const saved = serializeProject(doc, 'Text');
   expect(parseProject(saved).version).toBe(16);
   expect(parseProject(saved).objects[0].fill).toBeNull();

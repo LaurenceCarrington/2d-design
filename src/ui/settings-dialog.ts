@@ -490,12 +490,12 @@ export function createSettingsDialog(
   dialog.addEventListener(
     'close',
     () => {
-      // A queued close event must not unregister a dialog reopened immediately.
-      if (dialog.open) return;
+      // A queued close must not undo a reopen or steal focus after closeDialog.
+      if (dialog.open || !unregisterEscape) return;
       closeMoreThemes?.();
       closeCustomEditor?.();
       fontDropdown.close();
-      unregisterEscape?.();
+      unregisterEscape();
       unregisterEscape = undefined;
       trigger.focus();
     },

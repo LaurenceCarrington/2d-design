@@ -1,5 +1,7 @@
 // Exercises real JSON save/open round trips and invalid-file handling.
 import { expect, test, type Page } from '@playwright/test';
+import { openDocuments } from './project-list-helper';
+import { disableGridSnap } from './grid-helper';
 import { activateSelect } from './select-tool-helper';
 import { rectangleHandles } from '../../src/geometry/rectangle-transform';
 import { installMockFileSystem, saveAndRead } from './file-system-helper';
@@ -81,13 +83,8 @@ test('opens a saved project as a separate editable document with independent his
   await expect(opened.locator('.artwork rect')).toHaveCount(2);
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(opened.locator('.artwork rect')).toHaveCount(1);
-  await page
-    .getByRole('button', { name: 'Current document: Untitled 1 (2)' })
-    .click();
-  await page
-    .getByRole('region', { name: 'Open documents' })
-    .getByRole('button', { name: 'Untitled 1', exact: true })
-    .click();
+  const menu = await openDocuments(page);
+  await menu.getByRole('button', { name: 'Untitled 1', exact: true }).click();
   await expect(original.locator('.artwork rect')).toHaveCount(1);
   await expect(original.locator('.artwork rect')).toHaveAttribute(
     'data-object-id',
@@ -114,21 +111,15 @@ test('rejects invalid or unsupported files without altering the open document', 
     await chooseProject(page, contents);
     await expect.poll(() => message).not.toBe('');
     await expect(
-      page.getByRole('button', { name: 'Current document: Untitled 1' }),
+      page.getByRole('region', { exact: true, name: 'Untitled 1' }),
     ).toBeVisible();
     await expect(
       page.getByRole('region', { name: 'Untitled 1' }).locator('.artwork rect'),
     ).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
   }
-  await page
-    .getByRole('button', { name: 'Current document: Untitled 1' })
-    .click();
-  await expect(
-    page
-      .getByRole('region', { name: 'Open documents' })
-      .locator('.document-option'),
-  ).toHaveCount(1);
+  const menu = await openDocuments(page);
+  await expect(menu.locator('.recovery-project-row')).toHaveCount(1);
 });
 
 test('opening and resaving preserves layer names and affine rectangle data', async ({
@@ -160,7 +151,7 @@ test('opening and resaving preserves layer names and affine rectangle data', asy
   };
   await chooseProject(page, JSON.stringify(project));
   await expect(
-    page.getByRole('button', { name: 'Current document: Imported part' }),
+    page.getByRole('region', { exact: true, name: 'Imported part' }),
   ).toBeVisible();
   const { contents } = await saveAndRead(page);
   expect(JSON.parse(contents)).toEqual(project);
@@ -170,6 +161,7 @@ test('a reopened rectangle can be selected, transformed, and edited immediately'
   page,
 }) => {
   await installMockFileSystem(page, false);
+  await disableGridSnap(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Shapes' }).click();
   await page.getByRole('button', { name: 'Rectangle', exact: true }).click();
@@ -227,6 +219,7 @@ test('a reopened rotated and sheared rectangle remains selectable and movable', 
   page,
 }) => {
   await installMockFileSystem(page, false);
+  await disableGridSnap(page);
   await page.goto('/');
   const shape = {
     id: 'affine-rectangle',

@@ -1,5 +1,6 @@
 // Exercises persistent, movable Layers and Properties panels.
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { test } from './editor-test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** Drags a panel header by the requested screen-pixel offset. */
 async function dragHeader(

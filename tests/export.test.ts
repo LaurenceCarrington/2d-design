@@ -306,3 +306,24 @@ it('retains legacy Bézier hearts as exact cubic DXF spline controls', () => {
   expect(xs.at(-1)).toBeCloseTo(xs[0], 12);
   expect(ys.at(-1)).toBeCloseTo(ys[0], 12);
 });
+
+it('exports only the original outline beneath an independent solid fill', () => {
+  const doc = createDocument();
+  const bounds = { x: 0, y: 0, width: 40, height: 20, rotation: 0 };
+  doc.addRectangle(bounds);
+  const outline = entities(exportDxf(snapshotForExport(doc)));
+  doc.addFillRegion(
+    bounds,
+    [
+      [
+        { x: 0, y: 0 },
+        { x: 40, y: 0 },
+        { x: 40, y: 20 },
+        { x: 0, y: 20 },
+      ],
+    ],
+    { color: '#112233', opacity: 1 },
+    doc.activeLayerId,
+  );
+  expect(entities(exportDxf(snapshotForExport(doc)))).toEqual(outline);
+});

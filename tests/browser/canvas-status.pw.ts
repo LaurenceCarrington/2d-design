@@ -1,5 +1,6 @@
 // Exercises the tool hint and document-specific zoom controls in a browser.
 import { expect, test, type Page } from '@playwright/test';
+import { openDocuments } from './project-list-helper';
 import { activateSelect } from './select-tool-helper';
 
 /** Reads the visible world rectangle from the canvas viewBox. */
@@ -114,11 +115,8 @@ test('shows the current tool and restores status per document', async ({
   zoom = page.getByRole('group', { name: 'Canvas zoom' });
   await expect(status).toHaveText('No tool selected');
   await expect(zoom.locator('.canvas-zoom-value')).toHaveText('100%');
-  await page
-    .getByRole('button', { name: 'Current document: Untitled 2' })
-    .click();
-  await page
-    .getByRole('region', { name: 'Open documents' })
+  const projects = await openDocuments(page);
+  await projects
     .getByRole('button', { name: 'Untitled 1', exact: true })
     .click();
   await expect(status).toContainText('Rectangle');

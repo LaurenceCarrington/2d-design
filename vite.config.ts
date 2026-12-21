@@ -44,4 +44,28 @@ function offlineWorker(): Plugin {
   };
 }
 
-export default defineConfig({ base: './', plugins: [offlineWorker()] });
+export default defineConfig({
+  base: './',
+  plugins: [offlineWorker()],
+  // Geometry uses the core API only. Leave the PaperScript compiler out of the editor.
+  resolve: {
+    alias: [{ find: /^paper$/, replacement: 'paper/dist/paper-core.js' }],
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          // Stable dependency chunks can stay cached between application updates.
+          groups: [
+            { name: 'icons', test: /node_modules\/@phosphor-icons\// },
+            { name: 'paper-core', test: /node_modules\/paper\// },
+            {
+              name: 'three-core',
+              test: /node_modules\/three\/build\/three\.core\.js/,
+            },
+          ],
+        },
+      },
+    },
+  },
+});

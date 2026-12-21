@@ -1,4 +1,5 @@
 // Verifies derived fill geometry and independent document object behavior.
+import paper from 'paper';
 import { expect, it } from 'vitest';
 import { createDocument } from '../src/document/document';
 import { buildFillRegion } from '../src/geometry/fill-region';
@@ -147,4 +148,18 @@ it('retains the curved boundary of a very small circle', () => {
   const fill = doc.objects.find((object) => object.id === fillId)!;
   expect(containsFillPoint(fill, inside)).toBe(true);
   expect(containsFillPoint(fill, { x: 10.0019, y: 10.0019 })).toBe(false);
+});
+
+it('releases temporary Paper scopes after successful and empty fills', () => {
+  const doc = createDocument();
+  doc.addRectangle({ x: 0, y: 0, width: 40, height: 20, rotation: 0 });
+  const scopes = (
+    paper.PaperScope as typeof paper.PaperScope & {
+      _scopes: Record<string, unknown>;
+    }
+  )._scopes;
+  const before = Object.keys(scopes);
+  for (const x of [10, 50, 10])
+    buildFillRegion(doc.objects[0], [], [], { x, y: 10 });
+  expect(Object.keys(scopes)).toEqual(before);
 });

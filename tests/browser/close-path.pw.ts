@@ -24,7 +24,7 @@ test('connects selected open paths and restores them with one undo', async ({
   await expect(button).toBeVisible();
   const barBounds = (await bar.boundingBox())!;
   const buttonBounds = (await button.boundingBox())!;
-  expect(barBounds.width).toBe(300);
+  expect(barBounds.width).toBe(328);
   expect(
     barBounds.x + barBounds.width - buttonBounds.x - buttonBounds.width,
   ).toBeCloseTo(4, 1);

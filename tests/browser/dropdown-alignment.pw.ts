@@ -1,5 +1,6 @@
 // Checks that each shared dropdown aligns its displayed value with its options.
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
+import { test } from './editor-test';
 
 /** Returns the screen-space left edge of a control's visible text. */
 async function textLeft(element: Locator): Promise<number> {
@@ -12,16 +13,20 @@ async function textLeft(element: Locator): Promise<number> {
 
 /** Opens a dropdown and compares its value with every option label. */
 async function checkAlignment(trigger: Locator, list: Locator): Promise<void> {
-  await trigger.click();
+  await trigger.click({ timeout: 5000 });
   await expect(list).toBeVisible();
   const triggerBox = (await trigger.boundingBox())!;
   const listBox = (await list.boundingBox())!;
-  const gap = listBox.y >= triggerBox.y + triggerBox.height
-    ? listBox.y - (triggerBox.y + triggerBox.height)
-    : triggerBox.y - (listBox.y + listBox.height);
+  const gap =
+    listBox.y >= triggerBox.y + triggerBox.height
+      ? listBox.y - (triggerBox.y + triggerBox.height)
+      : triggerBox.y - (listBox.y + listBox.height);
   expect(gap).toBeCloseTo(8, 1);
   await expect(list).toHaveCSS('border-radius', '12px');
-  await expect(trigger).toHaveCSS('border-radius', '12px');
+  const compact = await trigger.evaluate(
+    (element) => !!element.closest('.selection-bar'),
+  );
+  await expect(trigger).toHaveCSS('border-radius', compact ? '8px' : '12px');
   const valueLeft = await textLeft(trigger.locator('span'));
   for (const option of await list.getByRole('option').all()) {
     expect(await textLeft(option)).toBeCloseTo(valueLeft, 1);
@@ -90,18 +95,27 @@ test('aligns the selection-bar font value and options', async ({ page }) => {
   const input = page.getByRole('textbox', { name: 'Canvas text' });
   await input.fill('Label');
   await input.press('Enter');
-  const point = await page.locator('.artwork [data-object-type="text"]').evaluate((node) => {
-    const path = node as SVGPathElement;
-    const point = path.getPointAtLength(0);
-    const matrix = path.getScreenCTM()!;
-    return { x: matrix.a * point.x + matrix.c * point.y + matrix.e, y: matrix.b * point.x + matrix.d * point.y + matrix.f };
+  await expect(input).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Select', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  // Enclose the finished label without relying on a hit at a glyph boundary.
+  const label = page.locator('.artwork [data-object-type="text"]');
+  await expect(label).toBeVisible();
+  const box = (await label.boundingBox())!;
+  await page.mouse.move(box.x - 16, box.y - 16);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width + 16, box.y + box.height + 16, {
+    steps: 4,
   });
-  await page.mouse.click(point.x, point.y);
+  await page.mouse.up();
   const bar = page.getByRole('group', { name: 'Selection bar' });
   const font = bar.getByRole('button', { name: 'Font: Lato' });
   const options = page.getByRole('listbox', { name: 'Font options' });
+  await expect(font).toBeVisible();
   await checkAlignment(font, options);
   await page.keyboard.press('Escape');
+  await expect(options).toBeHidden();
   await page.setViewportSize({ width: 360, height: 300 });
   await checkAlignment(font, options);
 });

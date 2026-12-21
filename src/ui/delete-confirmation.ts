@@ -9,6 +9,7 @@ export interface DeleteConfirmation {
     keyboard: KeyboardControls,
     description: string,
     confirm: () => void,
+    actionLabel?: string,
   ): void;
 }
 
@@ -108,7 +109,8 @@ export function createDeleteConfirmation(
   return {
     element: dialog,
     /** Opens a confirmation while retaining the originating menu and keyboard context. */
-    open(trigger, keyboard, description, confirm) {
+    open(trigger, keyboard, description, confirm, actionLabel = 'Delete') {
+      remove.textContent = actionLabel;
       if (request) finish(false, false);
       request = { trigger, confirm };
       detail.textContent = description;

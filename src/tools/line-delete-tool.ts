@@ -3,6 +3,7 @@ import type { KeyboardControls } from '../app/keyboard-controls';
 import type { ToolState } from '../app/tool-state';
 import { objectsInPaintOrder, type DesignDocument } from '../document/document';
 import { findLineDeleteHit, type LineDeleteHit } from '../geometry/line-delete';
+import { curvedPreview, wholePathSegment } from '../geometry/curved-dissect';
 import { createShapeSvg } from '../rendering/shape-svg';
 import type { CanvasNavigation } from '../rendering/navigation';
 import { screenToWorld } from '../rendering/viewport';
@@ -78,6 +79,10 @@ export function enableLineDeleteTool(
       line.setAttribute('x2', String(hit.end.x));
       line.setAttribute('y2', String(hit.end.y));
       element = line;
+    } else if (hit.segment !== null) {
+      const section = wholePathSegment(hit.object, hit.segment);
+      if (!section) return;
+      element = createShapeSvg(curvedPreview(section));
     } else element = createShapeSvg(hit.object);
     preview.replaceChildren(element);
   }

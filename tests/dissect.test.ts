@@ -5,6 +5,8 @@ import { findDissectSection } from '../src/geometry/dissect';
 import { lineFromPoints } from '../src/geometry/line-geometry';
 import { straightOutline } from '../src/geometry/line-delete';
 import { parseProject, serializeProject } from '../src/io/project-json';
+import { generatedPath } from '../src/document/generated-artwork';
+import { curvedPreview } from '../src/geometry/curved-dissect';
 import { cubicAt } from '../src/geometry/node-edit';
 import { pathSegments } from '../src/geometry/shape-geometry';
 
@@ -260,4 +262,56 @@ describe('curved dissect delete', () => {
       1,
     );
   });
+});
+
+it.each([10, 30, 60])(
+  'splits a straight segment of a mixed path at %i mm',
+  (x) => {
+    const doc = createDocument();
+    const path = generatedPath(
+      'Mixed',
+      doc.activeLayerId,
+      [
+        { x: 0, y: 0 },
+        { x: 100, y: 0, out: { x: 100, y: 15 } },
+        { x: 105, y: 25 },
+      ],
+      false,
+    );
+    doc.insertGeneratedArtwork({ objects: [path], layers: [] });
+    line(doc, [x, -10], [x, 10]);
+    const section = findDissectSection(
+      doc.objects,
+      doc.objects,
+      { x: 5, y: 0 },
+      0.01,
+    );
+    if (section?.kind !== 'cubic')
+      throw new Error('Expected mixed path section');
+    expect(section.end.x).toBeCloseTo(x, 9);
+    expect(curvedPreview(section).nodes![1].x).toBeCloseTo(x, 9);
+    expect(doc.deleteDissectSection(section)).toBe(true);
+    expect(doc.objects[0].nodes![0].x).toBeCloseTo(x, 9);
+    expect(doc.objects[0].nodes![1].out).toEqual({ x: 100, y: 15 });
+  },
+);
+
+it('retains the original stroke on both pieces after a straight cut', () => {
+  const doc = createDocument();
+  const id = line(doc, [0, 0], [40, 0]);
+  const stroke = { width: 2, pattern: 'dashed' as const };
+  doc.updateObject(id, { ...doc.objects[0], stroke });
+  line(doc, [10, -5], [10, 5]);
+  line(doc, [20, -5], [20, 5]);
+  const section = findDissectSection(
+    doc.objects,
+    doc.objects,
+    { x: 15, y: 0 },
+    0.01,
+  )!;
+  expect(doc.deleteDissectSection(section)).toBe(true);
+  expect(doc.objects.slice(0, 2).map((o) => o.stroke)).toEqual([
+    stroke,
+    stroke,
+  ]);
 });

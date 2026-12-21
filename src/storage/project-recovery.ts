@@ -21,9 +21,14 @@ export interface RecoveryVersion {
 /** Opens the recovery database without replacing existing records. */
 export function openRecoveryStore(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('2d-design-project-recovery', 1);
-    request.onupgradeneeded = () =>
-      request.result.createObjectStore('workspaces', { keyPath: 'id' });
+    const request = indexedDB.open('2d-design-project-recovery', 2);
+    request.onupgradeneeded = (event) => {
+      const store =
+        event.oldVersion === 0
+          ? request.result.createObjectStore('workspaces', { keyPath: 'id' })
+          : request.transaction!.objectStore('workspaces');
+      store.createIndex('updatedAt', 'updatedAt');
+    };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () =>
       reject(request.error ?? new Error('Browser storage is unavailable.'));
@@ -32,16 +37,44 @@ export function openRecoveryStore(): Promise<IDBDatabase> {
   });
 }
 
-/** Reads snapshots so a reopened browser can recover the most recent workspace. */
-export function readRecoveryWorkspaces(
+/** Reads one workspace by ID or the newest checkpoint without loading unrelated projects. */
+export function readWorkspace(
   db: IDBDatabase,
-): Promise<RecoveryWorkspace[]> {
+  id?: string,
+): Promise<RecoveryWorkspace | undefined> {
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction('workspaces', 'readonly');
-    const request = transaction.objectStore('workspaces').getAll();
-    request.onsuccess = () => resolve(request.result as RecoveryWorkspace[]);
-    request.onerror = () =>
-      reject(request.error ?? new Error('Could not read local recovery.'));
+    const store = db.transaction('workspaces').objectStore('workspaces');
+    if (id) {
+      const request = store.get(id);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    } else {
+      const request = store.index('updatedAt').openCursor(null, 'prev');
+      request.onsuccess = () => resolve(request.result?.value);
+      request.onerror = () => reject(request.error);
+    }
+  });
+}
+
+/** Streams version metadata one workspace at a time to bound transient memory. */
+export function visitWorkspaces(
+  db: IDBDatabase,
+  visit: (record: RecoveryWorkspace) => void,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('workspaces');
+    const request = transaction.objectStore('workspaces').openCursor();
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) return;
+      visit(cursor.value);
+      cursor.continue();
+    };
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () =>
+      reject(
+        transaction.error ?? new Error('Could not read recovery history.'),
+      );
   });
 }
 
