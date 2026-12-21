@@ -6,6 +6,8 @@ import { createThemePreview, renderCustomThemePreview } from './theme-preview';
 import type { DeleteConfirmation } from './delete-confirmation';
 import closeIcon from '@phosphor-icons/core/regular/x.svg?raw';
 import gearIcon from '@phosphor-icons/core/regular/gear.svg?raw';
+import type { GuideSettingsState } from '../app/guide-settings';
+import { createGuideSettings } from './guide-settings';
 import { createRecoverySettings } from './recovery-settings';
 import { createAccessibilitySettings } from './accessibility-settings';
 import gridIcon from '@phosphor-icons/core/regular/grid-four.svg?raw';
@@ -57,6 +59,8 @@ export function createSettingsDialog(
   closeMenus: () => void,
   keyboard: KeyboardControls,
   gridSettings: GridSettingsState,
+  guides: GuideSettingsState,
+  fitWorkArea: () => void,
   themeSettings: ThemeSettingsState,
   interfaceSettings: InterfaceSettings,
   deleteConfirmation: DeleteConfirmation,
@@ -407,8 +411,17 @@ export function createSettingsDialog(
     dialog,
     signal,
   );
+  const guideSection = createGuideSettings(
+    guides,
+    () => {
+      closeDialog();
+      fitWorkArea();
+    },
+    signal,
+  );
   const sections = [
     { button: gridNavigation, content: gridContent },
+    guideSection,
     { button: snappingNavigation, content: snappingContent },
     { button: appearanceNavigation, content: appearanceContent },
     recoverySection,
@@ -433,6 +446,7 @@ export function createSettingsDialog(
     const { appearance, spacing, majorInterval } = DEFAULT_GRID_SETTINGS;
     gridSettings.update({ appearance, spacing, majorInterval });
   });
+  addReset(guideSection.content, guideSection.restore).after(guideSection.fit);
   addReset(snappingContent, () => {
     gridSettings.update({ snapEnabled: DEFAULT_GRID_SETTINGS.snapEnabled });
     gridSettings.updateObjectSnap(DEFAULT_OBJECT_SNAP);

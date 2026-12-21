@@ -2263,6 +2263,8 @@ export function createPlaceholderButtons(
     },
     keyboard,
     gridSettings,
+    workspace.guides,
+    workspace.navigation.fitWorkArea,
     themeSettings,
     interfaceSettings,
     deleteConfirmation,

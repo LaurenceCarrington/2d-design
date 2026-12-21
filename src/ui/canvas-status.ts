@@ -1,11 +1,7 @@
 // Presents the active tool and viewport zoom as lightweight canvas overlays.
 import type { ToolState } from '../app/tool-state';
 import type { CanvasNavigation } from '../rendering/navigation';
-import {
-  BASE_VIEWPORT_SCALE,
-  MAX_VIEWPORT_SCALE,
-  MIN_VIEWPORT_SCALE,
-} from '../rendering/viewport';
+import { BASE_VIEWPORT_SCALE, MAX_VIEWPORT_SCALE } from '../rendering/viewport';
 import { createIcon } from './icons/icon';
 import { TOOL_CATALOG } from './tool-catalog';
 
@@ -88,12 +84,12 @@ export function createCanvasStatus(
   /** Keeps the displayed percentage and limits in sync with every viewport change. */
   function updateZoom(): void {
     const { scale } = navigation.getViewport();
-    percentage.textContent = `${Math.round((scale / BASE_VIEWPORT_SCALE) * 100)}%`;
+    percentage.textContent = `${Number(((scale / BASE_VIEWPORT_SCALE) * 100).toFixed(scale < 0.1 ? 2 : 0))}%`;
     percentage.setAttribute(
       'aria-label',
       `Reset zoom to 100%, current zoom ${percentage.textContent}`,
     );
-    zoomOut.disabled = scale <= MIN_VIEWPORT_SCALE;
+    zoomOut.disabled = scale <= navigation.getMinimumScale();
     zoomIn.disabled = scale >= MAX_VIEWPORT_SCALE;
   }
   updateZoom();

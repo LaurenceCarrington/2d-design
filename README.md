@@ -12,6 +12,8 @@ Open the editor from the repository’s GitHub Pages deployment. The editor runs
 4. Use **Layers** to organise artwork. A layer can be hidden, locked or assigned an Artwork, Cut, Engrave or Score type. Open the **3D Visualiser** with at least one visible closed contour on a Cut layer to preview the pieces and their holes.
 5. Choose **File → Save As** and select the editable JSON project format. Reopen it with **File → Open**. Choose **File → Export** when you need an artwork or fabrication file.
 
+For a laser cutter, open **Settings → Guides**, set the bed width and height in millimetres and enable **Show work area**. The shaded area falls outside the bed. Choose **Fit work area to view** to see the whole outline. The guide is saved in your browser and does not appear in exports or crop your artwork.
+
 ## Create a project with AI
 
 Download the [2D Design skill](https://github.com/LaurenceCarrington/2d-design-skill) and follow its setup guide for your AI agent. For simple shapes in an ordinary chat, attach [CHAT.md](https://github.com/LaurenceCarrington/2d-design-skill/blob/main/CHAT.md). The AI runs separately from the editor.

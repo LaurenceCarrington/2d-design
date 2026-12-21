@@ -5,7 +5,7 @@ import { SNAP_TYPES } from '../geometry/object-snap';
 import { createEditorDropdown } from './editor-dropdown';
 
 /** Creates a section header and a container for its existing settings. */
-function createSettingsSection(
+export function createSettingsSection(
   name: string,
   description: string,
 ): { section: HTMLElement; fields: HTMLElement } {

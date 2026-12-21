@@ -261,3 +261,23 @@ test('shows export information on hover and keyboard focus', async ({
   await expect(dialog.getByLabel('File name')).toBeFocused();
   await expect(tooltip).toBeHidden();
 });
+
+test('a visible work area never crops or adds paths to the SVG export', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await rectangle(page);
+  const original = await download(page, 'SVG');
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Settings' });
+  await dialog.getByRole('button', { name: 'Guides', exact: true }).click();
+  await dialog.getByLabel('Width (mm)').fill('32');
+  await dialog.getByLabel('Show work area').check();
+  await dialog.getByRole('button', { name: 'Close settings' }).click();
+  await expect(page.locator('.work-area-guide rect')).toHaveAttribute(
+    'width',
+    '32',
+  );
+  const guided = await download(page, 'SVG');
+  expect(guided.bytes).toEqual(original.bytes);
+});

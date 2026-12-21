@@ -22,7 +22,7 @@ export interface Viewport {
 /** At 100% one document millimetre occupies ten CSS pixels, independent of device pixels. */
 export const BASE_VIEWPORT_SCALE = 10;
 
-/** Preserve the existing 10%–2000% zoom range in CSS pixels per millimetre. */
+/** Default zoom range. Fitting a large work area may temporarily lower the minimum. */
 export const MIN_VIEWPORT_SCALE = BASE_VIEWPORT_SCALE * 0.1;
 export const MAX_VIEWPORT_SCALE = BASE_VIEWPORT_SCALE * 20;
 
@@ -62,10 +62,11 @@ export function zoomViewportAt(
   viewport: Viewport,
   anchor: ScreenPoint,
   requestedScale: number,
+  minimumScale = MIN_VIEWPORT_SCALE,
 ): Viewport {
   const scale = Math.min(
     MAX_VIEWPORT_SCALE,
-    Math.max(MIN_VIEWPORT_SCALE, requestedScale),
+    Math.max(minimumScale, requestedScale),
   );
   const world = screenToWorld(anchor, viewport);
   return {

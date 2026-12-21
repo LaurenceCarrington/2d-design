@@ -614,6 +614,10 @@ export const helpTopics: HelpTopic[] = [
         'Enable Snap to grid to align points with the grid. Enable Snap to objects to connect geometry to existing features. Turn snapping off for free placement.',
       ],
       [
+        'Guides',
+        'Set Width and Height in millimetres to match your laser bed, then turn on Show work area. The dashed edge starts at (0, 0). Shading marks the outside without blocking drawing or cropping exports. Choose Fit work area to view to see the whole boundary again.',
+      ],
+      [
         'Appearance and Accessibility',
         'Choose the editor theme and interface font in Appearance. In Accessibility, adjust the sizes of interface elements and switch on bold text if needed. These settings leave your artwork unchanged.',
       ],

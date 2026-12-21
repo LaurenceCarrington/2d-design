@@ -5,6 +5,8 @@ import {
 } from '../app/keyboard-controls';
 import {
   BASE_VIEWPORT_SCALE,
+  MAX_VIEWPORT_SCALE,
+  MIN_VIEWPORT_SCALE,
   panViewport,
   zoomViewportAt,
   type ScreenPoint,
@@ -24,6 +26,9 @@ function canvasPoint(
 /** Exposes the current viewport for future tools without exposing mutable state. */
 export interface CanvasNavigation {
   getViewport(): Viewport;
+  getMinimumScale(): number;
+  setWorkArea(area: { width: number; height: number } | undefined): void;
+  fitWorkArea(): void;
   zoomBy(factor: number): void;
   zoomTo(scale: number): void;
   subscribe(listener: () => void): () => void;
@@ -41,6 +46,9 @@ export function enableCanvasNavigation(
     originY: 0,
     scale: BASE_VIEWPORT_SCALE,
   };
+  let workArea: { width: number; height: number } | undefined;
+  let pendingFit = false;
+  let minimumScale = MIN_VIEWPORT_SCALE;
   let spaceHeld = false;
   let drag: { pointerId: number; x: number; y: number } | undefined;
   let pinchScale: number | undefined;
@@ -50,6 +58,23 @@ export function enableCanvasNavigation(
   function renderViewport(): void {
     const bounds = svg.getBoundingClientRect();
     if (bounds.width <= 0 || bounds.height <= 0) return;
+    // A new or inactive tab may not have any layout until it becomes visible.
+    if (pendingFit && workArea) {
+      pendingFit = false;
+      const { width, height } = workArea;
+      const scale = Math.min(
+        MAX_VIEWPORT_SCALE,
+        (bounds.width - Math.min(160, bounds.width * 0.35)) / width,
+        (bounds.height - Math.min(180, bounds.height * 0.35)) / height,
+      );
+      // Large laser beds can require a wider view than the normal 10% limit.
+      minimumScale = Math.min(MIN_VIEWPORT_SCALE, scale);
+      viewport = {
+        originX: (width - bounds.width / scale) / 2,
+        originY: (height - bounds.height / scale) / 2,
+        scale,
+      };
+    }
     svg.setAttribute(
       'viewBox',
       `${viewport.originX} ${viewport.originY} ${bounds.width / viewport.scale} ${bounds.height / viewport.scale}`,
@@ -165,6 +190,7 @@ export function enableCanvasNavigation(
         viewport,
         canvasPoint(svg, event.clientX, event.clientY),
         viewport.scale * factor,
+        minimumScale,
       );
       renderViewport();
     },
@@ -204,6 +230,7 @@ export function enableCanvasNavigation(
         viewport,
         canvasPoint(svg, x, y),
         (viewport.scale * gesture.scale) / pinchScale,
+        minimumScale,
       );
       pinchScale = gesture.scale;
       renderViewport();
@@ -249,12 +276,33 @@ export function enableCanvasNavigation(
       viewport,
       { x: bounds.width / 2, y: bounds.height / 2 },
       scale,
+      minimumScale,
     );
+    renderViewport();
+  }
+
+  /** Reframe on request or when a new guide size is committed. */
+  function fitWorkArea(): void {
+    if (!workArea) return;
+    beforeNavigate();
+    pendingFit = true;
     renderViewport();
   }
 
   return {
     getViewport,
+    getMinimumScale: () => minimumScale,
+    fitWorkArea,
+    setWorkArea(area) {
+      workArea = area;
+      if (area) fitWorkArea();
+      else {
+        pendingFit = false;
+        minimumScale = MIN_VIEWPORT_SCALE;
+        if (viewport.scale < minimumScale) zoomTo(minimumScale);
+        else renderViewport();
+      }
+    },
     /** Zooms about the canvas centre while preserving its world position. */
     zoomBy(factor) {
       if (!Number.isFinite(factor) || factor <= 0 || factor === 1) return;

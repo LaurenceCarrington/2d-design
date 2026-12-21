@@ -11,6 +11,7 @@ import {
 } from './keyboard-controls';
 import { createToolState } from './tool-state';
 import { createSelectionState } from './selection-state';
+import { createGuideSettingsState } from './guide-settings';
 import { createGridSettingsState } from './grid-settings';
 import { createThemeSettingsState } from './theme-settings';
 import { createInterfaceSettings } from './interface-settings';
@@ -92,6 +93,7 @@ function namespaceControls(
 export function mountEditor(root: HTMLElement): () => void {
   const lifetime = new AbortController();
   const gridSettings = createGridSettingsState();
+  const guides = createGuideSettingsState();
   const themeSettings = createThemeSettingsState(lifetime.signal);
   const interfaceSettings = createInterfaceSettings(lifetime.signal);
   trackInputModality(lifetime.signal);
@@ -336,6 +338,7 @@ export function mountEditor(root: HTMLElement): () => void {
       tools,
       selection,
       gridSettings,
+      guides,
       documentLifetime.signal,
     );
     installClipboard(

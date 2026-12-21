@@ -3,6 +3,8 @@ import { objectsInPaintOrder, type DesignDocument } from '../document/document';
 import { historyAction, type KeyboardControls } from '../app/keyboard-controls';
 import { isPaintTool, type ToolState } from '../app/tool-state';
 import type { SelectionState } from '../app/selection-state';
+import type { GuideSettingsState } from '../app/guide-settings';
+import { attachWorkArea } from './work-area';
 import type { GridSettingsState } from '../app/grid-settings';
 import { createGridOverlay } from './grid-overlay';
 import { createGridSnapIndicator } from './grid-snap-indicator';
@@ -35,6 +37,7 @@ import type { RectangleObject, ShapeFill } from '../document/document';
 export interface Workspace {
   readonly element: SVGSVGElement;
   readonly navigation: CanvasNavigation;
+  readonly guides: GuideSettingsState;
   readonly nodeEditing: NodeEditControls;
   undo(): void;
   redo(): void;
@@ -48,6 +51,7 @@ export function createWorkspace(
   tools: ToolState,
   selection: SelectionState,
   gridSettings: GridSettingsState,
+  guides: GuideSettingsState,
   signal: AbortSignal,
 ): Workspace {
   const ns = 'http://www.w3.org/2000/svg';
@@ -354,6 +358,7 @@ export function createWorkspace(
   signal.addEventListener('abort', unsubscribeGridSettings, { once: true });
   signal.addEventListener('abort', unsubscribeGridViewport, { once: true });
   updateGrid();
+  attachWorkArea(svg, navigation, guides, signal);
   const snapping = createGridSnapIndicator(
     svg,
     gridSettings,
@@ -631,6 +636,7 @@ export function createWorkspace(
   return {
     element: svg,
     navigation,
+    guides,
     nodeEditing,
     undo,
     redo,
