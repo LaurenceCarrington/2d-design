@@ -250,6 +250,10 @@ export const helpTopics: HelpTopic[] = [
       'Use the ruler on the left to check a size or angle. Measurements are temporary and stay out of artwork and exports.',
     steps: [
       [
+        tools['measure-hover'],
+        'Hover over a line or edge to highlight it in blue and read its length. Move inside a shape to see its size, area, perimeter and corner angles. Circles also show radius and diameter. Zoom in to separate crowded angle labels. Curved path measurements are approximate.',
+      ],
+      [
         'Take a measurement',
         'Click the first point, move to preview and click to finish. For two points you can also drag. Click again to start over, or press Escape to clear the result.',
       ],

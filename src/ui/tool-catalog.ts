@@ -1,4 +1,5 @@
 // Lists implemented editor tools once for both menus and search.
+import hoverMeasureIcon from '@phosphor-icons/core/regular/scan.svg?raw';
 import distanceMeasureIcon from '@phosphor-icons/core/regular/arrows-out-simple.svg?raw';
 import horizontalMeasureIcon from '@phosphor-icons/core/regular/arrows-out-line-horizontal.svg?raw';
 import verticalMeasureIcon from '@phosphor-icons/core/regular/arrows-out-line-vertical.svg?raw';
@@ -206,6 +207,14 @@ export const TOOL_CATALOG: {
   readonly [Id in ToolId]: ToolDefinition & { readonly id: Id };
 } = {
   ...GENERATOR_TOOLS,
+  'measure-hover': {
+    id: 'measure-hover',
+    label: 'Hover Measure',
+    icon: hoverMeasureIcon,
+    group: 'dimensions',
+    keywords: 'inspect size length width perimeter circumference radius diameter area corners',
+    hint: 'Hover over an edge or inside a shape.',
+  },
   'measure-distance': {
     id: 'measure-distance',
     label: 'Distance',

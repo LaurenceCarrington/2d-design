@@ -525,6 +525,7 @@ export function createWorkspace(
   );
   const cancelMeasurement = enableMeasurementTool(
     svg,
+    document,
     navigation,
     keyboard,
     tools,

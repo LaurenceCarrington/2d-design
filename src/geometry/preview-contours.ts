@@ -80,7 +80,7 @@ function flattenEllipse(
 }
 
 /** Measures a point's distance to a line segment for conservative Bézier flattening. */
-function distanceToSegment(
+export function distanceToSegment(
   point: WorldPoint,
   a: WorldPoint,
   b: WorldPoint,
@@ -135,6 +135,7 @@ export function previewContour(
   shape: RectangleObject,
   operation: Exclude<LayerType, 'artwork'>,
   tolerance: number = PREVIEW_3D.curveTolerance,
+  onPathSegmentEnd?: (index: number) => void,
 ): PreviewContour {
   if (shape.type === 'text' || shape.type === 'fill-region')
     throw new Error(
@@ -176,6 +177,7 @@ export function previewContour(
           tolerance,
         );
       else points.push(shapeWorldPoint(shape, curve[3]));
+      onPathSegmentEnd?.(points.length - 1);
     }
     if (closed) points.pop();
   } else if (shape.type === 'heart') {

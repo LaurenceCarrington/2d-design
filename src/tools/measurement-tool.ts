@@ -1,4 +1,6 @@
 // Pick snapped points for non-destructive dimension checks in the current workspace.
+import type { DesignDocument } from '../document/document';
+import { createHoverMeasureOverlay } from '../rendering/hover-measure-overlay';
 import type { KeyboardControls } from '../app/keyboard-controls';
 import { isMeasurement, type ToolState } from '../app/tool-state';
 import type { GridSnapIndicator } from '../rendering/grid-snap-indicator';
@@ -8,12 +10,16 @@ import { screenToWorld, type WorldPoint } from '../rendering/viewport';
 
 export function enableMeasurementTool(
   svg: SVGSVGElement,
+  design: DesignDocument,
   navigation: CanvasNavigation,
   keyboard: KeyboardControls,
   tools: ToolState,
   snapping: GridSnapIndicator,
   signal: AbortSignal,
 ) {
+  const hover = createHoverMeasureOverlay(svg, design, signal);
+  svg.addEventListener('pointerleave', hover.clear, { signal });
+  svg.addEventListener('pointercancel', hover.clear, { signal });
   const overlay = createMeasurementOverlay(svg);
   let points: WorldPoint[] = [];
   let preview: WorldPoint | undefined;
@@ -41,6 +47,7 @@ export function enableMeasurementTool(
   }
 
   function cancel() {
+    hover.clear();
     release();
     points = [];
     preview = undefined;
@@ -78,6 +85,8 @@ export function enableMeasurementTool(
         return;
       event.preventDefault();
       svg.focus({ preventScroll: true });
+      if (mode === 'measure-hover')
+        return hover.show(event, navigation.getViewport());
       if (complete()) cancel();
       accept(snap(event));
       if (points.length === 1 && mode !== 'measure-angle') {
@@ -98,6 +107,8 @@ export function enableMeasurementTool(
         (event.buttons && !drag)
       )
         return;
+      if (tools.getActive() === 'measure-hover')
+        return hover.show(event, navigation.getViewport());
       const point = snap(event);
       if (points.length && !complete()) {
         preview = point;
@@ -127,13 +138,18 @@ export function enableMeasurementTool(
   );
 
   function pause() {
+    hover.clear();
     release();
     preview = undefined;
     if (points.length) render();
   }
   const cleanups = [
     tools.subscribe(cancel),
-    navigation.subscribe(pause),
+    navigation.subscribe(() => {
+      if (tools.getActive() === 'measure-hover')
+        hover.refresh(navigation.getViewport());
+      else pause();
+    }),
     keyboard.onSpaceChange((held) => {
       if (held) pause();
     }),

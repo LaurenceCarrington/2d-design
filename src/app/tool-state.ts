@@ -20,6 +20,7 @@ export type DrawingShapeType = Exclude<
 /** Arc workflows share one document primitive. */
 export type ArcToolMode = 'arc-centre' | 'arc-three-point' | 'arc-endpoints';
 export type MeasurementMode =
+  | 'measure-hover'
   | 'measure-distance'
   | 'measure-horizontal'
   | 'measure-vertical'

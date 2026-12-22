@@ -24,6 +24,10 @@ const region = 'M20 8h80v40H20z';
 const arc = 'M16 42A46 46 0 0 1 104 42';
 const sampleBox = 'M24 17l34-12 38 12-34 14zM24 17v22l38 13 34-13V17M62 31v21';
 const toolExamples: Record<ToolDefinition['id'], string> = {
+  'measure-hover': drawing(
+    'M18 14H88V46H18ZM49 21L55 41L59 34L66 40L70 36L63 30L71 27Z',
+    'M18 9V4M18 6H88M88 4V9M95 14H101M98 14V46M95 46H101',
+  ),
   'measure-distance': drawing('M18 42L102 14', '', [18, 42], [102, 14]),
   'measure-horizontal': drawing(
     'M18 40H102',
