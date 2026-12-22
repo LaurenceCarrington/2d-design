@@ -204,6 +204,13 @@ export function exportSvg(snapshot: ExportSnapshot): string {
         const pattern = object.fill.pattern;
         const lines = patternFillSegments(object, fill, shapesById);
         const shapes = byLayer.get(object.layerId) ?? [];
+        if (pattern.background)
+          shapes.push(
+            svgGeometry(
+              object,
+              `transform="${rectangleSvgTransform(object)}" fill="${pattern.background.color}" fill-opacity="${pattern.background.opacity}" fill-rule="evenodd" stroke="none"${maskId ? ` mask="url(#${maskId})"` : ''}`,
+            ),
+          );
         if (lines.length) {
           const clipId = `pattern-clip-${masks.length}`;
           masks.push(

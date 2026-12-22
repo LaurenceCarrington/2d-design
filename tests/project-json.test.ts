@@ -135,7 +135,7 @@ describe('JSON project loading', () => {
   it('rejects malformed JSON, unknown formats, and unsupported versions', () => {
     expect(() => parseProject('{')).toThrow('not valid JSON');
     expect(() => parseProject('{}')).toThrow('not a 2D Design project');
-    expect(() => parseProject('{"format":"2d-design","version":31}')).toThrow(
+    expect(() => parseProject('{"format":"2d-design","version":32}')).toThrow(
       'version is not supported',
     );
   });

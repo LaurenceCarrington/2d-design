@@ -23,7 +23,7 @@ import {
 } from '../geometry/fill-region';
 import type { CanvasNavigation } from '../rendering/navigation';
 import { createShapeSvg } from '../rendering/shape-svg';
-import { createFillPaintSvg } from '../rendering/fill-paint-svg';
+import { createFillPaintSvg, fillPaintOpacity } from '../rendering/fill-paint-svg';
 import { createFillMask } from '../rendering/fill-mask';
 import { screenToWorld } from '../rendering/viewport';
 
@@ -268,7 +268,7 @@ export function enableFillColourTool(
           definitions.append(paint);
           const painted = element.cloneNode(true) as SVGElement;
           painted.setAttribute('fill', `url(#${id})`);
-          painted.setAttribute('fill-opacity', String(fill.opacity));
+          painted.setAttribute('fill-opacity', String(fillPaintOpacity(fill)));
           preview.append(painted);
         }
       }

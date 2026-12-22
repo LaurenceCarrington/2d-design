@@ -426,7 +426,7 @@ export const helpTopics: HelpTopic[] = [
       ],
       [
         tools['fill-pattern'],
-        'Choose a pattern and set the colour and opacity. Increase spacing for a more open pattern, rotate it with Angle and adjust the line width. Click inside the outline to apply it.',
+        'Choose a pattern and set the line colour and opacity. Turn on Background to choose a second colour and its opacity, or leave it off for transparency. Increase spacing for a more open pattern, rotate it with Angle and adjust the line width. Click inside the outline to apply it.',
       ],
       [
         tools['fill-gradient'],

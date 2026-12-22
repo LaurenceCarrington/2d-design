@@ -46,7 +46,8 @@ export interface ProjectJson {
     | 27
     | 28
     | 29
-    | 30;
+    | 30
+    | 31;
   readonly name: string;
   readonly unit: 'mm';
   readonly activeLayerId: string;
@@ -161,6 +162,7 @@ function validPath(
 function validProjectPattern(value: unknown, version: number): boolean {
   return (
     validFillPattern(value) &&
+    (!value.background || version >= 31) &&
     version >= (isBasicFillPattern(value.kind) ? 28 : 29)
   );
 }
@@ -240,7 +242,8 @@ export function parseProject(contents: string): ProjectJson {
     parsed.version !== 27 &&
     parsed.version !== 28 &&
     parsed.version !== 29 &&
-    parsed.version !== 30
+    parsed.version !== 30 &&
+    parsed.version !== 31
   )
     throw new Error('This project version is not supported.');
   if (
@@ -717,6 +720,7 @@ export function parseProject(contents: string): ProjectJson {
 /** Finds the earliest format that supports all features in a single object. */
 function objectVersion(o: RectangleObject): ProjectJson['version'] {
   const fills = [o.fill, ...(o.fillRegions ?? [])];
+  if (fills.some((fill) => fill?.pattern?.background)) return 31;
   if (fills.some((fill) => fill?.gradient)) return 30;
   if (
     fills.some(
@@ -779,7 +783,7 @@ function projectVersion({
   for (const object of objects) {
     const required = objectVersion(object);
     if (required > version) version = required;
-    if (version === 30) break;
+    if (version === 31) break;
   }
   return version;
 }

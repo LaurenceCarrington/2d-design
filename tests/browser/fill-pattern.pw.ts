@@ -351,3 +351,62 @@ test('offers ten distinct patterns and applies a honeycomb fill with clear holes
   await page.getByRole('button', { name: 'Redo', exact: true }).click();
   await expect(fill).toHaveCSS('fill', /url\(/);
 });
+
+test('optional background has a separate picker and opacity and can be switched off', async ({
+  page,
+}) => {
+  await installMockFileSystem(page);
+  await page.goto('/');
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true });
+  await button('Not now').click();
+  await button('Shapes').click();
+  await button('Rectangle').click();
+  await page.mouse.move(220, 180);
+  await page.mouse.down();
+  await page.mouse.move(500, 400);
+  await page.mouse.up();
+  await button('Fill').click();
+  await button('Fill Pattern').click();
+  const panel = page.getByRole('region', { name: 'Fill Pattern' });
+  const toggle = panel.getByRole('switch', { name: 'Background' });
+  const background = button('Background colour');
+  await expect(toggle).not.toBeChecked();
+  await expect(background).toBeHidden();
+  await toggle.check();
+  await background.click();
+  const picker = page.getByRole('dialog', { name: 'Background colour picker' });
+  const hex = picker.getByLabel('Hex colour');
+  await hex.fill('#3366CC');
+  await hex.press('Enter');
+  await picker.getByRole('slider', { name: 'Opacity' }).fill('60');
+  await hex.press('Escape');
+  await panel.getByLabel('Pattern opacity').fill('45');
+  await panel.getByLabel('Spacing (mm)').fill('4');
+  const paint = panel.locator('pattern rect');
+  await expect(paint).toHaveAttribute('fill', '#3366cc');
+  await expect(paint).toHaveAttribute('fill-opacity', '0.6');
+  await expect(panel.locator('pattern path')).toHaveAttribute(
+    'stroke-opacity',
+    '0.45',
+  );
+  await toggle.uncheck();
+  await expect(paint).toHaveCount(0);
+  await toggle.check();
+  await expect(paint).toHaveAttribute('fill', '#3366cc');
+  await expect(background).toHaveCSS('padding', '0px');
+  await button('Close Fill Pattern').click();
+  await page.mouse.click(300, 250);
+  await page.mouse.move(100, 100);
+  await expect(page.locator('.workspace defs pattern rect')).toHaveAttribute(
+    'fill',
+    '#3366cc',
+  );
+  const saved = JSON.parse((await saveAndRead(page)).contents);
+  expect(
+    saved.objects.find((o: { type: string }) => o.type === 'fill-region').fill,
+  ).toMatchObject({
+    opacity: 0.45,
+    pattern: { background: { color: '#3366cc', opacity: 0.6 } },
+  });
+});

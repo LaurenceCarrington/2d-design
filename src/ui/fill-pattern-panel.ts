@@ -10,6 +10,7 @@ import {
   validFillPattern,
   type FillPattern,
 } from '../document/fill-pattern';
+import { fillPaintOpacity } from '../rendering/fill-paint-svg';
 import { createFillPatternSvg } from '../rendering/fill-pattern-svg';
 import { createFillPanel } from './fill-panel';
 
@@ -38,13 +39,26 @@ export function createFillPatternPanel(
     <label>Line width (mm)<input aria-label="Line width (mm)" type="number" min="0.05" max="10" step="0.05"></label>
     <label>Colour<button class="pattern-colour-swatch" type="button" aria-label="Pattern colour" aria-haspopup="dialog"></button></label>
     <label>Opacity (%)<input aria-label="Pattern opacity" type="number" min="0" max="100" step="1"></label>
+    <div class="pattern-background">
+      <label>Background<input type="checkbox" role="switch" class="grid-snap-toggle"></label>
+      <button class="pattern-colour-swatch" type="button" aria-label="Background colour" aria-haspopup="dialog" hidden></button>
+    </div>
     <p class="fill-settings-error" role="status"></p>
   `;
   const select = content.querySelector('select')!;
-  const [spacing, angle, width, opacity] = content.querySelectorAll('input');
+  const [spacing, angle, width, opacity] =
+    content.querySelectorAll<HTMLInputElement>('input[type=number]');
   const swatch = content.querySelector<HTMLButtonElement>(
     '.pattern-colour-swatch',
   )!;
+  const toggle = content.querySelector<HTMLInputElement>('[role="switch"]')!;
+  const backgroundSwatch = content.querySelector<HTMLButtonElement>(
+    '.pattern-background button',
+  )!;
+  let background = tools.getPatternFill().pattern.background ?? {
+    color: '#ffffff',
+    opacity: 1,
+  };
   const defs = content.querySelector('defs')!;
   const sample = content.querySelector('rect')!;
   const status = content.querySelector('[role="status"]')!;
@@ -69,21 +83,53 @@ export function createFillPatternPanel(
     signal,
     registerOpen,
   });
-  closePicker = picker.close;
+  const backgroundPicker = createColourSwatchPicker({
+    parent: panel.element,
+    swatch: backgroundSwatch,
+    label: 'Background colour picker',
+    getChoice: () => background,
+    onChange: (choice) => {
+      background = { ...choice };
+      updateBackground();
+    },
+    keyboard,
+    signal,
+    registerOpen,
+  });
+  closePicker = () => {
+    picker.close();
+    backgroundPicker.close();
+  };
+
+  function updateBackground() {
+    const fill = tools.getPatternFill();
+    const { background: _previous, ...pattern } = fill.pattern;
+    tools.setPatternFill({
+      ...fill,
+      pattern: toggle.checked ? { ...pattern, background } : pattern,
+    });
+    if (!toggle.checked) backgroundPicker.close();
+    renderSample();
+  }
+  toggle.addEventListener('change', updateBackground, { signal });
 
   /** Repaints the sample from the last accepted settings, in sample millimetres. */
   function renderSample() {
     const fill = tools.getPatternFill();
     paintColourSwatch(swatch, fill.color);
+    backgroundSwatch.hidden = !fill.pattern.background;
+    paintColourSwatch(backgroundSwatch, background.color);
     defs.replaceChildren(
-      createFillPatternSvg(id, fill.pattern, fill.color, 0, 0),
+      createFillPatternSvg(id, fill.pattern, fill.color, 0, 0, fill.opacity),
     );
     sample.setAttribute('fill', `url(#${id})`);
-    sample.setAttribute('fill-opacity', String(fill.opacity));
+    sample.setAttribute('fill-opacity', String(fillPaintOpacity(fill)));
   }
   /** Synchronizes controls to the active document's last valid pattern settings. */
   function sync() {
     const fill = tools.getPatternFill();
+    toggle.checked = !!fill.pattern.background;
+    background = fill.pattern.background ?? background;
     select.value = fill.pattern.kind;
     spacing.value = String(fill.pattern.spacing);
     angle.value = String(fill.pattern.angle);
@@ -93,8 +139,10 @@ export function createFillPatternPanel(
     renderSample();
   }
   /** Commits valid settings only; invalid intermediate input cannot corrupt geometry. */
-  function update() {
+  function update(event: Event) {
+    if (event.target === toggle) return;
     const pattern: FillPattern = {
+      ...tools.getPatternFill().pattern,
       kind: select.value as FillPattern['kind'],
       spacing: spacing.valueAsNumber,
       angle: angle.valueAsNumber,

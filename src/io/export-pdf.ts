@@ -254,10 +254,15 @@ export function exportPdf(snapshot: ExportSnapshot): string {
     );
   const opacities = [
     ...new Set(
-      snapshot.objects.flatMap((shape) => [
-        ...(shape.fill ? [shape.fill.opacity] : []),
-        ...(shape.fillRegions ?? []).map((fill) => fill.opacity),
-      ]),
+      snapshot.objects.flatMap((shape) =>
+        [shape.fill, ...(shape.fillRegions ?? [])].flatMap((fill) =>
+          fill?.pattern?.background
+            ? [fill.opacity, fill.pattern.background.opacity]
+            : fill
+              ? [fill.opacity]
+              : [],
+        ),
+      ),
     ),
   ];
   const visibleObjects = new Map(
@@ -282,11 +287,7 @@ export function exportPdf(snapshot: ExportSnapshot): string {
             ]
           : [];
         if (!shape.fill) return ['q', ...styling, ...path, 'Q'];
-        const rgb = [1, 3, 5].map((index) =>
-          pdfNumber(
-            parseInt(shape.fill!.color.slice(index, index + 2), 16) / 255,
-          ),
-        );
+        const rgb = pdfRgb(shape.fill.color);
         const includes = (shape.fill.inclusions ?? []).flatMap((id) => {
           const boundary = visibleObjects.get(id);
           return boundary && isClosedFillShape(boundary)
@@ -333,6 +334,7 @@ export function exportPdf(snapshot: ExportSnapshot): string {
           ];
         }
         if (shape.fill.pattern) {
+          const background = shape.fill.pattern.background;
           const lines = patternFillSegments(shape, shape.fill, visibleObjects);
           return [
             'q',
@@ -340,8 +342,15 @@ export function exportPdf(snapshot: ExportSnapshot): string {
             ...clips,
             ...path.filter((command) => command !== 'S'),
             'W* n',
+            ...(background
+              ? [
+                  `/Fill${opacities.indexOf(background.opacity)} gs`,
+                  `${pdfRgb(background.color)} rg`,
+                  `0 0 ${pdfNumber(width)} ${pdfNumber(height)} re f`,
+                ]
+              : []),
             `/PatternFill${opacities.indexOf(shape.fill.opacity)} gs`,
-            `${rgb.join(' ')} RG`,
+            `${rgb} RG`,
             `${pdfNumber(shape.fill.pattern.width * POINTS_PER_MM)} w`,
             ...(isBasicFillPattern(shape.fill.pattern.kind) ? [] : ['1 J']),
             ...lines.flatMap(([a, b]) => [
@@ -365,7 +374,7 @@ export function exportPdf(snapshot: ExportSnapshot): string {
           ...includes,
           ...clips,
           `/Fill${opacities.indexOf(shape.fill.opacity)} gs`,
-          `${rgb.join(' ')} rg`,
+          `${rgb} rg`,
           ...path.filter((command) => command !== 'S'),
           regionIndex === 0 &&
           shape.type !== 'fill-region' &&

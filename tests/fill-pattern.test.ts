@@ -29,7 +29,7 @@ const fill = {
 } as const satisfies ShapeFill;
 
 /** Creates a detached rectangular ring; underlying cutting outlines remain separate objects. */
-function ring() {
+function ring(style: ShapeFill = fill) {
   const doc = createDocument();
   doc.addRectangle({ x: -20, y: -20, width: 40, height: 40, rotation: 0 });
   doc.addRectangle({ x: -10, y: -10, width: 20, height: 20, rotation: 0 });
@@ -40,7 +40,7 @@ function ring() {
   const id = doc.addFillRegion(
     region.bounds,
     region.contours,
-    fill,
+    style,
     doc.activeLayerId,
   );
   return { doc, id };
@@ -263,4 +263,42 @@ describe('expanded repeating motifs', () => {
       ).toHaveLength(lines.length);
     });
   }
+});
+
+it('saves optional background paint and exports it under the pattern without adding fabrication lines', async () => {
+  const background = { color: '#00ff00', opacity: 0.35 };
+  const pattern = { ...fill.pattern, background };
+  const { doc, id } = ring({ ...fill, pattern });
+  const project = parseProject(serializeProject(doc, 'Two colours'));
+  expect(project.version).toBe(31);
+  expect(project.objects.find((o) => o.id === id)?.fill?.pattern).toEqual(
+    pattern,
+  );
+  expect(() =>
+    parseProject(JSON.stringify({ ...project, version: 30 })),
+  ).toThrow(/invalid/);
+  for (const bad of [
+    { color: 'red', opacity: 1 },
+    { ...background, opacity: 2 },
+    { ...background, unexpected: true },
+    null,
+  ]) {
+    expect(validFillPattern({ ...pattern, background: bad })).toBe(false);
+  }
+  const snapshot = snapshotForExport(doc);
+  const svg = exportSvg(snapshot);
+  expect(svg).toContain(
+    'fill="#00ff00" fill-opacity="0.35" fill-rule="evenodd" stroke="none"',
+  );
+  expect(svg.indexOf('fill="#00ff00"')).toBeLessThan(
+    svg.indexOf('stroke="#3366cc"'),
+  );
+  const pdf = exportPdf(snapshot);
+  expect(pdf).toContain('0 1 0 rg');
+  expect(pdf).toContain('/ca 0.35');
+  expect(pdf).toContain('/CA 0.6');
+  expect(
+    (await PDFDocument.load(new TextEncoder().encode(pdf))).getPageCount(),
+  ).toBe(1);
+  expect(exportDxf(snapshot)).toEqual(exportDxf(snapshotForExport(ring().doc)));
 });

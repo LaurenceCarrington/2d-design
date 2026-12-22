@@ -29,7 +29,7 @@ import { enableFillColourTool } from '../tools/fill-colour-tool';
 import fillCursor from '@phosphor-icons/core/regular/paint-bucket.svg?raw';
 import deleteFillCursor from '@phosphor-icons/core/regular/eraser.svg?raw';
 import { createShapeSvg, updateShapeSvg } from './shape-svg';
-import { createFillPaintSvg } from './fill-paint-svg';
+import { createFillPaintSvg, fillPaintOpacity } from './fill-paint-svg';
 import { createFillMask } from './fill-mask';
 import { isClosedFillShape } from '../geometry/shape-geometry';
 import type { RectangleObject, ShapeFill } from '../document/document';
@@ -192,7 +192,7 @@ export function createWorkspace(
         );
         entry.element.style.setProperty(
           '--object-fill-opacity',
-          String(object.fill.opacity),
+          String(fillPaintOpacity(object.fill)),
         );
         const exclusions = (object.fill.exclusions ?? []).flatMap((id) => {
           const shape = visibleObjects.get(id);
@@ -234,7 +234,7 @@ export function createWorkspace(
       for (const fill of object.fillRegions ?? []) {
         const element = createShapeSvg(object);
         element.setAttribute('fill', fillPaint(object, fill));
-        element.setAttribute('fill-opacity', String(fill.opacity));
+        element.setAttribute('fill-opacity', String(fillPaintOpacity(fill)));
         element.setAttribute('fill-rule', 'evenodd');
         element.setAttribute('stroke', 'none');
         const exclusions = (fill.exclusions ?? []).flatMap((id) => {

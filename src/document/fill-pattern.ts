@@ -28,6 +28,8 @@ export interface FillPattern {
   readonly spacing: number;
   readonly angle: number;
   readonly width: number;
+  /** Optional visual underlay. Fabrication paths follow the pattern lines only. */
+  readonly background?: { readonly color: string; readonly opacity: number };
 }
 
 /** Default diagonal hatch, suitable for a visible sample at ordinary drawing scale. */
@@ -44,7 +46,17 @@ export function validFillPattern(value: unknown): value is FillPattern {
     return false;
   const p = value as Partial<FillPattern>;
   return (
-    Object.keys(value).length === 4 &&
+    (Object.hasOwn(p, 'background')
+      ? Object.keys(value).length === 5 &&
+        typeof p.background === 'object' &&
+        p.background !== null &&
+        Object.keys(p.background).length === 2 &&
+        typeof p.background.color === 'string' &&
+        /^#[0-9a-f]{6}$/i.test(p.background.color) &&
+        typeof p.background.opacity === 'number' &&
+        p.background.opacity >= 0 &&
+        p.background.opacity <= 1
+      : Object.keys(value).length === 4) &&
     FILL_PATTERN_OPTIONS.some(({ kind }) => kind === p.kind) &&
     typeof p.spacing === 'number' &&
     p.spacing >= 0.25 &&

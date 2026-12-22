@@ -4893,7 +4893,7 @@ textarea {
   color: var(--ui-muted);
   font: var(--font-compact);
 }
-:is(.fill-pattern-content, .fill-gradient-content) :is(input, select, .pattern-colour-swatch, .gradient-colour-swatch) {
+:is(.fill-pattern-content, .fill-gradient-content) :is(input:where([type=number]), select, .pattern-colour-swatch, .gradient-colour-swatch) {
   box-sizing: border-box;
   width: calc(110px * var(--ui-window-scale));
   min-width: 0;
@@ -4909,6 +4909,18 @@ textarea {
   height: var(--space-30);
   padding: 0;
   cursor: pointer;
+}
+.pattern-background {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--space-30);
+}
+.pattern-background label {
+  flex: 1;
+}
+.fill-pattern-content .pattern-background .pattern-colour-swatch {
+  width: calc(62px * var(--ui-window-scale));
 }
 .fill-colour-picker {
   width: min(calc(254px * var(--ui-window-scale)), calc(100vw - 2 * var(--space-12)));

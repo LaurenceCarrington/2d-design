@@ -2,13 +2,14 @@
 import { isBasicFillPattern, type FillPattern } from '../document/fill-pattern';
 import { patternTile } from '../geometry/pattern-tile';
 
-/** Creates a transparent SVG tile anchored to the object's origin. */
+/** Creates an SVG tile anchored to the object's origin. */
 export function createFillPatternSvg(
   id: string,
   pattern: FillPattern,
   color: string,
   x: number,
   y: number,
+  opacity = 1,
 ): SVGPatternElement {
   const ns = 'http://www.w3.org/2000/svg';
   const tile = document.createElementNS(ns, 'pattern');
@@ -25,6 +26,16 @@ export function createFillPatternSvg(
   }))
     tile.setAttribute(key, String(value));
   const lines = document.createElementNS(ns, 'path');
+  if (pattern.background) {
+    const background = document.createElementNS(ns, 'rect');
+    background.setAttribute('width', String(w));
+    background.setAttribute('height', String(h));
+    background.setAttribute('fill', pattern.background.color);
+    background.setAttribute('fill-opacity', String(pattern.background.opacity));
+    background.setAttribute('stroke', 'none');
+    tile.append(background);
+    lines.setAttribute('stroke-opacity', String(opacity));
+  }
   if (isBasicFillPattern(kind)) {
     lines.setAttribute(
       'd',
