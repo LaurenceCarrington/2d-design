@@ -1,3 +1,4 @@
+import type { MainModule } from 'clipper2-wasm/dist/clipper2z';
 import type { KeyboardControls } from '../app/keyboard-controls';
 import type { RectangleObject } from '../document/document';
 import { contourShapes } from '../geometry/contour';
@@ -26,11 +27,19 @@ export function createContourDialog(
  <fieldset><legend>Corners</legend>
  <label><input type="radio" name="corners" value="sharp" checked>Sharp</label>
  <label><input type="radio" name="corners" value="round">Round</label></fieldset>
+ <div class="preview-material-slider contour-smoothing">
+ <span>Path smoothing</span><output>0%</output>
+ <input type="range" aria-label="Path smoothing" min="0" max="100" step="1" value="0">
+ </div>
  <p class="export-error" role="alert" hidden></p>
  <div class="export-actions"><button type="button">Cancel</button><button class="export-submit" type="submit" disabled>Create contour</button></div>
  </form>`;
   const form = element.querySelector('form')!;
   const distance = form.querySelector<HTMLInputElement>('#contour-distance')!;
+  const smoothing = form.querySelector<HTMLInputElement>(
+    'input[type="range"]',
+  )!;
+  const amount = form.querySelector('output')!;
   const svg = form.querySelector('svg')!,
     caption = form.querySelector('figcaption')!;
   const error = form.querySelector<HTMLElement>('[role="alert"]')!;
@@ -38,7 +47,8 @@ export function createContourDialog(
   let sources: readonly RectangleObject[];
   let shapes: RectangleObject[] = [];
   let unregister: (() => void) | undefined;
-  let revision = 0;
+  let clipper: MainModule | undefined;
+  let frame: number | undefined;
   const format = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
   function draw() {
     const all = [...sources, ...shapes];
@@ -56,8 +66,9 @@ export function createContourDialog(
         return outline;
       }),
     );
-    caption.textContent = '';
-    if (shapes.length) {
+    if (!shapes.length) {
+      caption.textContent = '';
+    } else {
       const bounds = selectionBounds(shapes);
       caption.textContent =
         format.format(bounds.width) +
@@ -73,25 +84,42 @@ export function createContourDialog(
         : 'Could not create the contour.';
     error.hidden = false;
   }
-  async function update() {
-    const current = ++revision;
-    submit.disabled = true;
-    shapes = [];
+  function updateSlider() {
+    const percent = smoothing.value + '%';
+    amount.value = percent;
+    smoothing.style.setProperty('--slider-progress', percent);
+    smoothing.setAttribute('aria-valuetext', percent);
+  }
+  function cancelFrame() {
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    frame = undefined;
+  }
+  function update() {
+    cancelFrame();
+    const engine = clipper;
+    if (!engine) return;
     error.hidden = true;
-    draw();
-    if (!distance.validity.valid) return;
+    if (!distance.validity.valid) {
+      submit.disabled = true;
+      shapes = [];
+      draw();
+      return;
+    }
     const settings = new FormData(form);
     const delta =
       distance.valueAsNumber *
       (settings.get('direction') === 'inside' ? -1 : 1);
     try {
-      const { loadClipper } = await import('../geometry/load-clipper');
-      const clipper = await loadClipper();
-      if (current !== revision) return;
       const round = settings.get('corners') === 'round';
       shapes = sources.flatMap((source) => {
         try {
-          return contourShapes(source, delta, round, clipper);
+          return contourShapes(
+            source,
+            delta,
+            round,
+            engine,
+            smoothing.valueAsNumber,
+          );
         } catch (reason) {
           if (sources.length === 1 || !(reason instanceof Error)) throw reason;
           throw new Error(source.name + ' — ' + reason.message);
@@ -100,16 +128,50 @@ export function createContourDialog(
       draw();
       submit.disabled = false;
     } catch (reason) {
-      if (current === revision) fail(reason);
+      shapes = [];
+      submit.disabled = true;
+      draw();
+      fail(reason);
+    }
+  }
+  async function initialise() {
+    updateSlider();
+    if (clipper) return update();
+    submit.disabled = true;
+    error.hidden = true;
+    shapes = [];
+    draw();
+    try {
+      const { loadClipper } = await import('../geometry/load-clipper');
+      clipper = await loadClipper();
+      if (element.open) update();
+    } catch (reason) {
+      if (element.open) fail(reason);
     }
   }
   function close() {
-    revision++;
+    cancelFrame();
     unregister?.();
     unregister = undefined;
     if (element.open) element.close();
   }
-  form.addEventListener('input', update, { signal });
+  // Keep the previous complete preview on screen until the next frame is ready.
+  form.addEventListener(
+    'input',
+    (event) => {
+      if (event.target !== smoothing) return update();
+      updateSlider();
+      if (frame === undefined) frame = requestAnimationFrame(update);
+    },
+    { signal },
+  );
+  smoothing.addEventListener(
+    'change',
+    () => {
+      if (frame !== undefined) update();
+    },
+    { signal },
+  );
   form
     .querySelector('button[type="button"]')!
     .addEventListener('click', close, { signal });
@@ -140,6 +202,7 @@ export function createContourDialog(
     'submit',
     (event) => {
       event.preventDefault();
+      if (frame !== undefined) update();
       if (submit.disabled) return;
       try {
         apply(sources, shapes);
@@ -167,7 +230,7 @@ export function createContourDialog(
       });
       distance.focus();
       distance.select();
-      void update();
+      void initialise();
     },
   };
 }

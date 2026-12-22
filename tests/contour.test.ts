@@ -50,7 +50,7 @@ it('retains exact circles and rejects open paths', () => {
   ).toMatchObject({ type: 'circle', width: 8, height: 8, x: 6, y: 9 });
   expect(canContour({ ...shape, type: 'path', closed: false })).toBe(false);
 });
-it('splits a narrow bridge into independent closed inset paths', () => {
+function bridge() {
   const points = [
     [0, 0],
     [10, 0],
@@ -65,12 +65,15 @@ it('splits a narrow bridge into independent closed inset paths', () => {
     [10, 10],
     [0, 10],
   ];
-  const source = generatedPath(
+  return generatedPath(
     'Bridge',
     'cut',
     points.map(([x, y]) => ({ x, y })),
     true,
   );
+}
+it('splits a narrow bridge into independent closed inset paths', () => {
+  const source = bridge();
   const parts = contourShapes(source, -2, false, clipper);
   expect(parts).toHaveLength(2);
   for (const part of parts)
@@ -82,4 +85,56 @@ it('splits a narrow bridge into independent closed inset paths', () => {
       layerId: 'cut',
     });
   expect(() => contourShapes(source, -6, false, clipper)).toThrow(/smaller/);
+});
+
+it('softens corners progressively while preserving straight spans and the zero setting', () => {
+  const panel = { ...shape, rotation: 0 };
+  expect(contourShapes(panel, 2, false, clipper, 0)[0].type).toBe('rectangle');
+  for (const amount of [25, 50, 100]) {
+    const [path] = contourShapes(panel, 2, false, clipper, amount);
+    expect(path).toMatchObject({
+      type: 'path',
+      closed: true,
+      width: 24,
+      height: 14,
+      layerId: 'cut',
+    });
+    expect(path.nodes).toHaveLength(8);
+    const top = path
+      .nodes!.filter((p) => Math.abs(p.y - 6) < 1e-8)
+      .map((p) => p.x)
+      .sort((a, b) => a - b);
+    expect(top[0]).toBeCloseTo(3 + (2 * amount) / 100);
+    expect(top[1]).toBeCloseTo(27 - (2 * amount) / 100);
+    expect(path.nodes!.filter((p) => p.out)).toHaveLength(4);
+    expect(path.nodes!.filter((p) => p.in)).toHaveLength(4);
+  }
+  expect(
+    contourShapes(
+      { ...shape, type: 'circle', width: 10 },
+      1,
+      true,
+      clipper,
+      100,
+    )[0].type,
+  ).toBe('circle');
+  expect(() => contourShapes(panel, 1, true, clipper, 101)).toThrow(
+    /smoothing/,
+  );
+});
+
+it('keeps curved outlines closed and finite for dense contours and split insets', () => {
+  const source = bridge();
+  const parts = contourShapes(source, -2, true, clipper, 80);
+  expect(parts).toHaveLength(2);
+  for (const path of [
+    ...parts,
+    ...contourShapes({ ...shape, type: 'ellipse' }, 1, true, clipper, 65),
+  ]) {
+    expect(path.closed).toBe(true);
+    expect(path.nodes!.some((p) => p.in && p.out)).toBe(true);
+    expect(
+      path.nodes!.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)),
+    ).toBe(true);
+  }
 });

@@ -5308,6 +5308,13 @@ textarea {
   font: var(--font-compact);
   text-align: center;
 }
+.contour-dialog figcaption {
+  min-height: 1lh;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
 .contour-dialog svg {
   display: block;
   width: 100%;
@@ -5348,6 +5355,29 @@ textarea {
 .contour-dialog fieldset label:has(:checked) {
   background: var(--ui-primary);
   color: var(--ui-primary-foreground);
+}
+.contour-dialog fieldset label:has(:checked)::before {
+  content: '✓';
+  position: absolute;
+  left: var(--space-12);
+  font-weight: 700;
+}
+.contour-dialog .contour-smoothing {
+  margin-bottom: var(--space-12);
+}
+.contour-dialog .contour-smoothing > output {
+  min-width: 5ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.contour-dialog .contour-smoothing > span {
+  color: var(--ui-muted);
+  font: var(--font-compact);
+}
+:root[data-mode='dark'] .contour-dialog {
+  --ui-primary: var(--ui-text);
+  --ui-primary-hover: color-mix(in srgb, var(--ui-text) 88%, var(--ui-surface));
+  --ui-primary-foreground: var(--ui-surface);
 }
 .contour-dialog fieldset label:has(:focus-visible) {
   outline: 2px solid var(--ui-text);

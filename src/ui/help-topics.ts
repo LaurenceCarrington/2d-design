@@ -149,7 +149,7 @@ export const helpTopics: HelpTopic[] = [
       ],
       [
         'Contour',
-        'Select a closed shape or Shift-click several, then choose Contour on the selection bar. Choose Outside or Inside and enter the distance in mm. The solid outlines preview the result against the dashed originals. Each shape gets a separate contour on its own layer. Undo removes the whole batch.',
+        'Select a closed shape or Shift-click several, then choose Contour on the selection bar. Choose Outside or Inside and enter the distance in mm. The solid outlines preview the result against the dashed originals. Increase Path smoothing to soften uneven edges and corners. Keep it at 0% for the original offset. Each shape gets a separate contour on its own layer. Undo removes the whole batch.',
         'M6 5h44v46H6zM13 12h30v32H13zM91 5a23 23 0 1 0 .01 0zM91 12a16 16 0 1 0 .01 0z',
       ],
       [

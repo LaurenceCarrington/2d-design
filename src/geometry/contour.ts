@@ -2,6 +2,7 @@ import type { MainModule, Paths64 } from 'clipper2-wasm/dist/clipper2z';
 import type { RectangleObject } from '../document/document';
 import { generatedPath } from '../document/generated-artwork';
 import { previewContour } from './preview-contours';
+import { smoothContour } from './smooth-contour';
 import { isClosedFillShape } from './shape-geometry';
 
 export function canContour(shape: RectangleObject) {
@@ -21,6 +22,7 @@ export function contourShapes(
   delta: number,
   round: boolean,
   clipper: MainModule,
+  smoothing = 0,
 ): RectangleObject[] {
   if (!canContour(source)) throw new Error('Select a closed shape.');
   if (
@@ -29,13 +31,16 @@ export function contourShapes(
     Math.abs(delta) > 1000000
   )
     throw new Error('Enter an offset between 0.001 and 1,000,000 mm.');
+  if (!(smoothing >= 0 && smoothing <= 100))
+    throw new Error('Path smoothing must be between 0 and 100%.');
   const { type, layerId, x, y, rotation } = source;
   const name = source.name + ' contour';
   const circle =
     (type === 'circle' || type === 'ellipse') && source.width === source.height;
   if (
     !source.shear &&
-    (circle || (type === 'rectangle' && (!round || delta < 0)))
+    (circle ||
+      (type === 'rectangle' && smoothing === 0 && (!round || delta < 0)))
   ) {
     const width = source.width + 2 * delta,
       height = source.height + 2 * delta;
@@ -96,7 +101,11 @@ export function contourShapes(
             x: Number(values[j]) / scale + origin.x,
             y: Number(values[j + 1]) / scale + origin.y,
           });
-        shapes.push(generatedPath(name, layerId, nodes, true));
+        const outline = smoothContour(
+          nodes,
+          (Math.abs(delta) * smoothing) / 100,
+        );
+        shapes.push(generatedPath(name, layerId, outline, true));
       } finally {
         part.delete();
       }
