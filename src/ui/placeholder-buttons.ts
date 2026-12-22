@@ -1,6 +1,7 @@
 // Creates the floating editor buttons and placeholder menu entries.
 import shapesIcon from '@phosphor-icons/core/regular/shapes.svg?raw';
 import linesIcon from '@phosphor-icons/core/regular/line-segment.svg?raw';
+import rulerIcon from '@phosphor-icons/core/regular/ruler.svg?raw';
 import arcsIcon from '@phosphor-icons/core/regular/circle-notch.svg?raw';
 import generatorsIcon from '@phosphor-icons/core/regular/magic-wand.svg?raw';
 import textIcon from '@phosphor-icons/core/regular/text-t.svg?raw';
@@ -1982,7 +1983,7 @@ export function createPlaceholderButtons(
   const catalog = Object.values(TOOL_CATALOG);
   /** Builds menu entries from the shared implemented-tool catalog. */
   function toolEntries(
-    group: 'select' | 'shapes' | 'lines' | 'arcs' | 'delete',
+    group: 'select' | 'shapes' | 'lines' | 'arcs' | 'dimensions' | 'delete',
   ): MenuEntry[] {
     return catalog
       .filter((tool) => tool.group === group)
@@ -2032,9 +2033,25 @@ export function createPlaceholderButtons(
     keyboard,
     signal,
   );
+  const dimensions = createMenuControl(
+    'Dimension Tools',
+    rulerIcon,
+    'dimensions-menu',
+    toolEntries('dimensions'),
+    registerOpen,
+    keyboard,
+    signal,
+  );
+  const dimensionButton = dimensions.querySelector<HTMLButtonElement>(
+    '.placeholder-button',
+  )!;
   /** Keeps tool highlights in sync with the active tool. */
   function updateToolButtons(): void {
     const active = tools.getActive();
+    dimensionButton.setAttribute(
+      'aria-pressed',
+      String(active !== null && TOOL_CATALOG[active].group === 'dimensions'),
+    );
     selectButton.setAttribute(
       'aria-pressed',
       String(active === 'select' || active === 'node-edit'),
@@ -2167,6 +2184,7 @@ export function createPlaceholderButtons(
     shapes,
     lines,
     arcs,
+    dimensions,
     textButton,
     imageTools,
     fillTools,

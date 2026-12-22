@@ -1,4 +1,11 @@
 // Lists implemented editor tools once for both menus and search.
+import distanceMeasureIcon from '@phosphor-icons/core/regular/arrows-out-simple.svg?raw';
+import horizontalMeasureIcon from '@phosphor-icons/core/regular/arrows-out-line-horizontal.svg?raw';
+import verticalMeasureIcon from '@phosphor-icons/core/regular/arrows-out-line-vertical.svg?raw';
+import angleMeasureIcon from '@phosphor-icons/core/regular/angle.svg?raw';
+import radiusMeasureIcon from '@phosphor-icons/core/regular/compass-tool.svg?raw';
+import diameterMeasureIcon from '@phosphor-icons/core/regular/circle-half.svg?raw';
+import areaMeasureIcon from '@phosphor-icons/core/regular/rectangle-dashed.svg?raw';
 import nodeIcon from '@phosphor-icons/core/regular/polygon.svg?raw';
 import selectIcon from '@phosphor-icons/core/regular/cursor.svg?raw';
 import rectangleIcon from '@phosphor-icons/core/regular/rectangle.svg?raw';
@@ -178,6 +185,7 @@ export interface ToolDefinition {
     | 'shapes'
     | 'lines'
     | 'arcs'
+    | 'dimensions'
     | 'delete'
     | 'text'
     | 'image'
@@ -198,6 +206,63 @@ export const TOOL_CATALOG: {
   readonly [Id in ToolId]: ToolDefinition & { readonly id: Id };
 } = {
   ...GENERATOR_TOOLS,
+  'measure-distance': {
+    id: 'measure-distance',
+    label: 'Distance',
+    icon: distanceMeasureIcon,
+    group: 'dimensions',
+    keywords: 'measure measurement ruler length between points',
+    hint: 'Click two points or drag.',
+  },
+  'measure-horizontal': {
+    id: 'measure-horizontal',
+    label: 'Horizontal',
+    icon: horizontalMeasureIcon,
+    group: 'dimensions',
+    keywords: 'measure measurement ruler width x',
+    hint: 'Pick two points to check width.',
+  },
+  'measure-vertical': {
+    id: 'measure-vertical',
+    label: 'Vertical',
+    icon: verticalMeasureIcon,
+    group: 'dimensions',
+    keywords: 'measure measurement ruler height y',
+    hint: 'Pick two points to check height.',
+  },
+  'measure-angle': {
+    id: 'measure-angle',
+    label: 'Angle',
+    icon: angleMeasureIcon,
+    group: 'dimensions',
+    keywords: 'measure measurement ruler degrees corner',
+    hint: 'Click a point, the corner, then a point.',
+  },
+  'measure-radius': {
+    id: 'measure-radius',
+    label: 'Radius',
+    icon: radiusMeasureIcon,
+    group: 'dimensions',
+    keywords: 'measure measurement ruler round centre center',
+    hint: 'Click the centre, then the rim.',
+  },
+  'measure-diameter': {
+    id: 'measure-diameter',
+    label: 'Diameter',
+    icon: diameterMeasureIcon,
+    group: 'dimensions',
+    keywords: 'measure measurement ruler round bore hole',
+    hint: 'Pick opposite points on the rim.',
+  },
+  'measure-area': {
+    id: 'measure-area',
+    label: 'Rectangular area',
+    icon: areaMeasureIcon,
+    group: 'dimensions',
+    keywords: 'measure measurement ruler surface square',
+    hint: 'Pick opposite corners.',
+  },
+
   'fill-pattern': {
     id: 'fill-pattern',
     label: 'Fill Pattern',

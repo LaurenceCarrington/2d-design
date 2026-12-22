@@ -238,6 +238,48 @@ export const helpTopics: HelpTopic[] = [
     tip: 'Hold Shift when placing the last point of a Start–end arc to constrain the sweep to 15° steps. Use Properties for exact Arc radius, Start angle and Sweep values.',
   },
   {
+    title: 'Dimension Tools',
+    icon: tools['measure-distance'].icon,
+    diagram: `<path d="M42 80V34H166V80ZM215 75L262 24L320 75"/><path class="accent" d="M42 20H166M42 14V26M166 14V26M246 42Q262 58 280 40"/>${points([42, 34], [166, 34], [215, 75], [262, 24], [320, 75])}`,
+    caption:
+      'Use the ruler on the left to check a size or angle. Measurements are temporary and stay out of artwork and exports.',
+    steps: [
+      [
+        'Take a measurement',
+        'Click the first point, move to preview and click to finish. For two points you can also drag. Click again to start over, or press Escape to clear the result.',
+      ],
+      [
+        tools['measure-distance'],
+        'Measure straight-line distance between two points in any direction.',
+      ],
+      [
+        tools['measure-horizontal'],
+        'Measure only the difference in X. The dashed line projects the second point onto the first point’s horizontal axis.',
+      ],
+      [
+        tools['measure-vertical'],
+        'Measure only the difference in Y, even when the points are at different horizontal positions.',
+      ],
+      [
+        tools['measure-angle'],
+        'Choose a point on the first edge, the corner and a point on the other edge. The arc shows the smaller angle from 0° to 180°.',
+      ],
+      [
+        tools['measure-radius'],
+        'Measure from the centre to the rim. Check that the dashed circle follows the outline.',
+      ],
+      [
+        tools['measure-diameter'],
+        'Pick two opposite points on the rim. The dashed circle previews the diameter through their midpoint.',
+      ],
+      [
+        tools['measure-area'],
+        'Choose opposite corners of a box aligned with the canvas axes. The result is width times height in square millimetres.',
+      ],
+    ],
+    tip: 'Enable Snap to objects in Settings → Snapping to pick exact endpoints and centres. Turn off Snap to grid for free placement.',
+  },
+  {
     title: 'Node editing',
     icon: tools['node-edit'].icon,
     diagram: `<path class="guide" d="M46 83H314M46 83L114 15M314 83L246 15"/><path d="M46 83C114 15 246 15 314 83"/>

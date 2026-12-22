@@ -12,7 +12,7 @@ for (const width of [1100, 375]) {
     await expect(
       dialog.getByRole('heading', { name: 'Getting started' }),
     ).toBeVisible();
-    await expect(topics).toHaveCount(36);
+    await expect(topics).toHaveCount(37);
     for (const button of await topics.all()) {
       await button.click();
       await expect(button).toHaveAttribute('aria-current', 'page');

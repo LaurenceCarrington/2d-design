@@ -1,7 +1,7 @@
 // Handles repeat drawing of editable shapes independently of the document view.
 import type { KeyboardControls } from '../app/keyboard-controls';
 import type { SelectionState } from '../app/selection-state';
-import type { ToolState } from '../app/tool-state';
+import { isMeasurement, type ToolState } from '../app/tool-state';
 import type { DesignDocument, ShapeType } from '../document/document';
 import { dragBounds } from '../geometry/drag-bounds';
 import {
@@ -152,6 +152,7 @@ export function enableRectangleTool(
       const type = tools.getActive();
       if (
         !type ||
+        isMeasurement(type) ||
         type === 'select' ||
         type === 'node-edit' ||
         type === 'line-delete' ||
@@ -267,6 +268,7 @@ export function enableRectangleTool(
     keyboard.registerCommand('Escape', () => {
       if (
         !tools.getActive() ||
+        isMeasurement(tools.getActive()) ||
         tools.getActive() === 'select' ||
         tools.getActive() === 'node-edit' ||
         tools.getActive() === 'line-delete' ||

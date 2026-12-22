@@ -19,6 +19,19 @@ export type DrawingShapeType = Exclude<
 >;
 /** Arc workflows share one document primitive. */
 export type ArcToolMode = 'arc-centre' | 'arc-three-point' | 'arc-endpoints';
+export type MeasurementMode =
+  | 'measure-distance'
+  | 'measure-horizontal'
+  | 'measure-vertical'
+  | 'measure-angle'
+  | 'measure-radius'
+  | 'measure-diameter'
+  | 'measure-area';
+
+export function isMeasurement(mode: ToolMode): mode is MeasurementMode {
+  return mode?.startsWith('measure-') ?? false;
+}
+
 /** Implemented tool modes; null means no tool is active. */
 export type ToolMode =
   | 'select'
@@ -33,6 +46,7 @@ export type ToolMode =
   | 'fill-gradient'
   | DrawingShapeType
   | ArcToolMode
+  | MeasurementMode
   | null;
 
 /** Identifies paint tools which share the independent connected-region workflow. */

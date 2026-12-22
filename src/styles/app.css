@@ -2256,6 +2256,13 @@ textarea {
   );
 }
 
+/* Keep the rectangular area label on one line when space allows. */
+[id^='dimensions-menu'].tool-popout {
+  width: max-content;
+  min-width: min(calc(188px * var(--ui-window-scale) * var(--ui-menus-scale)), 65vw);
+  max-width: calc(100vw - var(--tool-button-size) - 3 * var(--space-12));
+}
+
 /* Keep long layer lists usable without extending beyond the viewport. */
 .layers-menu {
   max-height: calc(100vh - var(--space-24));
@@ -2423,6 +2430,7 @@ textarea {
     [id^='shapes-menu'],
     [id^='lines-menu'],
     [id^='arcs-menu'],
+    [id^='dimensions-menu'],
     [id^='delete-menu']
   )
   > .menu-entry {
@@ -5257,4 +5265,25 @@ textarea {
 
 .help-guide-link:focus-visible {
   outline: 2px solid var(--ui-focus);
+}
+
+/* Measurement overlays use a screen-sized coordinate system at every zoom. */
+.measurement-overlay > path {
+  fill: none;
+  fill-opacity: 0.1;
+  stroke: var(--selection-color);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.measurement-overlay circle {
+  fill: var(--ui-surface);
+  stroke: var(--selection-color);
+  stroke-width: 2;
+}
+.measurement-overlay rect {
+  fill: var(--ui-primary);
+}
+.measurement-overlay text {
+  fill: var(--ui-primary-foreground);
+  font: var(--font-value);
 }

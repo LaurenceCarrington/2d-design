@@ -24,6 +24,39 @@ const region = 'M20 8h80v40H20z';
 const arc = 'M16 42A46 46 0 0 1 104 42';
 const sampleBox = 'M24 17l34-12 38 12-34 14zM24 17v22l38 13 34-13V17M62 31v21';
 const toolExamples: Record<ToolDefinition['id'], string> = {
+  'measure-distance': drawing('M18 42L102 14', '', [18, 42], [102, 14]),
+  'measure-horizontal': drawing(
+    'M18 40H102',
+    'M102 40V14',
+    [18, 40],
+    [102, 14],
+  ),
+  'measure-vertical': drawing('M36 8V48', 'M36 48H90', [36, 8], [90, 48]),
+  'measure-angle': drawing(
+    'M56 8L24 44H100M38 28A21 21 0 0 1 45 44',
+    '',
+    [56, 8],
+    [24, 44],
+    [100, 44],
+  ),
+  'measure-radius': drawing(
+    'M60 28H82',
+    'M38 28a22 22 0 1 0 44 0a22 22 0 1 0-44 0',
+    [60, 28],
+    [82, 28],
+  ),
+  'measure-diameter': drawing(
+    'M38 28H82',
+    'M38 28a22 22 0 1 0 44 0a22 22 0 1 0-44 0',
+    [38, 28],
+    [82, 28],
+  ),
+  'measure-area': drawing(
+    'M20 8h80v40H20z',
+    'M20 8L100 48',
+    [20, 8],
+    [100, 48],
+  ),
   select: drawing('M20 14h56v28H20zM67 25l6 26 6-9 13-2z', 'M10 6h76v44H10z'),
   rectangle: drawing(region, 'M20 8l80 40', [20, 8], [100, 48]),
   ellipse:

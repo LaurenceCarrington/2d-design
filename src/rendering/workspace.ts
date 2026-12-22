@@ -1,7 +1,8 @@
 // Renders the visible document and selection overlay in an SVG workspace.
 import { objectsInPaintOrder, type DesignDocument } from '../document/document';
 import { historyAction, type KeyboardControls } from '../app/keyboard-controls';
-import { isPaintTool, type ToolState } from '../app/tool-state';
+import { enableMeasurementTool } from '../tools/measurement-tool';
+import { isMeasurement, isPaintTool, type ToolState } from '../app/tool-state';
 import type { SelectionState } from '../app/selection-state';
 import type { GuideSettingsState } from '../app/guide-settings';
 import { attachWorkArea } from './work-area';
@@ -378,6 +379,7 @@ export function createWorkspace(
       const mode = tools.getActive();
       if (
         !mode ||
+        isMeasurement(mode) ||
         mode === 'select' ||
         mode === 'node-edit' ||
         mode === 'line-delete' ||
@@ -521,6 +523,14 @@ export function createWorkspace(
     snapping,
     signal,
   );
+  const cancelMeasurement = enableMeasurementTool(
+    svg,
+    navigation,
+    keyboard,
+    tools,
+    snapping,
+    signal,
+  );
   const nodeEditing = enableNodeEditTool(
     svg,
     document,
@@ -588,6 +598,7 @@ export function createWorkspace(
     polyline?.cancel();
     cancelFreehand?.();
     arc?.cancel();
+    cancelMeasurement();
     lineDelete?.cancel();
     dissect?.cancel();
     fillColour.cancel();
