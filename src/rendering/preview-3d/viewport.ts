@@ -2,9 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import createClipper from 'clipper2-wasm/dist/es/clipper2z.js';
-import wasmUrl from 'clipper2-wasm/dist/es/clipper2z.wasm?url';
-import type { MainModule } from 'clipper2-wasm/dist/clipper2z';
+import { loadClipper } from '../../geometry/load-clipper';
 import type { DesignDocument } from '../../document/document';
 import type { WorldPoint } from '../viewport';
 import { previewContours } from '../../geometry/preview-contours';
@@ -38,19 +36,6 @@ interface MaterialTexture {
   texture: THREE.Texture;
   ready: boolean;
   failed: boolean;
-}
-
-let clipperPromise: Promise<MainModule> | undefined;
-/** Loads the WebAssembly module on demand and retries after an initialization failure. */
-function loadClipper(): Promise<MainModule> {
-  if (!clipperPromise)
-    clipperPromise = createClipper({ locateFile: () => wasmUrl }).catch(
-      (error: unknown) => {
-        clipperPromise = undefined;
-        throw error;
-      },
-    );
-  return clipperPromise;
 }
 
 /** Fixed camera directions available inside the 3D preview. */

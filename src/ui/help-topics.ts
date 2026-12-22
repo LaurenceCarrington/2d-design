@@ -148,6 +148,11 @@ export const helpTopics: HelpTopic[] = [
         'M22 31l54-21 8 20-54 21zM92 9q20 10 12 33m-6-10 6 10 10-6',
       ],
       [
+        'Contour',
+        'Select a closed shape or Shift-click several, then choose Contour on the selection bar. Choose Outside or Inside and enter the distance in mm. The solid outlines preview the result against the dashed originals. Each shape gets a separate contour on its own layer. Undo removes the whole batch.',
+        'M6 5h44v46H6zM13 12h30v32H13zM91 5a23 23 0 1 0 .01 0zM91 12a16 16 0 1 0 .01 0z',
+      ],
+      [
         'Repeat with Array',
         'Select an object and choose Array. For Rectangular or Staggered rows set Columns, Rows and the horizontal and vertical gaps in mm. For Circular set Positions and Radius.',
         'M8 10h10v10H8zM30 10h10v10H30zM8 34h10v10H8zM30 34h10v10H30zM80 6h8v8h-8zM80 42h8v8h-8zM62 24h8v8h-8zM98 24h8v8h-8z',

@@ -69,7 +69,7 @@ test('starts at the top centre, remains in place when moved, and clamps to the v
     ).toBe(expected);
   }
   let bounds = (await bar.boundingBox())!;
-  expect(bounds.width).toBe(328);
+  expect(bounds.width).toBe(356);
   expect(bounds.height).toBe(32);
   expect(bounds.x + bounds.width / 2).toBeCloseTo(500, 1);
   expect(bounds.y).toBeCloseTo(12, 1);

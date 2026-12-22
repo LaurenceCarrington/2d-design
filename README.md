@@ -25,6 +25,7 @@ Choose **File → Open** and select the project JSON. Check dimensions, layer as
 ## Tools
 
 - **Drawing and editing** supports basic shapes, straight lines, polylines, freehand strokes, splines and three arc construction methods. Text can follow a guide path or be converted to editable outlines.
+- **Contour** on the selection bar adds a separate editable outline inside or outside each selected closed shape. Set a shared offset in millimetres and preview the results together. Each outline stays on the same layer as its original.
 - **Dimension Tools** uses the ruler on the left to measure distances, horizontal and vertical spans, angles, radii, diameters and rectangular areas. Click points or drag to measure. Press **Escape** to clear the result. Measurements are temporary and never exported.
 - **Fill** offers solid colour, patterns and two-colour linear or radial gradients. Hover over an enclosed region to preview the fill and click to apply it. The fill respects interior holes and can be selected and moved separately from its outlines. Use **Delete → Delete Fill** to remove it.
 - **Pattern fills** include hatch, crosshatch, dashed lines, staggered dashes, zigzag, brickwork, basket weave, honeycomb, diamonds and crosses. Adjust spacing, direction, line width, colour and opacity.

@@ -20,6 +20,9 @@ import {
 import pathIcon from '@phosphor-icons/core/regular/path.svg?raw';
 import flipHorizontalIcon from '@phosphor-icons/core/regular/flip-horizontal.svg?raw';
 import flipVerticalIcon from '@phosphor-icons/core/regular/flip-vertical.svg?raw';
+import contourIcon from '@phosphor-icons/core/regular/target.svg?raw';
+import { canContour } from '../geometry/contour';
+import { createContourDialog } from './contour-dialog';
 import { createArrayDialog } from './array-dialog';
 import { layoutPathText, textBaseline } from '../geometry/text-on-path';
 import { loadTextFont } from '../app/text-fonts';
@@ -354,6 +357,44 @@ export function createSelectionBar(
   closePath.title = 'Close path';
   closePath.hidden = true;
   closePath.append(createIcon(closePathIcon, { size: 16 }));
+  const contourButton = window.document.createElement('button');
+  contourButton.type = 'button';
+  contourButton.className = 'selection-bar-action';
+  contourButton.setAttribute('aria-label', 'Contour');
+  contourButton.title = 'Contour';
+  contourButton.hidden = true;
+  contourButton.append(createIcon(contourIcon, { size: 16 }));
+  const contourDialog = createContourDialog(
+    keyboard,
+    (sources, objects) => {
+      const ids = new Set(selection.getSelectedIds());
+      const current = document.objects.filter((item) => ids.has(item.id));
+      if (
+        ids.size !== sources.length ||
+        sources.some(
+          (source, i) =>
+            current[i] !== source || !document.canEditLayer(source.layerId),
+        )
+      )
+        throw new Error('Select the shapes again.');
+      document.insertGeneratedArtwork({ objects, layers: [] });
+      selection.setSelectedIds(objects.map((item) => item.id));
+    },
+    signal,
+  );
+  bar.append(contourDialog.element);
+  contourButton.addEventListener(
+    'click',
+    () => {
+      workspace.cancelGesture();
+      const ids = new Set(selection.getSelectedIds());
+      const sources = document.objects.filter((item) => ids.has(item.id));
+      if (sources.length && sources.every(canContour))
+        contourDialog.open(sources);
+    },
+    { signal },
+  );
+
   const arrayButton = window.document.createElement('button');
   arrayButton.type = 'button';
   arrayButton.className = 'selection-bar-action';
@@ -552,6 +593,7 @@ export function createSelectionBar(
     flipHorizontal,
     flipVertical,
     arrayButton,
+    contourButton,
     closePath,
     nodeOptions,
     error,
@@ -795,12 +837,17 @@ export function createSelectionBar(
     closePath.disabled = !closable;
     flipHorizontal.hidden = active !== 'select';
     flipVertical.hidden = active !== 'select';
+    contourButton.hidden =
+      active !== 'select' ||
+      !ids.size ||
+      editable.length !== ids.size ||
+      !editable.every(canContour);
     arrayButton.hidden = active !== 'select';
     arrayButton.disabled = editable.length !== ids.size;
     flipHorizontal.disabled = editable.length === 0;
     flipVertical.disabled = editable.length === 0;
     // Only measure when controls or viewport width change, not on every canvas drag.
-    const layout = `${window.innerWidth}:${nodeMode}:${Boolean(text)}:${convert.hidden}:${alongPath.hidden}:${closePath.hidden}:${flipHorizontal.hidden}:${strokeWidthControl.hidden}`;
+    const layout = `${window.innerWidth}:${nodeMode}:${Boolean(text)}:${convert.hidden}:${alongPath.hidden}:${contourButton.hidden}:${closePath.hidden}:${flipHorizontal.hidden}:${strokeWidthControl.hidden}`;
     if (layout !== controlLayout) {
       controlLayout = layout;
       fitControls();
