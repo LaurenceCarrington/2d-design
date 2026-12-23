@@ -1,7 +1,7 @@
 import type { MainModule } from 'clipper2-wasm/dist/clipper2z';
 import type { KeyboardControls } from '../app/keyboard-controls';
 import type { RectangleObject } from '../document/document';
-import { contourShapes } from '../geometry/contour';
+import { contourShapes, contourTargets } from '../geometry/contour';
 import { selectionBounds } from '../geometry/shape-geometry';
 import { createShapeSvg } from '../rendering/shape-svg';
 
@@ -31,6 +31,7 @@ export function createContourDialog(
     caption = form.querySelector('figcaption')!;
   const error = form.querySelector<HTMLElement>('[role="alert"]')!;
   const submit = form.querySelector<HTMLButtonElement>('.export-submit')!;
+  let originals: readonly RectangleObject[];
   let sources: readonly RectangleObject[];
   let shapes: RectangleObject[] = [];
   let unregister: (() => void) | undefined;
@@ -182,7 +183,7 @@ export function createContourDialog(
       if (frame !== undefined) update();
       if (submit.disabled) return;
       try {
-        apply(sources, shapes);
+        apply(originals, shapes);
         close();
       } catch (reason) {
         fail(reason);
@@ -195,7 +196,8 @@ export function createContourDialog(
     element,
     open(selection: readonly RectangleObject[]) {
       if (element.open) return;
-      sources = selection;
+      originals = selection;
+      sources = contourTargets(selection);
       submit.textContent =
         sources.length > 1 ? 'Create contours' : 'Create contour';
       form.reset();

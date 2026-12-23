@@ -215,3 +215,40 @@ for (const [width, height, deviceScaleFactor, text, menus] of [
     });
   });
 }
+
+test('selecting four connected lines creates one inset and preserves all four lines', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true });
+  await button('Lines').click();
+  await button('Line').click();
+  await page.mouse.move(220, 200);
+  for (const [x, y] of [
+    [450, 200],
+    [450, 400],
+    [220, 400],
+    [220, 200],
+  ]) {
+    await page.mouse.down();
+    await page.mouse.move(x, y);
+    await page.mouse.up();
+  }
+  await expect(page.locator('.artwork line')).toHaveCount(4);
+  await activateSelect(page);
+  await page.mouse.move(180, 160);
+  await page.mouse.down();
+  await page.mouse.move(490, 440, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.locator('.selection-object-outline')).toHaveCount(4);
+  await expect(button('Contour')).toBeVisible();
+  await button('Contour').click();
+  const dialog = page.getByRole('dialog', { name: 'Contour' });
+  await dialog.getByLabel('Inside').check();
+  await dialog
+    .getByRole('button', { name: 'Create contour', exact: true })
+    .click();
+  await expect(page.locator('.artwork path')).toHaveCount(1);
+  await expect(page.locator('.artwork line')).toHaveCount(4);
+});

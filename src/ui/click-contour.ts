@@ -6,7 +6,7 @@ import {
   type DesignDocument,
   type RectangleObject,
 } from '../document/document';
-import { contourShapes } from '../geometry/contour';
+import { contourShapes, contourTargets } from '../geometry/contour';
 import { containsFillPoint } from '../geometry/fill-hit';
 import {
   findShapeAtPoint,
@@ -123,8 +123,10 @@ export function createClickContour(
       { x: event.clientX - bounds.left, y: event.clientY - bounds.top },
       view,
     );
-    candidates ??= objectsInPaintOrder(design).filter((item) =>
-      design.canEditLayer(item.layerId),
+    candidates ??= contourTargets(
+      objectsInPaintOrder(design).filter((item) =>
+        design.canEditLayer(item.layerId),
+      ),
     );
     const next = targetAt(candidates, point, view.scale);
     if (source !== next) {
@@ -145,7 +147,7 @@ export function createClickContour(
         if (
           current !== generation ||
           !active() ||
-          !design.objects.includes(target)
+          !candidates?.includes(target)
         )
           return;
         objects = contourShapes(target, delta, round, loaded, smoothing);

@@ -21,7 +21,7 @@ import pathIcon from '@phosphor-icons/core/regular/path.svg?raw';
 import flipHorizontalIcon from '@phosphor-icons/core/regular/flip-horizontal.svg?raw';
 import flipVerticalIcon from '@phosphor-icons/core/regular/flip-vertical.svg?raw';
 import contourIcon from '@phosphor-icons/core/regular/target.svg?raw';
-import { canContour } from '../geometry/contour';
+import { canContour, contourTargets } from '../geometry/contour';
 import { createContourDialog } from './contour-dialog';
 import { createArrayDialog } from './array-dialog';
 import { layoutPathText, textBaseline } from '../geometry/text-on-path';
@@ -389,7 +389,7 @@ export function createSelectionBar(
       workspace.cancelGesture();
       const ids = new Set(selection.getSelectedIds());
       const sources = document.objects.filter((item) => ids.has(item.id));
-      if (sources.length && sources.every(canContour))
+      if (sources.length && contourTargets(sources).every(canContour))
         contourDialog.open(sources);
     },
     { signal },
@@ -841,7 +841,7 @@ export function createSelectionBar(
       active !== 'select' ||
       !ids.size ||
       editable.length !== ids.size ||
-      !editable.every(canContour);
+      !contourTargets(editable).every(canContour);
     arrayButton.hidden = active !== 'select';
     arrayButton.disabled = editable.length !== ids.size;
     flipHorizontal.disabled = editable.length === 0;

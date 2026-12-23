@@ -1,15 +1,79 @@
 import type { MainModule, Paths64 } from 'clipper2-wasm/dist/clipper2z';
 import type { RectangleObject } from '../document/document';
 import { generatedPath } from '../document/generated-artwork';
-import { previewContour } from './preview-contours';
+import { closePath, openPathEndpoints } from './close-path';
+import { connectPreviewContours } from './preview-connect';
+import { previewContour, type PreviewContour } from './preview-contours';
 import { smoothContour } from './smooth-contour';
-import { isClosedFillShape, textContourShapes } from './shape-geometry';
+import {
+  isClosedFillShape,
+  straightOutline,
+  textContourShapes,
+} from './shape-geometry';
+
+// Keep closure local to Contour. Drawing tools store even snapped loops as open strokes.
+function contourSource(shape: RectangleObject): RectangleObject {
+  if (
+    shape.type !== 'freehand' &&
+    shape.type !== 'polyline' &&
+    shape.type !== 'path'
+  )
+    return shape;
+  if (shape.vertices && shape.vertices.length < 4) return shape;
+  const ends = openPathEndpoints(shape);
+  if (!ends) return shape;
+  const [a, b] = ends;
+  // Allow a small hand-drawn join, independent of zoom and offset distance.
+  const tolerance =
+    shape.type === 'freehand'
+      ? Math.min(0.1, Math.max(shape.width, shape.height) * 0.01)
+      : 0.001;
+  return Math.hypot(a.x - b.x, a.y - b.y) <= tolerance
+    ? closePath(shape)
+    : shape;
+}
+
+/** Resolve separate straight strokes only when they form an unambiguous loop on one layer. */
+export function contourTargets(
+  objects: readonly RectangleObject[],
+): RectangleObject[] {
+  const sources = objects.map(contourSource);
+  if (sources.length < 2) return sources;
+  const layers = new Map<string, PreviewContour[]>();
+  const targets = new Map(sources.map((source) => [source.id, source]));
+  for (const source of sources) {
+    if (isClosedFillShape(source)) continue;
+    const outline = straightOutline(source);
+    if (!outline || outline.closed) continue;
+    const group = layers.get(source.layerId) ?? [];
+    group.push({
+      id: source.id,
+      name: source.name,
+      operation: 'cut',
+      ...outline,
+    });
+    layers.set(source.layerId, group);
+  }
+  for (const [layer, group] of layers) {
+    if (group.length < 2) continue;
+    const connected = connectPreviewContours(group, { x: 0, y: 0 }, 1000);
+    const retained = new Set(connected.map((item) => item.id));
+    for (const item of group)
+      if (!retained.has(item.id)) targets.delete(item.id);
+    for (const loop of connected) {
+      if (!loop.closed) continue;
+      const path = generatedPath(loop.name, layer, [...loop.points], true);
+      targets.set(loop.id, { ...path, id: loop.id });
+    }
+  }
+  return [...targets.values()];
+}
 
 export function canContour(shape: RectangleObject) {
   return (
     shape.type !== 'text' &&
     shape.type !== 'fill-region' &&
-    isClosedFillShape(shape)
+    isClosedFillShape(contourSource(shape))
   );
 }
 
@@ -25,6 +89,7 @@ export function contourShapes(
   smoothing = 0,
 ): RectangleObject[] {
   if (source.type === 'image') source = { ...source, type: 'rectangle' };
+  source = contourSource(source);
   const closed = isClosedFillShape(source);
   if (!closed && delta < 0)
     throw new Error('Choose Outside to surround an open path.');

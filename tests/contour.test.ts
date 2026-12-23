@@ -3,7 +3,13 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import type { MainModule } from 'clipper2-wasm/dist/clipper2z';
 import { generatedPath } from '../src/document/generated-artwork';
-import { canContour, contourShapes } from '../src/geometry/contour';
+import { createDocument } from '../src/document/document';
+import { lineFromPoints } from '../src/geometry/line-geometry';
+import {
+  canContour,
+  contourTargets,
+  contourShapes,
+} from '../src/geometry/contour';
 
 const require = createRequire(import.meta.url);
 let clipper: MainModule;
@@ -177,4 +183,76 @@ it('preserves holes when outlining lettering and detached fills', () => {
     );
     expect(paths.map((p) => p.width).sort((a, b) => a - b)).toEqual([8, 22]);
   }
+});
+
+const loopPoints = [
+  { x: 0, y: 0 },
+  { x: 30, y: 0 },
+  { x: 30, y: 20 },
+  { x: 0, y: 20 },
+  { x: 0, y: 0 },
+];
+
+it('offsets strokes that return to their start as polygons without modifying them', () => {
+  const design = createDocument();
+  design.addFreehand(loopPoints);
+  design.addPolyline(loopPoints);
+  for (const source of [
+    ...design.objects,
+    generatedPath('Loop', 'cut', loopPoints, false),
+  ]) {
+    const original = structuredClone(source);
+    expect(canContour(source)).toBe(true);
+    for (const distance of [-2, 2]) {
+      const result = contourShapes(source, distance, false, clipper);
+      expect(result).toHaveLength(1);
+      expect(result[0]).toMatchObject({
+        closed: true,
+        width: 30 + distance * 2,
+        height: 20 + distance * 2,
+      });
+    }
+    expect(source).toEqual(original);
+  }
+});
+
+it('allows minor freehand imprecision while leaving a visible gap open', () => {
+  const design = createDocument();
+  for (const y of [0.05, 1])
+    design.addFreehand([...loopPoints.slice(0, 4), { x: 0, y }]);
+  const [near, open] = design.objects;
+  expect(
+    contourShapes({ ...near, rotation: 30 }, 2, true, clipper),
+  ).toHaveLength(1);
+  expect(canContour(open)).toBe(false);
+  expect(() => contourShapes(open, -2, false, clipper)).toThrow(/open path/);
+});
+
+it('joins reversed line segments only for complete, unbranched loops on one layer', () => {
+  const lines = loopPoints.slice(1).map((end, i) => {
+    const start = loopPoints[i];
+    return {
+      ...shape,
+      type: 'line' as const,
+      id: String(i),
+      ...lineFromPoints(i % 2 ? start : end, i % 2 ? end : start, false),
+    };
+  });
+  const targets = contourTargets(lines);
+  expect(targets).toHaveLength(1);
+  expect(contourShapes(targets[0], -2, false, clipper)).toMatchObject([
+    { width: 26, height: 16 },
+  ]);
+  const gap = lines.slice(1);
+  const acrossLayers = [...gap, { ...lines[0], layerId: 'other' }];
+  const branch = [
+    ...lines,
+    {
+      ...lines[0],
+      id: 'extra',
+      ...lineFromPoints(loopPoints[0], { x: -10, y: 0 }, false),
+    },
+  ];
+  for (const strokes of [gap, acrossLayers, branch])
+    expect(contourTargets(strokes)).toEqual(strokes);
 });

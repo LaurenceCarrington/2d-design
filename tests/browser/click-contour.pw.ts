@@ -131,3 +131,39 @@ test('keeps the first click while loading and respects its original target', asy
   await expect(page.locator('.artwork rect')).toHaveCount(2);
   await expect(panel).toBeVisible();
 });
+
+test('a freehand loop offsets just the chosen side and keeps its original stroke', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true });
+  await button('Not now').click();
+  await button('Lines').click();
+  await button('Free hand').click();
+  await page.mouse.move(220, 200);
+  await page.mouse.down();
+  for (const [x, y] of [
+    [450, 200],
+    [450, 400],
+    [220, 400],
+    [220, 200],
+  ])
+    await page.mouse.move(x, y);
+  await page.mouse.up();
+  const paths = page.locator('.artwork path');
+  const original = await paths.first().getAttribute('d');
+  const panel = await activate(page);
+  await page.mouse.move(300, 200);
+  const preview = page.locator('.click-contour-preview path');
+  await expect(preview).toHaveCount(1);
+  await page.mouse.click(300, 200);
+  await expect(paths).toHaveCount(2);
+  await expect(paths.first()).toHaveAttribute('d', original!);
+  await button('Undo').click();
+  await panel.getByLabel('Inside').check();
+  await page.mouse.move(300, 300);
+  await expect(preview).toHaveCount(1);
+  await page.mouse.click(300, 300);
+  await expect(paths).toHaveCount(2);
+});
