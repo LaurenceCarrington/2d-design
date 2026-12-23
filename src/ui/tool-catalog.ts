@@ -7,6 +7,7 @@ import angleMeasureIcon from '@phosphor-icons/core/regular/angle.svg?raw';
 import radiusMeasureIcon from '@phosphor-icons/core/regular/compass-tool.svg?raw';
 import diameterMeasureIcon from '@phosphor-icons/core/regular/circle-half.svg?raw';
 import areaMeasureIcon from '@phosphor-icons/core/regular/rectangle-dashed.svg?raw';
+import contourIcon from '@phosphor-icons/core/regular/target.svg?raw';
 import nodeIcon from '@phosphor-icons/core/regular/polygon.svg?raw';
 import selectIcon from '@phosphor-icons/core/regular/cursor.svg?raw';
 import rectangleIcon from '@phosphor-icons/core/regular/rectangle.svg?raw';
@@ -368,6 +369,14 @@ export const TOOL_CATALOG: {
     group: 'shapes',
     keywords: 'points',
     hint: 'Drag from centre · ↑/↓ points',
+  },
+  'click-contour': {
+    id: 'click-contour',
+    label: 'Contour',
+    icon: contourIcon,
+    group: 'shapes',
+    keywords: 'click contour offset border inset outset smoothing',
+    hint: 'Click an object · Esc to finish',
   },
   line: {
     id: 'line',

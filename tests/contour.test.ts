@@ -138,3 +138,43 @@ it('keeps curved outlines closed and finite for dense contours and split insets'
     ).toBe(true);
   }
 });
+
+it('surrounds open lines and frames placed images', () => {
+  const line = { ...shape, type: 'line' as const, height: 0, rotation: 0 };
+  expect(contourShapes(line, 2, false, clipper)[0]).toMatchObject({
+    type: 'path',
+    closed: true,
+    width: 24,
+    height: 4,
+  });
+  expect(() => contourShapes(line, -2, false, clipper)).toThrow(/Outside/);
+  expect(
+    contourShapes({ ...shape, type: 'image' }, 2, false, clipper)[0],
+  ).toMatchObject({ type: 'rectangle', width: 24, height: 14 });
+});
+
+it('preserves holes when outlining lettering and detached fills', () => {
+  const square = (a: number, b: number) => [
+    { x: a, y: a },
+    { x: b, y: a },
+    { x: b, y: b },
+    { x: a, y: b },
+  ];
+  for (const type of ['text', 'fill-region'] as const) {
+    const base = { x: 0, y: 0, width: 20, height: 20 };
+    const paths = contourShapes(
+      {
+        ...shape,
+        ...base,
+        type,
+        rotation: 0,
+        basis: base,
+        contours: [square(0, 20), square(5, 15)],
+      },
+      1,
+      false,
+      clipper,
+    );
+    expect(paths.map((p) => p.width).sort((a, b) => a - b)).toEqual([8, 22]);
+  }
+});

@@ -5,6 +5,8 @@ import { contourShapes } from '../geometry/contour';
 import { selectionBounds } from '../geometry/shape-geometry';
 import { createShapeSvg } from '../rendering/shape-svg';
 
+import { contourControls, contourFields } from './contour-controls';
+
 export function createContourDialog(
   keyboard: KeyboardControls,
   apply: (
@@ -19,27 +21,12 @@ export function createContourDialog(
   element.innerHTML = `<h2>Contour</h2>
  <form>
  <figure><svg aria-label="Contour preview" role="img"></svg><figcaption aria-live="polite"></figcaption></figure>
- <fieldset><legend>Direction</legend>
- <label><input type="radio" name="direction" value="outside" checked>Outside</label>
- <label><input type="radio" name="direction" value="inside">Inside</label></fieldset>
- <div class="export-field"><label for="contour-distance">Offset (mm)</label>
- <input id="contour-distance" type="number" min="0.001" step="any" required value="2"></div>
- <fieldset><legend>Corners</legend>
- <label><input type="radio" name="corners" value="sharp" checked>Sharp</label>
- <label><input type="radio" name="corners" value="round">Round</label></fieldset>
- <div class="preview-material-slider contour-smoothing">
- <span>Path smoothing</span><output>0%</output>
- <input type="range" aria-label="Path smoothing" min="0" max="100" step="1" value="0">
- </div>
+ ${contourFields()}
  <p class="export-error" role="alert" hidden></p>
  <div class="export-actions"><button type="button">Cancel</button><button class="export-submit" type="submit" disabled>Create contour</button></div>
  </form>`;
   const form = element.querySelector('form')!;
-  const distance = form.querySelector<HTMLInputElement>('#contour-distance')!;
-  const smoothing = form.querySelector<HTMLInputElement>(
-    'input[type="range"]',
-  )!;
-  const amount = form.querySelector('output')!;
+  const { distance, smoothing, updateSlider, read } = contourControls(form);
   const svg = form.querySelector('svg')!,
     caption = form.querySelector('figcaption')!;
   const error = form.querySelector<HTMLElement>('[role="alert"]')!;
@@ -84,12 +71,6 @@ export function createContourDialog(
         : 'Could not create the contour.';
     error.hidden = false;
   }
-  function updateSlider() {
-    const percent = smoothing.value + '%';
-    amount.value = percent;
-    smoothing.style.setProperty('--slider-progress', percent);
-    smoothing.setAttribute('aria-valuetext', percent);
-  }
   function cancelFrame() {
     if (frame !== undefined) cancelAnimationFrame(frame);
     frame = undefined;
@@ -105,12 +86,8 @@ export function createContourDialog(
       draw();
       return;
     }
-    const settings = new FormData(form);
-    const delta =
-      distance.valueAsNumber *
-      (settings.get('direction') === 'inside' ? -1 : 1);
+    const { delta, round } = read();
     try {
-      const round = settings.get('corners') === 'round';
       shapes = sources.flatMap((source) => {
         try {
           return contourShapes(

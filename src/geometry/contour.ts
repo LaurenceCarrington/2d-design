@@ -3,7 +3,7 @@ import type { RectangleObject } from '../document/document';
 import { generatedPath } from '../document/generated-artwork';
 import { previewContour } from './preview-contours';
 import { smoothContour } from './smooth-contour';
-import { isClosedFillShape } from './shape-geometry';
+import { isClosedFillShape, textContourShapes } from './shape-geometry';
 
 export function canContour(shape: RectangleObject) {
   return (
@@ -24,7 +24,10 @@ export function contourShapes(
   clipper: MainModule,
   smoothing = 0,
 ): RectangleObject[] {
-  if (!canContour(source)) throw new Error('Select a closed shape.');
+  if (source.type === 'image') source = { ...source, type: 'rectangle' };
+  const closed = isClosedFillShape(source);
+  if (!closed && delta < 0)
+    throw new Error('Choose Outside to surround an open path.');
   if (
     !Number.isFinite(delta) ||
     Math.abs(delta) < 0.001 ||
@@ -60,32 +63,46 @@ export function contourShapes(
     ];
   }
   const tolerance = Math.min(0.005, Math.abs(delta) / 10);
-  const { points } = previewContour(source, 'cut', tolerance);
-  if (points.length < 3) throw new Error('The shape has no enclosed area.');
-  // Clipper2Z stores integer XYZ triples. Work near the origin to preserve precision.
-  const origin = points[0];
-  const coords = new BigInt64Array(points.length * 3);
-  points.forEach((point, i) => {
-    const dx = Math.round((point.x - origin.x) * scale),
-      dy = Math.round((point.y - origin.y) * scale);
-    if (!Number.isSafeInteger(dx) || !Number.isSafeInteger(dy))
-      throw new Error('The shape is too large.');
-    coords[i * 3] = BigInt(dx);
-    coords[i * 3 + 1] = BigInt(dy);
-  });
+  const parts =
+    source.type === 'text' || source.type === 'fill-region'
+      ? textContourShapes(source)
+      : [source];
+  const contours = parts.map(
+    (part) => previewContour(part, 'cut', tolerance).points,
+  );
+  // Clipper2Z stores integer XYZ triples. Use the same origin for all holes.
+  const origin = contours[0]?.[0];
+  if (!origin) throw new Error('This object has no outline.');
   const input = new clipper.Paths64(),
     polygon = new clipper.Path64();
   let clean: Paths64 | undefined, result: Paths64 | undefined;
   try {
-    polygon.assign(coords);
-    input.push_back(polygon);
-    clean = clipper.UnionSelf64(input, clipper.FillRule.EvenOdd);
-    if (!clean.size()) throw new Error('The shape has no enclosed area.');
+    for (const points of contours) {
+      const coords = new BigInt64Array(points.length * 3);
+      points.forEach((point, i) => {
+        const dx = Math.round((point.x - origin.x) * scale),
+          dy = Math.round((point.y - origin.y) * scale);
+        if (!Number.isSafeInteger(dx) || !Number.isSafeInteger(dy))
+          throw new Error('The shape is too large.');
+        coords[i * 3] = BigInt(dx);
+        coords[i * 3 + 1] = BigInt(dy);
+      });
+
+      polygon.assign(coords);
+      input.push_back(polygon);
+    }
+    if (closed) clean = clipper.UnionSelf64(input, clipper.FillRule.EvenOdd);
+    if (clean && !clean.size())
+      throw new Error('The shape has no enclosed area.');
     result = clipper.InflatePaths64(
-      clean,
+      clean ?? input,
       delta * scale,
       round ? clipper.JoinType.Round : clipper.JoinType.Miter,
-      clipper.EndType.Polygon,
+      closed
+        ? clipper.EndType.Polygon
+        : round
+          ? clipper.EndType.Round
+          : clipper.EndType.Square,
       4,
       tolerance * scale,
     );

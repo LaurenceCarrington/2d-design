@@ -155,6 +155,7 @@ export function enableRectangleTool(
         isMeasurement(type) ||
         type === 'select' ||
         type === 'node-edit' ||
+        type === 'click-contour' ||
         type === 'line-delete' ||
         type === 'delete-fill' ||
         type === 'dissect' ||

@@ -37,6 +37,7 @@ export function isMeasurement(mode: ToolMode): mode is MeasurementMode {
 export type ToolMode =
   | 'select'
   | 'node-edit'
+  | 'click-contour'
   | 'spline'
   | 'line-delete'
   | 'delete-fill'

@@ -5328,19 +5328,19 @@ textarea {
   stroke-width: 1.5;
   stroke-dasharray: 4 3;
 }
-.contour-dialog fieldset {
+:is(.contour-dialog, .click-contour-controls) fieldset {
   display: flex;
   gap: var(--space-4);
   border: 0;
   padding: 0;
   margin: 0 0 var(--space-12);
 }
-.contour-dialog legend {
+:is(.contour-dialog, .click-contour-controls) legend {
   color: var(--ui-muted);
   font: var(--font-compact);
   padding: 0 0 var(--space-4);
 }
-.contour-dialog fieldset label {
+:is(.contour-dialog, .click-contour-controls) fieldset label {
   flex: 1;
   position: relative;
   text-align: center;
@@ -5349,41 +5349,41 @@ textarea {
   border-radius: var(--control-radius);
   cursor: pointer;
 }
-.contour-dialog fieldset label:hover {
+:is(.contour-dialog, .click-contour-controls) fieldset label:hover {
   background: var(--ui-pressed);
 }
-.contour-dialog fieldset label:has(:checked) {
+:is(.contour-dialog, .click-contour-controls) fieldset label:has(:checked) {
   background: var(--ui-primary);
   color: var(--ui-primary-foreground);
 }
-.contour-dialog fieldset label:has(:checked)::before {
+:is(.contour-dialog, .click-contour-controls) fieldset label:has(:checked)::before {
   content: '✓';
   position: absolute;
   left: var(--space-12);
   font-weight: 700;
 }
-.contour-dialog .contour-smoothing {
+:is(.contour-dialog, .click-contour-controls) .contour-smoothing {
   margin-bottom: var(--space-12);
 }
-.contour-dialog .contour-smoothing > output {
+:is(.contour-dialog, .click-contour-controls) .contour-smoothing > output {
   min-width: 5ch;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.contour-dialog .contour-smoothing > span {
+:is(.contour-dialog, .click-contour-controls) .contour-smoothing > span {
   color: var(--ui-muted);
   font: var(--font-compact);
 }
-:root[data-mode='dark'] .contour-dialog {
+:root[data-mode='dark'] :is(.contour-dialog, .click-contour-controls) {
   --ui-primary: var(--ui-text);
   --ui-primary-hover: color-mix(in srgb, var(--ui-text) 88%, var(--ui-surface));
   --ui-primary-foreground: var(--ui-surface);
 }
-.contour-dialog fieldset label:has(:focus-visible) {
+:is(.contour-dialog, .click-contour-controls) fieldset label:has(:focus-visible) {
   outline: 2px solid var(--ui-text);
   outline-offset: 1px;
 }
-.contour-dialog input[type='radio'] {
+:is(.contour-dialog, .click-contour-controls) input[type='radio'] {
   position: absolute;
   inset: 0;
   margin: 0;
@@ -5391,6 +5391,19 @@ textarea {
   height: 100%;
   opacity: 0;
   cursor: pointer;
+}
+
+.click-contour-controls {
+  margin-top: var(--space-12);
+}
+.click-contour-controls .contour-smoothing {
+  margin-bottom: 0;
+}
+.click-contour-preview {
+  fill: none;
+  stroke: var(--selection-color);
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 
 .hover-measure-card {

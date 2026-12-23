@@ -80,6 +80,7 @@ import { createExportDialog } from './export-dialog';
 import { createSaveAsDialog } from './save-as-dialog';
 import { createCanvasStatus } from './canvas-status';
 import { createFillColourPanel } from './fill-colour-panel';
+import { createClickContour } from './click-contour';
 import { createFillPatternPanel } from './fill-pattern-panel';
 import { createFillGradientPanel } from './fill-gradient-panel';
 import { createPreview3dDialog } from './preview-3d-dialog';
@@ -1969,6 +1970,12 @@ export function createPlaceholderButtons(
       panels[id].open(fillTools.querySelector('button')!);
       return;
     }
+    if (id === 'click-contour') {
+      selection.setSelectedId(null);
+      tools.setActive(id);
+      clickContour.open(shapesButton);
+      return;
+    }
     if (id === 'insert-image') {
       imageImporter.open();
       return;
@@ -2015,6 +2022,9 @@ export function createPlaceholderButtons(
     keyboard,
     signal,
   );
+  const shapesButton = shapes.querySelector<HTMLButtonElement>(
+    '.placeholder-button',
+  )!;
   const lines = createMenuControl(
     'Lines',
     linesIcon,
@@ -2054,14 +2064,12 @@ export function createPlaceholderButtons(
     );
     selectButton.setAttribute(
       'aria-pressed',
-      String(active === 'select' || active === 'node-edit'),
+      String(active !== null && TOOL_CATALOG[active].group === 'select'),
     );
-    shapes
-      .querySelector<HTMLButtonElement>('.placeholder-button')
-      ?.setAttribute(
-        'aria-pressed',
-        String(active !== null && TOOL_CATALOG[active].group === 'shapes'),
-      );
+    shapesButton.setAttribute(
+      'aria-pressed',
+      String(active !== null && TOOL_CATALOG[active].group === 'shapes'),
+    );
     arcs
       .querySelector<HTMLButtonElement>('.placeholder-button')
       ?.setAttribute(
@@ -2126,6 +2134,7 @@ export function createPlaceholderButtons(
     signal,
   );
   const fillColourPanel = createFillColourPanel(tools, signal);
+  const clickContour = createClickContour(design, workspace, tools, keyboard, signal);
   const fillPatternPanel = createFillPatternPanel(tools, keyboard, signal, registerOpen);
   const fillGradientPanel = createFillGradientPanel(tools, keyboard, signal, registerOpen);
   const fillTools = createMenuControl(
@@ -2266,6 +2275,7 @@ export function createPlaceholderButtons(
         id !== 'raster-to-vector' &&
         id !== 'insert-image' &&
         id !== 'fill-colour' &&
+        id !== 'click-contour' &&
         id !== 'fill-pattern' &&
         id !== 'fill-gradient'
       )
@@ -2312,6 +2322,7 @@ export function createPlaceholderButtons(
     visualiserDialog,
     traceDialog.element,
     fillColourPanel.element,
+    clickContour.element,
     fillPatternPanel.element,
     fillGradientPanel.element,
   );
@@ -2326,6 +2337,7 @@ export function createPlaceholderButtons(
       if (settingsDialog.open) settingsDialog.close();
       traceDialog.close();
       fillColourPanel.close();
+      clickContour.close();
       fillPatternPanel.close();
       fillGradientPanel.close();
       movablePanelClosers.forEach((close) => close.forceClose());

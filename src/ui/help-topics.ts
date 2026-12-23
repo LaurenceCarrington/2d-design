@@ -188,6 +188,10 @@ export const helpTopics: HelpTopic[] = [
         tools.star,
         'Drag from the centre to a tip. Press ↑ or ↓ during the drag to add or remove points.',
       ],
+      [
+        tools['click-contour'],
+        'Open Shapes → Contour. Set the offset, direction, corners and smoothing once. Hover over an object to preview the new outline, then click to create it on the same layer. Use Outside for open lines. Images use their rectangular frame. Each click has its own Undo. Press Escape to finish.',
+      ],
     ],
     tip: 'Select a polygon or star and open Properties to change its sides or points after drawing.',
   },

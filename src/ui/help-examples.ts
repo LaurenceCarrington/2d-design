@@ -121,6 +121,9 @@ const toolExamples: Record<ToolDefinition['id'], string> = {
   'arc-endpoints':
     drawing(arc, 'M16 42h88M60 42V9', [16, 42], [104, 42], [60, 9]) +
     '<text x="72" y="30">3</text>',
+  'click-contour': drawing(
+    'M10 6H76V50H10ZM18 14H68V42H18ZM65 23l6 26 6-9 13-2Z',
+  ),
   'node-edit': drawing(
     'M12 45Q60-28 108 45',
     'M12 45L36 9M108 45L84 9',

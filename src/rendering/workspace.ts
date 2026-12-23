@@ -382,6 +382,7 @@ export function createWorkspace(
         isMeasurement(mode) ||
         mode === 'select' ||
         mode === 'node-edit' ||
+        mode === 'click-contour' ||
         mode === 'line-delete' ||
         mode === 'dissect' ||
         isPaintTool(mode) ||
