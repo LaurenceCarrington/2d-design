@@ -992,8 +992,8 @@
     calc(100% - var(--space-12))
   );
   box-sizing: border-box;
-  width: min(calc(1200px * var(--ui-window-scale)), calc(100vw - var(--space-32)));
-  height: min(calc(800px * var(--ui-window-scale)), calc(100dvh - var(--space-32)));
+  width: min(75vw, max(0px, calc(100vw - var(--space-32))));
+  height: min(75dvh, max(0px, calc(100dvh - var(--space-32))));
   max-width: none;
   max-height: none;
   padding: 0;
