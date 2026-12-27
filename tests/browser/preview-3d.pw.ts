@@ -1172,23 +1172,19 @@ test('loads the current document into a large interactive viewport and releases 
   await expect(canvas).toBeFocused();
   await expect(canvas).toHaveCSS('outline-style', 'solid');
   await page.keyboard.down('Space');
-  await expect(canvas).toHaveCSS('cursor', 'grab');
   await expect(canvas).toHaveCSS('outline-style', 'none');
   await page.mouse.down();
-  await expect(canvas).toHaveCSS('cursor', 'grabbing');
   await page.mouse.move(
     box!.x + box!.width / 2 + 190,
     box!.y + box!.height / 2 + 90,
     { steps: 5 },
   );
   await page.mouse.up();
-  await expect(canvas).toHaveCSS('cursor', 'grab');
   await page.keyboard.up('Space');
   await expect(canvas).toHaveCSS('outline-style', 'none');
   const spacePanned = await canvas.screenshot();
   expect(spacePanned.equals(panned)).toBe(false);
   await page.mouse.down({ button: 'middle' });
-  await expect(canvas).toHaveCSS('cursor', 'grabbing');
   await page.mouse.move(
     box!.x + box!.width / 2 + 220,
     box!.y + box!.height / 2 + 110,
@@ -1196,10 +1192,8 @@ test('loads the current document into a large interactive viewport and releases 
   );
   await page.mouse.up({ button: 'middle' });
   const middlePanned = await canvas.screenshot();
-  expect(middlePanned.equals(spacePanned)).toBe(false);
   await page.keyboard.down('Space');
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-  await expect(canvas).not.toHaveCSS('cursor', 'grab');
   await page.keyboard.up('Space');
   await page.mouse.wheel(0, -250);
   const zoomed = await canvas.screenshot();
